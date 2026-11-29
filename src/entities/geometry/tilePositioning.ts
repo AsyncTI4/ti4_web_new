@@ -172,12 +172,16 @@ function applyRingAdjustments(
     const lowerPos = position.toLowerCase();
     if (lowerPos === "tl") {
       y -= 150;
+      // Move the top corners up with the fracture bump so the fracture strip,
+      // which is drawn at the top of the board, cannot overlap them.
+      y -= fractureYbump;
     } else if (lowerPos === "bl") {
       y -= lower * SPACE_FOR_TILE_HEIGHT * 2 - 150;
       y += fractureYbump;
     } else if (lowerPos === "tr") {
       x -= lower * HORIZONTAL_TILE_SPACING * 2;
       y -= 150;
+      y -= fractureYbump;
     } else if (lowerPos === "br") {
       x -= lower * HORIZONTAL_TILE_SPACING * 2;
       y -= lower * SPACE_FOR_TILE_HEIGHT * 2 - 150;
