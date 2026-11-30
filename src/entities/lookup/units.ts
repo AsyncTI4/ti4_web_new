@@ -76,14 +76,17 @@ export function lookupUnit(
     const variantUnits = unitsWithAsyncId.filter(
       (unit) => !unit.faction && unit.source === variant,
     );
+    if (variantUnits.length === 0) return null;
 
-    if (NEUTRAL_UPGRADES.has(asyncId)) {
-      return variantUnits.length > 0 ? preferUpgradedUnit(variantUnits) : null;
-    } else {
-      return variantUnits.length > 0
-        ? preferUnupgradedUnit(variantUnits)
-        : null;
-    }
+    // An owned unit wins over array order: the save lists the neutral's units
+    // (e.g. "warsun"), so a neutral war sun shows the real War Sun, not the
+    // "nowarsun" placeholder that shares asyncId "ws" and sorts first.
+    const ownedMatch = variantUnits.find((unit) => ownedUnits?.includes(unit.id));
+    if (ownedMatch) return ownedMatch;
+
+    return NEUTRAL_UPGRADES.has(asyncId)
+      ? preferUpgradedUnit(variantUnits)
+      : preferUnupgradedUnit(variantUnits);
   }
 
   // First, if the player owns any unit with this asyncId, prefer that regardless of faction.
