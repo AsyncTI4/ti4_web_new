@@ -21,6 +21,13 @@ const RING_MIN_COUNT = 3;
 const FRACTURE_Y_BUMP = 400;
 const EXPANDED_FRACTURE_Y_BUMP = 600;
 
+// Flat vertical tuck of the corner tiles into the hex notch at the corner of
+// the bounding box (the raw corner coordinates sit outside the hex silhouette).
+const CORNER_FLAT_OFFSET = 150;
+// Extra lift for the top corner tiles while the fracture strip is pinned at
+// the top of the board, so it cannot overlap them.
+const TOP_CORNER_FRACTURE_LIFT = 350;
+
 /** SVG path tracing the hex outline in tile-local coordinates. */
 export const HEX_PATH = `${HEX_VERTICES.map(
   ({ x, y }, index) => `${index === 0 ? "M" : "L"} ${x} ${y}`,
@@ -58,8 +65,10 @@ function normalizeRingCount(ringCount: number): number {
 }
 
 const FRACTURE_POSITIONS = ["frac1", "frac2", "frac3", "frac4", "frac5", "frac6", "frac7"];
+// frac8-frac49: matches the bot's FractureService.isFractureExpandedRegionOnMap
+// and the coordinates in TILE_COORDINATES.
 const EXPANDED_FRACTURE_POSITIONS = new Set(
-  Array.from({ length: 18 }, (_, index) => `frac${index + 8}`),
+  Array.from({ length: 42 }, (_, index) => `frac${index + 8}`),
 );
 
 /**
@@ -73,6 +82,21 @@ function isFractureInPlay(tilePositions: string[]): boolean {
     tilePositions.map((entry) => entry.split(":")[0])
   );
   return FRACTURE_POSITIONS.some((pos) => positionSet.has(pos));
+}
+
+/**
+ * True when any expanded fracture position (frac8-frac49) appears in the
+ * "position:systemId" entries, matching the bot's
+ * FractureService.isFractureExpandedRegionOnMap.
+ */
+function isExpandedFractureInPlay(tilePositions: string[]): boolean {
+  const positionSet = new Set(
+    tilePositions.map((entry) => entry.split(":")[0])
+  );
+  for (const pos of EXPANDED_FRACTURE_POSITIONS) {
+    if (positionSet.has(pos)) return true;
+  }
+  return false;
 }
 
 /**
@@ -150,6 +174,18 @@ function getBaseCoordinates(
   };
 }
 
+/**
+ * Vertical offset for the top corner tiles (tl/tr): the flat tuck into the
+ * hex notch, plus the fracture lift when the fracture is in play so the strip
+ * drawn at the top of the board cannot overlap them (the worst case, ring 3
+ * with the expanded ring, needs only 50px on top of the flat tuck).
+ */
+function topCornerYOffset(fractureYbump: number): number {
+  return (
+    CORNER_FLAT_OFFSET + (fractureYbump > 0 ? TOP_CORNER_FRACTURE_LIFT : 0)
+  );
+}
+
 function applyRingAdjustments(
   x: number,
   y: number,
@@ -171,20 +207,16 @@ function applyRingAdjustments(
     // Special handling for corner positions
     const lowerPos = position.toLowerCase();
     if (lowerPos === "tl") {
-      y -= 150;
-      // Move the top corners up with the fracture bump so the fracture strip,
-      // which is drawn at the top of the board, cannot overlap them.
-      y -= fractureYbump;
+      y -= topCornerYOffset(fractureYbump);
     } else if (lowerPos === "bl") {
-      y -= lower * SPACE_FOR_TILE_HEIGHT * 2 - 150;
+      y -= lower * SPACE_FOR_TILE_HEIGHT * 2 - CORNER_FLAT_OFFSET;
       y += fractureYbump;
     } else if (lowerPos === "tr") {
       x -= lower * HORIZONTAL_TILE_SPACING * 2;
-      y -= 150;
-      y -= fractureYbump;
+      y -= topCornerYOffset(fractureYbump);
     } else if (lowerPos === "br") {
       x -= lower * HORIZONTAL_TILE_SPACING * 2;
-      y -= lower * SPACE_FOR_TILE_HEIGHT * 2 - 150;
+      y -= lower * SPACE_FOR_TILE_HEIGHT * 2 - CORNER_FLAT_OFFSET;
       y += fractureYbump;
     } else if (position.startsWith("frac")) {
       // Fracture positions: special handling matching Java implementation
@@ -257,10 +289,10 @@ const calculateTilePositions = (
 function getFractureYBump(tilePositions: string[] | undefined): number {
   if (!tilePositions) return 0;
   const baseBump = isFractureInPlay(tilePositions) ? FRACTURE_Y_BUMP : 0;
-  const hasExpandedFracture = tilePositions.some((entry) =>
-    EXPANDED_FRACTURE_POSITIONS.has(entry.split(":")[0]),
-  );
-  return baseBump + (hasExpandedFracture ? EXPANDED_FRACTURE_Y_BUMP : 0);
+  const expandedBump = isExpandedFractureInPlay(tilePositions)
+    ? EXPANDED_FRACTURE_Y_BUMP
+    : 0;
+  return baseBump + expandedBump;
 }
 
 /**
@@ -284,6 +316,7 @@ export {
   calculateSingleTilePosition,
   calculateStatTilePositions,
   isFractureInPlay,
+  isExpandedFractureInPlay,
   getFractureYBump,
   getLayoutRingCount,
   isSupportedTilePosition,
