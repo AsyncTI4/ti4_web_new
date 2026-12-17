@@ -100,6 +100,12 @@ unit keeps that faction's fixed symbol.
 `getFactionImage()` also handles the bot's alternate CDN paths and filename casing
 for `franken19` through `franken26`. Callers do not need to construct those paths.
 
+Unicode faction emoji use [Twemoji 17.0.3](https://github.com/jdecked/twemoji/tree/v17.0.3)
+from the bot's image CDN. Twemoji graphics by Twitter, Inc. and other contributors
+are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and
+served as WebP. Publish the updated artwork to the CDN before changing the version
+in `getFactionImage()`.
+
 ### Leader Portraits
 
 `getLeaderPortraitUrl()` resolves portraits for every source, including the music
