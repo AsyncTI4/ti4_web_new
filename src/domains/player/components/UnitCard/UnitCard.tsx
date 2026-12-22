@@ -3,6 +3,7 @@ import styles from "./UnitCard.module.css";
 import { UnitDetailsCard } from "@/domains/cards/components/UnitDetailsCard";
 import { SmoothPopover } from "@/shared/ui/SmoothPopover";
 import { Unit } from "@/shared/ui/Unit";
+import { getUnitOverlayLabel } from "@/shared/ui/Unit/overlayLabels";
 import { BaseCard } from "./BaseCard";
 import { DenseUnitCell } from "./DenseUnitCell";
 import { getColorAlias } from "@/entities/lookup/colors";
@@ -59,6 +60,11 @@ export function UnitCard({
     ? gameData?.playerData?.find((p) => p.color === color)
     : undefined;
   const playerUnitsOwned = playerData?.unitsOwned;
+  const overlayLabel = getUnitOverlayLabel(
+    unitData.asyncId,
+    unitData.faction,
+    playerUnitsOwned,
+  );
 
   /* Upgrades kept beside the unit card (Eidolon mechs, Echo of Ascension). */
   const playAreaUpgradeFactions = ownedPlayAreaUpgrades(
@@ -108,6 +114,7 @@ export function UnitCard({
                 unitType={unitData.asyncId}
                 colorAlias={colorAlias}
                 faction={unitData.faction}
+                overlayLabel={overlayLabel}
                 className={styles.denseUnitImage}
                 scaleSprite
                 showFactionTokens={false}
@@ -135,6 +142,7 @@ export function UnitCard({
                 unitType={unitData.asyncId}
                 colorAlias={colorAlias}
                 faction={unitData.faction}
+                overlayLabel={overlayLabel}
                 className={styles.unitImage}
                 scaleSprite
                 showFactionTokens={false}

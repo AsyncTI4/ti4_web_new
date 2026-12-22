@@ -41,10 +41,14 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
-.special-unit-badge--lady {
+.special-unit-badge[data-overlay-label="LADY"] {
   background: linear-gradient(
     180deg,
     rgba(255, 80, 170, 0.95),
     rgba(180, 35, 115, 0.95)
   );
+}
+
+.special-unit-badge[data-overlay-label="The Deep Ascended"] {
+  transform: translate(-4px, -27px) rotate(42deg) scaleX(0.67);
 }

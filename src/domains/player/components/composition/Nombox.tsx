@@ -6,7 +6,9 @@ import styles from "./Nombox.module.css";
 import { getColorAlias } from "@/entities/lookup/colors";
 import { useFactionColors } from "@/hooks/useFactionColors";
 import { Unit } from "@/shared/ui/Unit";
+import { getUnitOverlayLabel } from "@/shared/ui/Unit/overlayLabels";
 import { FactionIcon } from "@/shared/ui/FactionIcon";
+import { useGameData } from "@/state/useGameContext";
 
 type Props = {
   capturedUnits?: CapturedUnitsData;
@@ -28,6 +30,7 @@ const parseUnitString = (unitString: string) => {
 
 export function Nombox({ capturedUnits, orientation = "vertical" }: Props) {
   const factionColorMap = useFactionColors();
+  const gameData = useGameData();
 
   if (!capturedUnits || Object.keys(capturedUnits).length === 0) {
     return null;
@@ -40,6 +43,9 @@ export function Nombox({ capturedUnits, orientation = "vertical" }: Props) {
         {Object.entries(capturedUnits).map(([factionName, unitStrings]) => {
           const colorAlias = getColorAlias(
             factionColorMap?.[factionName]?.color,
+          );
+          const factionPlayer = gameData?.playerData?.find(
+            (player) => player.faction === factionName,
           );
           return (
             <Box key={factionName} className={styles.compactFaction}>
@@ -60,6 +66,11 @@ export function Nombox({ capturedUnits, orientation = "vertical" }: Props) {
                           unitType={asyncId}
                           colorAlias={colorAlias}
                           faction={factionName}
+                          overlayLabel={getUnitOverlayLabel(
+                            asyncId,
+                            factionName,
+                            factionPlayer?.unitsOwned,
+                          )}
                           className={styles.compactUnitImage}
                           scaleSprite
                           showFactionTokens={false}
