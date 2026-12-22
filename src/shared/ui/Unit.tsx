@@ -24,6 +24,7 @@ type UnitProps = {
   sustained?: boolean;
   bgDecalPath?: string;
   decalPath?: string;
+  overlayLabel?: string;
   lawsInPlay?: LawInPlay[];
   galvanized?: boolean;
   x?: number;
@@ -47,6 +48,7 @@ export function Unit({
   sustained,
   bgDecalPath,
   decalPath,
+  overlayLabel,
   lawsInPlay,
   galvanized,
   x,
@@ -110,7 +112,7 @@ export function Unit({
           className={className}
         />
       )}
-      <SpecialUnitsOverlay faction={faction} unitType={unitType} />
+      {overlayLabel && <SpecialUnitsOverlay overlayLabel={overlayLabel} />}
       {!fighterOrInfantry && <DecalImage path={decalPath} />}
       {showArticles && (
         <LawOverlay

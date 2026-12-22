@@ -108,25 +108,19 @@ const COLORED_SPRITE_UNITS = new Set([
 export const SPECIAL_UNIT_SPRITES = {
   lady: {
     sprite: "fs",
-    label: "LADY",
   },
   lord: {
     sprite: "fs",
-    label: "LORD",
   },
   celagrom: {
     sprite: "fs",
-    label: "CELAGROM",
   },
-} as const;
-
-export const SPECIAL_FACTION_SPRITES = {
-  ghemina: [
-    {
-      sprite: "fs",
-      label: "LORD",
-    },
-  ],
+  thedeep: {
+    sprite: "fs",
+  },
+  thedeepascended: {
+    sprite: "fs",
+  },
 } as const;
 
 const SHARED_SPRITE_UNITS = new Set(["plenaryorbital", "tyrantslament"]);

@@ -1,4 +1,5 @@
 import { Unit } from "@/shared/ui/Unit";
+import { getUnitOverlayLabel } from "@/shared/ui/Unit/overlayLabels";
 import { useGameData } from "@/state/useGameContext";
 import { Token } from "./Token";
 import { Attachment } from "./Attachment";
@@ -236,6 +237,11 @@ export function UnitStack({
             colorAlias={colorAlias}
             playerTechs={playerTechs}
             faction={faction}
+            overlayLabel={getUnitOverlayLabel(
+              unitType,
+              faction,
+              playerData?.unitsOwned,
+            )}
             bgDecalPath={bgDecalPath}
             decalPath={decalPath || undefined}
             lawsInPlay={lawsInPlay}
