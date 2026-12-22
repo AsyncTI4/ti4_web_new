@@ -112,7 +112,7 @@ export function Unit({
           className={className}
         />
       )}
-      <SpecialUnitsOverlay overlayLabel={overlayLabel} />
+      {overlayLabel && <SpecialUnitsOverlay overlayLabel={overlayLabel} />}
       {!fighterOrInfantry && <DecalImage path={decalPath} />}
       {showArticles && (
         <LawOverlay
