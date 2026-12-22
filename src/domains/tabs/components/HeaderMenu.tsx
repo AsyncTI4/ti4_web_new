@@ -18,6 +18,9 @@ type Props = {
   activeTabs: EnrichedTab[];
   changeTab: (tab: string) => void;
   removeTab: (tab: string) => void;
+  clearInactiveTabs: () => void;
+  canClearInactiveTabs: boolean;
+  hasInactiveTabs: boolean;
   actions?: React.ReactNode;
 };
 
@@ -118,6 +121,9 @@ export function HeaderMenu({
   activeTabs,
   changeTab,
   removeTab,
+  clearInactiveTabs,
+  canClearInactiveTabs,
+  hasInactiveTabs,
   actions,
 }: Props) {
   const tabsListRef = useRef<HTMLDivElement>(null);
@@ -128,6 +134,9 @@ export function HeaderMenu({
     activeTabs,
     changeTab,
     removeTab,
+    clearInactiveTabs,
+    canClearInactiveTabs,
+    hasInactiveTabs,
     tabLabelEditing,
   };
 

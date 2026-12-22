@@ -12,6 +12,9 @@ type TabViewProps = {
   activeTabs: EnrichedTab[];
   changeTab: (tab: string) => void;
   removeTab: (tab: string) => void;
+  clearInactiveTabs: () => void;
+  canClearInactiveTabs: boolean;
+  hasInactiveTabs: boolean;
   tabLabelEditing: TabLabelEditingApi;
 };
 
@@ -81,6 +84,9 @@ export function TabDropdownView({
   activeTabs,
   changeTab,
   removeTab,
+  clearInactiveTabs,
+  canClearInactiveTabs,
+  hasInactiveTabs,
   tabLabelEditing,
 }: TabViewProps) {
   const [opened, setOpened] = useState(false);
@@ -119,6 +125,16 @@ export function TabDropdownView({
       </Popover.Target>
 
       <Popover.Dropdown className={classes.dropdown} style={{ minWidth: 220 }} p={4}>
+        <div className={classes.dropdownActions}>
+          <UnstyledButton
+            className={classes.clearButton}
+            aria-label="Clear games you are not actively in"
+            disabled={!canClearInactiveTabs || !hasInactiveTabs}
+            onClick={clearInactiveTabs}
+          >
+            Clear
+          </UnstyledButton>
+        </div>
         <div role="listbox" aria-label="Open games" className={classes.dropdownList}>
           {activeTabs.length === 0 && (
             <div className={classes.dropdownText} style={{ padding: 8 }}>
