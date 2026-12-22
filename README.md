@@ -103,15 +103,16 @@ for `franken19` through `franken26`. Callers do not need to construct those path
 ### Leader Portraits
 
 `getLeaderPortraitUrl()` resolves portraits for every source, including the music
-video. It checks an ID's own artwork, then the bot's emoji aliases, then
-`homebrewReplacesID` from the leader catalog. IDs are matched without regard to
-case, replacement chains are followed, and cycles or unknown IDs return no URL.
-Portrait visibility depends on resolved artwork rather than a source allowlist.
+video. It checks the leader catalog's `portraitPath`, then follows
+`homebrewReplacesID`. IDs are matched without regard to case, replacement chains
+are followed, and cycles or unknown IDs return no URL. Portrait visibility depends
+on resolved artwork rather than a source allowlist.
 
-Paths and aliases live in `src/entities/data/leaderPortraits.ts`, matching the bot's
-`LeaderEmojis` mappings and existing portrait files. Preserve CDN filename casing.
-`LeaderPortraitImage` uses a transparent fallback when artwork is unknown or fails
-to load, including locked and exhausted leaders.
+Portrait paths are stored on the bot's leader source records in
+`src/main/resources/data/leaders/` and passed through to the generated catalog.
+Keep `portraitPath` separate from `imageURL`, which refers to card artwork, and
+preserve CDN filename casing. `LeaderPortraitImage` uses a transparent fallback
+when artwork is unknown or fails to load, including locked and exhausted leaders.
 
 ### Shared Game Images
 
