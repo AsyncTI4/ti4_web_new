@@ -190,6 +190,30 @@
   color: inherit;
 }
 
+.dropdownActions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 2px 6px;
+}
+
+.clearButton {
+  padding: 4px 8px;
+  color: var(--ds-ink-lo);
+  font-size: var(--text-data);
+  border-radius: var(--ds-radius-xs);
+  cursor: pointer;
+}
+
+.clearButton:hover:not(:disabled) {
+  color: var(--ds-ink-hi);
+  background: var(--ds-h10);
+}
+
+.clearButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 /* Long lists scroll so the open-a-game field below always stays on screen. */
 .dropdownList {
   max-height: min(60vh, 480px);

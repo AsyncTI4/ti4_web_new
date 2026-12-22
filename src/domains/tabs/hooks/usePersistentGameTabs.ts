@@ -54,22 +54,26 @@ export function usePersistentGameTabs() {
     navigate(`/game/${tab}`);
   };
 
-  const leaveRemovedTab = (remaining: string[]) => {
-    if (remaining.length > 0) {
-      changeTab(remaining[0]);
-      return;
-    }
-    navigate("/");
-  };
+  const removeTabs = (tabValues: string[], fallbackTab?: string) => {
+    const tabsToRemove = new Set(tabValues);
+    if (tabsToRemove.size === 0) return;
 
-  const removeTab = (tabValue: string) => {
     setActiveTabs((current) => {
-      const remaining = current.filter((tab) => tab !== tabValue);
+      const remaining = current.filter((tab) => !tabsToRemove.has(tab));
       persistTabs(remaining);
-      if (params.mapid === tabValue) leaveRemovedTab(remaining);
+      if (params.mapid && tabsToRemove.has(params.mapid)) {
+        const nextTab =
+          fallbackTab && !tabsToRemove.has(fallbackTab)
+            ? fallbackTab
+            : remaining[0];
+        if (nextTab) changeTab(nextTab);
+        else navigate("/");
+      }
       return remaining;
     });
   };
 
-  return { activeTabs, changeTab, removeTab };
+  const removeTab = (tabValue: string) => removeTabs([tabValue]);
+
+  return { activeTabs, changeTab, removeTab, removeTabs };
 }

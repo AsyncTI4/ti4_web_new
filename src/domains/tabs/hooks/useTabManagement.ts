@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 import { authenticatedFetch, getBotApiUrl } from "@/api/auth";
+import { useUser } from "@/api/auth/useUser";
 import { usePersistentGameTabs } from "./usePersistentGameTabs";
 import { useFactionImageCache } from "./useFactionImageCache";
 import { useGameData } from "@/state/useGameContext";
@@ -35,24 +36,30 @@ async function fetchPlayerGames(apiUrl: string): Promise<PlayerGamesResponse> {
   return data as PlayerGamesResponse;
 }
 
-function usePlayerGames() {
+function usePlayerGames(enabled: boolean) {
   const apiUrl = getBotApiUrl("/my-games");
 
   return useQuery<PlayerGamesResponse>({
     queryKey: ["playerGames"],
     queryFn: () => fetchPlayerGames(apiUrl),
     retry: false,
+    enabled,
   });
 }
 
 export function useTabManagement() {
-  const { activeTabs, changeTab, removeTab } = usePersistentGameTabs();
-  const { data: playerGamesData } = usePlayerGames();
+  const { activeTabs, changeTab, removeTab, removeTabs } =
+    usePersistentGameTabs();
+  const { user } = useUser();
+  const { data: playerGamesData } = usePlayerGames(!!user?.authenticated);
+  const isLoggedOut = user !== null && !user.authenticated;
+  const canClearInactiveTabs =
+    isLoggedOut || (user?.authenticated === true && playerGamesData !== undefined);
   const currentGameId = useParams<{ mapid?: string }>().mapid;
   const liveFactionImages = useGameData()?.factionImageMap;
   const factionImageCache = useFactionImageCache();
 
-  const playerGames = playerGamesData ?? [];
+  const playerGames = user?.authenticated ? playerGamesData ?? [] : [];
   const playerGamesById = new Map<string, PlayerGame>();
   playerGames.forEach((game) => {
     if (!playerGamesById.has(game.gameId)) playerGamesById.set(game.gameId, game);
@@ -83,5 +90,29 @@ export function useTabManagement() {
     })
     .sort((a, b) => a.id.localeCompare(b.id));
 
-  return { activeTabs: enrichedTabs, changeTab, removeTab };
+  const inactiveTabIds = enrichedTabs
+    .filter((tab) =>
+      isLoggedOut
+        ? tab.id !== currentGameId
+        : !tab.isManaged,
+    )
+    .map((tab) => tab.id);
+  const hasInactiveTabs = inactiveTabIds.length > 0;
+  const clearInactiveTabs = () => {
+    if (!canClearInactiveTabs) return;
+
+    const fallbackTab = isLoggedOut
+      ? currentGameId
+      : enrichedTabs.find((tab) => tab.isManaged)?.id;
+    removeTabs(inactiveTabIds, fallbackTab);
+  };
+
+  return {
+    activeTabs: enrichedTabs,
+    changeTab,
+    removeTab,
+    clearInactiveTabs,
+    canClearInactiveTabs,
+    hasInactiveTabs,
+  };
 }

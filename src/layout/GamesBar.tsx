@@ -8,7 +8,14 @@ type GamesBarProps = {
 };
 
 export function GamesBar({ currentMapId }: GamesBarProps) {
-  const { activeTabs, changeTab, removeTab } = useTabManagement();
+  const {
+    activeTabs,
+    changeTab,
+    removeTab,
+    clearInactiveTabs,
+    canClearInactiveTabs,
+    hasInactiveTabs,
+  } = useTabManagement();
   const { user } = useUser();
 
   return (
@@ -17,6 +24,9 @@ export function GamesBar({ currentMapId }: GamesBarProps) {
       activeTabs={activeTabs}
       changeTab={changeTab}
       removeTab={removeTab}
+      clearInactiveTabs={clearInactiveTabs}
+      canClearInactiveTabs={canClearInactiveTabs}
+      hasInactiveTabs={hasInactiveTabs}
       actions={user?.authenticated ? <DashboardLinks hideOnMobile={true} /> : undefined}
     />
   );

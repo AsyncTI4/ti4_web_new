@@ -11,6 +11,9 @@ type UpdateNeededScreenProps = {
   activeTabs: EnrichedTab[];
   changeTab: (tab: string) => void;
   removeTab: (tab: string) => void;
+  clearInactiveTabs: () => void;
+  canClearInactiveTabs: boolean;
+  hasInactiveTabs: boolean;
 };
 
 export function UpdateNeededScreen({
@@ -18,6 +21,9 @@ export function UpdateNeededScreen({
   activeTabs,
   changeTab,
   removeTab,
+  clearInactiveTabs,
+  canClearInactiveTabs,
+  hasInactiveTabs,
 }: UpdateNeededScreenProps) {
   return (
     <AppShell header={{ height: APP_HEADER_HEIGHT }}>
@@ -31,6 +37,9 @@ export function UpdateNeededScreen({
           activeTabs={activeTabs}
           changeTab={changeTab}
           removeTab={removeTab}
+          clearInactiveTabs={clearInactiveTabs}
+          canClearInactiveTabs={canClearInactiveTabs}
+          hasInactiveTabs={hasInactiveTabs}
         />
       </AppHeader>
 

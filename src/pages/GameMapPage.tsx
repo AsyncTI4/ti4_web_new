@@ -74,7 +74,14 @@ function GameMapContent({ pannable, onShowOldUI }: ContentProps) {
   const params = useParams<{ mapid: string }>();
   const gameId = params.mapid!;
 
-  const { activeTabs, changeTab, removeTab } = useTabManagement();
+  const {
+    activeTabs,
+    changeTab,
+    removeTab,
+    clearInactiveTabs,
+    canClearInactiveTabs,
+    hasInactiveTabs,
+  } = useTabManagement();
   const settings = useSettingsStore((state) => state.settings);
   const handlers = useSettingsStore((state) => state.handlers);
   const versionSchema = data?.versionSchema;
@@ -134,6 +141,9 @@ function GameMapContent({ pannable, onShowOldUI }: ContentProps) {
         activeTabs={activeTabs}
         changeTab={changeTab}
         removeTab={removeTab}
+        clearInactiveTabs={clearInactiveTabs}
+        canClearInactiveTabs={canClearInactiveTabs}
+        hasInactiveTabs={hasInactiveTabs}
       />
     );
   }
