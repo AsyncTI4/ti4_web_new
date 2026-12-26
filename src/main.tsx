@@ -56,6 +56,7 @@ const router = createBrowserRouter([
     lazy: () =>
       import("./pages/DashboardSettingsPage").then((m) => ({
         Component: m.default,
+        loader: m.createSettingsDraft,
       })),
   },
   {

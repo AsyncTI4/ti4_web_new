@@ -19,7 +19,7 @@ import type {
 import { units } from "@/entities/data/units";
 import { setFactionNames } from "@/entities/lookup/factions";
 import { setTranslatedTiles } from "@/entities/lookup/tileImages";
-import { forgetEnglish, rememberEnglish } from "./englishGameData";
+import { forgetEnglish, inEnglish, rememberEnglish } from "./englishGameData";
 
 type Fields = Record<string, string>;
 
@@ -51,8 +51,11 @@ function findActionCard(translations: ComponentTranslations, card: ActionCard) {
   const own = translations[card.alias];
   if (own) return own;
   const firstCopy = card.alias.replace(/\d+$/, "");
-  const original = actionCards.find(({ alias }) => alias === firstCopy);
-  const isCopy = original?.name === card.name && original.text === card.text;
+  if (firstCopy === card.alias || !translations[firstCopy]) return undefined;
+  const first = actionCards.find(({ alias }) => alias === firstCopy);
+  if (!first) return undefined;
+  const original = inEnglish(first);
+  const isCopy = original.name === card.name && original.text === card.text;
   return isCopy ? translations[firstCopy] : undefined;
 }
 

@@ -16,7 +16,7 @@ import { getSecretObjectiveData } from "@/entities/lookup/secretObjectives";
 import { getStrategyCardById } from "@/entities/lookup/strategyCards";
 import { getColorName } from "./colorNames";
 import { inEnglish, isTranslated } from "./englishGameData";
-import { type Message, msg, t } from "./translate";
+import { getLocale, type Message, msg, t } from "./translate";
 
 /** Texts the bot always sends in English, listed so each one gets a translation. */
 export const SERVER_TEXTS = [
@@ -176,6 +176,12 @@ export function describeScoreEntry(entry: ScoreBreakdownEntry): string {
     });
   }
   if (entry.type === "IMPERIAL") return t(description);
+  if (entry.state === "SCORED" && getLocale() === "ru") {
+    if (entry.type === "CUSTODIAN") return t("Custodians token");
+    if (entry.type === "STYX") {
+      return getPlanetData("styx")?.legendaryAbilityName ?? t("Styx");
+    }
+  }
 
   const name = getScoredCardName(entry) ?? null;
   const opportunities = entry.scoringOpportunities;

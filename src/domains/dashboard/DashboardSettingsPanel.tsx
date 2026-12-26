@@ -7,7 +7,9 @@ import {
   Select,
   Switch,
 } from "@/ds";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useStore } from "zustand";
+import { changesForUser, type SettingsDraft } from "./settingsDraft";
 import { IconBell, IconCheck, IconPalette, IconUsers } from "@tabler/icons-react";
 import {
   useDashboardSettings,
@@ -232,16 +234,11 @@ function isUnauthorized(error: unknown) {
   return (error as { status?: number } | null)?.status === 401;
 }
 
-export function DashboardSettingsPanel() {
+export function DashboardSettingsPanel({ draftStore }: { draftStore: SettingsDraft }) {
   const settingsQuery = useDashboardSettings();
   const saveMutation = useSaveDashboardSettings();
-  const [draft, setDraft] = useState<Settings | null>(null);
+  const pending = useStore(draftStore);
   const [saveState, setSaveState] = useState<SaveState>(null);
-
-  useEffect(() => {
-    if (!settingsQuery.data) return;
-    setDraft(toEditableSettings(settingsQuery.data));
-  }, [settingsQuery.data]);
 
   if (settingsQuery.isLoading) return <SettingsLoader />;
 
@@ -266,12 +263,12 @@ export function DashboardSettingsPanel() {
     );
   }
 
-  if (!draft) return <SettingsLoader />;
-
   const data = settingsQuery.data;
+  const changes = changesForUser(pending, data.userId);
+  const draft = { ...toEditableSettings(data), ...changes };
 
   const updateDraft = (patch: Partial<Settings>) => {
-    setDraft({ ...draft, ...patch });
+    draftStore.setState({ userId: data.userId, changes: { ...changes, ...patch } });
     setSaveState(null);
   };
 
@@ -280,8 +277,10 @@ export function DashboardSettingsPanel() {
 
   const handleSave = async () => {
     try {
-      const saved = await saveMutation.mutateAsync(draft);
-      setDraft(toEditableSettings(saved));
+      await saveMutation.mutateAsync(draft);
+      if (draftStore.getState() === pending) {
+        draftStore.setState({ userId: data.userId, changes: {} });
+      }
       setSaveState({
         type: "success",
         message:

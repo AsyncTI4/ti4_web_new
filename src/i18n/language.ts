@@ -1,5 +1,8 @@
 import { create } from "zustand";
-import { loadStoredChoice, saveStoredChoice } from "@/utils/localStorageSettings";
+import {
+  loadStoredChoice,
+  saveStoredChoice,
+} from "@/utils/localStorageSettings";
 import { setMessages } from "./translate";
 
 export const LANGUAGES = ["en", "ru"] as const;
@@ -19,12 +22,14 @@ type LanguageStore = {
   gameLanguages: Record<string, Language>;
   /** The last language asked for whose texts are in place. */
   settled: Language | null;
+  failed: Language | null;
 };
 
-const useLanguageStore = create<LanguageStore>(() => ({
+export const useLanguageStore = create<LanguageStore>(() => ({
   preference: loadStoredChoice(STORAGE_KEY, LANGUAGES),
   gameLanguages: {},
   settled: null,
+  failed: null,
 }));
 
 export function setLanguagePreference(preference: Language | null) {
@@ -36,7 +41,10 @@ export const useLanguagePreference = () =>
   useLanguageStore((state) => state.preference);
 
 /** The viewer's choice, else the language of the open game, else the browser's. */
-function requestedLanguage(state: LanguageStore, gameId: string | undefined) {
+export function requestedLanguage(
+  state: LanguageStore,
+  gameId: string | undefined,
+) {
   if (state.preference) return state.preference;
   return (gameId && state.gameLanguages[gameId]) || browserLanguage();
 }
@@ -49,7 +57,7 @@ export const useSettledLanguage = () =>
 
 /** Records the language the bot says a game is played in. */
 export function setGameLanguage(gameId: string, tag: string | undefined) {
-  const language = parseLanguage(tag);
+  const language = tag ? parseLanguage(tag) : browserLanguage();
   useLanguageStore.setState((state) =>
     state.gameLanguages[gameId] === language
       ? state
@@ -58,38 +66,52 @@ export function setGameLanguage(gameId: string, tag: string | undefined) {
 }
 
 /** Whether the texts of the language this game should show in are in place. */
-export const useIsGameLanguageSettled = (gameId: string) =>
-  useLanguageStore(
-    (state) =>
-      gameId in state.gameLanguages &&
-      state.settled === requestedLanguage(state, gameId),
+export function isGameLanguageSettled(state: LanguageStore, gameId: string) {
+  const requested = requestedLanguage(state, gameId);
+  return (
+    gameId in state.gameLanguages &&
+    (state.settled === requested || state.failed === requested)
   );
+}
 
-async function loadTexts(language: Language) {
-  if (language === "ru") {
-    const { activateRussian } = await import("./russian");
-    activateRussian();
-    return;
-  }
-  /* English is what the data ships with, so there is only something to undo
-     after another language was active. */
-  if (useLanguageStore.getState().settled === null) return;
-  const { restoreEnglishGameData } = await import("./gameData");
-  restoreEnglishGameData();
+export const useIsGameLanguageSettled = (gameId: string) =>
+  useLanguageStore((state) => isGameLanguageSettled(state, gameId));
+
+export const useFailedLanguage = () =>
+  useLanguageStore((state) => state.failed);
+
+let requestId = 0;
+let restoreEnglish: (() => void) | undefined;
+
+function activateEnglish() {
+  restoreEnglish?.();
+  restoreEnglish = undefined;
   setMessages({}, undefined);
 }
 
-let latestRequest: Language | null = null;
+function finish(settled: Language, failed: Language | null = null) {
+  document.documentElement.lang = settled;
+  useLanguageStore.setState({ settled, failed });
+}
 
-/** Puts a language's texts in place. A failed download leaves the site as it was. */
 export async function settleLanguage(language: Language) {
-  latestRequest = language;
-  try {
-    await loadTexts(language);
-  } catch (error) {
-    console.error(`Could not load the ${language} texts`, error);
+  const id = ++requestId;
+  if (language === "en") {
+    activateEnglish();
+    finish("en");
+    return;
   }
-  if (latestRequest !== language) return;
-  document.documentElement.lang = language;
-  useLanguageStore.setState({ settled: language });
+
+  try {
+    const russian = await import("./russian");
+    if (id !== requestId) return;
+    restoreEnglish = russian.restoreEnglishGameData;
+    russian.activateRussian();
+    finish("ru");
+  } catch (error) {
+    if (id !== requestId) return;
+    console.error("Could not load the Russian texts", error);
+    activateEnglish();
+    finish("en", language);
+  }
 }

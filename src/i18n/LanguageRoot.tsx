@@ -1,6 +1,7 @@
 import { Fragment, useEffect, type ReactNode } from "react";
 import {
   settleLanguage,
+  useFailedLanguage,
   useRequestedLanguage,
   useSettledLanguage,
 } from "./language";
@@ -19,11 +20,35 @@ type Props = {
 export function LanguageRoot({ gameId, children }: Props) {
   const requested = useRequestedLanguage(gameId);
   const settled = useSettledLanguage();
+  const failed = useFailedLanguage();
 
   useEffect(() => {
     void settleLanguage(requested);
   }, [requested]);
 
   if (!settled) return null;
-  return <Fragment key={settled}>{children}</Fragment>;
+  return (
+    <>
+      {failed === requested && (
+        <div
+          role="alert"
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            zIndex: 10000,
+            background: "Canvas",
+            color: "CanvasText",
+            padding: 8,
+          }}
+        >
+          Russian could not be loaded. Showing English.{" "}
+          <button type="button" onClick={() => void settleLanguage(requested)}>
+            Retry
+          </button>
+        </div>
+      )}
+      <Fragment key={settled}>{children}</Fragment>
+    </>
+  );
 }
