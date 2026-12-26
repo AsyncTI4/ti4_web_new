@@ -1,5 +1,6 @@
 import { Stack, Box, Text } from "@/ds";
 import cx from "clsx";
+import { t } from "@/i18n";
 import { PlanetAbilityCard } from "../PlanetAbilityCard";
 import { SmoothPopover } from "@/shared/ui/SmoothPopover";
 import { PlanetDetailsCard } from "@/domains/cards/components/PlanetDetailsCard";
@@ -146,8 +147,8 @@ export function PlanetCard({
             <span
               className={styles.attachmentCorner}
               role="img"
-              aria-label="Has attachments"
-              title="Has attachments"
+              aria-label={t("Has attachments")}
+              title={t("Has attachments")}
             />
           )}
           <Text className={styles.planetName}>

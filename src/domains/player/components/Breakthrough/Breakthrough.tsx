@@ -9,6 +9,7 @@ import {
   ObjectLabel,
   ObjectShell,
 } from "@/domains/player/components/silhouettes/ObjectShell";
+import { t } from "@/i18n";
 import styles from "./Breakthrough.module.css";
 
 type Props = {
@@ -78,7 +79,7 @@ export function Breakthrough({
   const stored = tradeGoodsStored ?? 0;
   const label = [
     title,
-    `${s1} / ${s2} synergy`,
+    t("{s1} / {s2} synergy", { s1, s2 }),
     !unlocked && "locked",
     exhausted && "exhausted",
   ]
@@ -104,7 +105,7 @@ export function Breakthrough({
             <CycleGlyph />
           </span>
           <ObjectLabel>{title}</ObjectLabel>
-          {stored > 0 && <span className={styles.tgs}>{stored} TG</span>}
+          {stored > 0 && <span className={styles.tgs}>{t("{stored} TG", { stored })}</span>}
           <span className={styles.syn} aria-hidden="true">
             <i style={{ "--c": `var(--gd-${s1})` } as CSSProperties} />
             <i style={{ "--c": `var(--gd-${s2})` } as CSSProperties} />

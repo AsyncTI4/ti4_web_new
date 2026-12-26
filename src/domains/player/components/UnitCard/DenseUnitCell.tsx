@@ -1,6 +1,7 @@
 import { forwardRef, type KeyboardEvent, type ReactNode } from "react";
 import { Box } from "@/ds";
 import { UNIT_UPGRADE_IMAGE } from "@/entities/data/uiImages";
+import { t } from "@/i18n";
 import styles from "./UnitCard.module.css";
 import cx from "clsx";
 import { FactionBadge, UpgradeFactionBadges } from "./FactionBadges";
@@ -74,7 +75,7 @@ export const DenseUnitCell = forwardRef<HTMLDivElement, Props>(function DenseUni
         <img
           className={styles.upgradeBadge}
           src={UNIT_UPGRADE_IMAGE}
-          alt="Upgraded"
+          alt={t("Upgraded")}
         />
       )}
       {reinforcements !== undefined && (

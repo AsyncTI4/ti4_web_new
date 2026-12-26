@@ -7,6 +7,7 @@ import { SmoothPopover } from "@/shared/ui/SmoothPopover";
 import { lowPriorityImageProps } from "@/shared/ui/imageLoading";
 import { ObjectiveDetailsCard } from "@/domains/cards/components/ObjectiveDetailsCard/ObjectiveDetailsCard";
 import { searchKey, searchTarget } from "@/domains/search/searchKeys";
+import { msg, t, tn } from "@/i18n";
 import styles from "./ObjectiveTable.module.css";
 
 export type ObjectiveStage = "orange" | "blue" | "gray";
@@ -16,7 +17,11 @@ type Seat = PlayerData;
 /** A scored objective: the seat's faction badge seated in a lit well. */
 function ScoredBadge({ seat, count = 1 }: { seat: Seat; count?: number }) {
   return (
-    <span className={styles.scored} title={`${seat.userName}: scored${count > 1 ? ` ${count} times` : ""}`}>
+    <span className={styles.scored} title={
+        count > 1
+          ? t("{player}: scored {count} times", { player: seat.userName, count })
+          : t("{player}: scored", { player: seat.userName })
+      }>
       <FactionIcon
         faction={seat.faction}
         factionImageOverride={seat.factionImage}
@@ -36,7 +41,12 @@ function ProgressMeter({ seat, progress, threshold }: { seat: Seat; progress: nu
     <span
       className={styles.meter}
       data-ready={ready || undefined}
-      title={`${seat.userName}: ${progress} of ${threshold}${ready ? ", ready to score" : ""}`}
+      title={t(
+        ready
+          ? msg("{player}: {progress} of {threshold}, ready to score")
+          : msg("{player}: {progress} of {threshold}"),
+        { player: seat.userName, progress, threshold },
+      )}
     >
       <span className={styles.count}>
         {progress}
@@ -87,7 +97,11 @@ function SeatHeader({
             key={seat.faction}
             className={styles.seat}
             data-scored={scored > 0 || undefined}
-            title={tally ? `${seat.userName}: ${scored} of ${revealed.length} scored` : seat.userName}
+            title={tally ? t("{player}: {scored} of {count} scored", {
+                    player: seat.userName,
+                    scored,
+                    count: revealed.length,
+                  }) : seat.userName}
           >
             <FactionIcon
               faction={seat.faction}
@@ -142,7 +156,7 @@ function ObjectiveRow({
           <span className={styles.text}>
             <span className={styles.name}>
               {objective.hasRedTape && (
-                <Image {...lowPriorityImageProps} src="/redTape.png" alt="Red tape" w={14} h={14} />
+                <Image {...lowPriorityImageProps} src="/redTape.png" alt={t("Red tape")} w={14} h={14} />
               )}
               {objective.name}
             </span>
@@ -184,7 +198,7 @@ function OtherPointRow({ objective, seats }: { objective: Objective; seats: Seat
     >
       <span className={styles.text}>
         <span className={styles.name}>
-          <span className={styles.value} title={`Worth ${points} point${points === 1 ? "" : "s"}`}>
+          <span className={styles.value} title={tn(points, "Worth {count} point", "Worth {count} points")}>
             {points}
           </span>
           {objective.name}
@@ -214,7 +228,7 @@ function FaceDownRow({ count }: { count: number }) {
           <i key={i} />
         ))}
       </span>
-      {count} face down
+      {t("{count} face down", { count })}
     </div>
   );
 }

@@ -88,6 +88,7 @@ export function defaultCast(): MusicVideoCast {
     leaders: { agent: getLeaderPortraitUrl(`${p.faction}agent`), commander: getLeaderPortraitUrl(`${p.faction}commander`), hero: getLeaderPortraitUrl(`${p.faction}hero`) },
   }));
   return {
+    language: new URLSearchParams(location.search).get("lang") ?? "en",
     game: "pbd1337",
     round: 3,
     phase: "ACTION PHASE",

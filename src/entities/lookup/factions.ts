@@ -1,7 +1,24 @@
 import { parse } from "@twemoji/parser";
 import { cdnImage } from "@/entities/data/cdnImage";
 import type { FactionImageMap } from "@/entities/game/types";
-import type { PlayerData } from "@/entities/data/types";
+import type { ComponentTranslations, PlayerData } from "@/entities/data/types";
+
+let factionNames: ComponentTranslations = {};
+
+/** Sets the factions' names in the active language; without one the id stands in. */
+export function setFactionNames(names: ComponentTranslations) {
+  factionNames = names;
+}
+
+export function getTranslatedFactionName(faction: string): string | undefined {
+  const names = factionNames[faction.toLowerCase()];
+  return names?.shortName ?? names?.name;
+}
+
+/** A faction's name for texts that only know its id. */
+export const getFactionName = (faction: string): string =>
+  getTranslatedFactionName(faction) ??
+  faction.charAt(0).toUpperCase() + faction.slice(1);
 
 const TWEMOJI_VERSION = "17.0.3";
 

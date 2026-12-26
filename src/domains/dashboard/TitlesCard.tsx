@@ -1,4 +1,5 @@
 import cx from "clsx";
+import { t } from "@/i18n";
 import type { TitleSummary } from "./types";
 import { DashBox } from "./DashboardParts";
 import classes from "./DashboardPage.module.css";
@@ -10,9 +11,9 @@ const MEDAL_CLASSES = [classes.medalGold, classes.medalSilver, classes.medalBron
 export function TitlesCard({ titles }: { titles: TitleSummary }) {
   const items = [...titles.items].sort((a, b) => b.count - a.count);
   return (
-    <DashBox label="Titles" meta={titles.totalCount}>
+    <DashBox label={t("Titles")} meta={titles.totalCount}>
       {items.length === 0 && (
-        <div className={classes.boxEmpty}>No titles yet. They are awarded at the end of a game.</div>
+        <div className={classes.boxEmpty}>{t("No titles yet. They are awarded at the end of a game.")}</div>
       )}
       {items.length > 0 && (
         <div className={classes.titles}>

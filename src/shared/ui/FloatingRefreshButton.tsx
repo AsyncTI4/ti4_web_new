@@ -2,6 +2,7 @@ import { Button } from "@/ds";
 import { IconRefresh } from "@tabler/icons-react";
 import cx from "clsx";
 import type { CSSProperties, MouseEventHandler, ReactNode } from "react";
+import { t } from "@/i18n";
 import hud from "./hudChrome.module.css";
 import classes from "./FloatingRefreshButton.module.css";
 
@@ -26,7 +27,7 @@ type FloatingRefreshButtonProps = {
  * goes quiet because it is genuinely not pressable until the attempt resolves.
  */
 export function FloatingRefreshButton({
-  label = "Refresh",
+  label = t("Refresh"),
   loading = false,
   disabled = false,
   style,

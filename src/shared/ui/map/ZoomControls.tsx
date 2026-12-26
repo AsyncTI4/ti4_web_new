@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import cx from "clsx";
 import { useAppStore } from "@/state/appStore";
+import { t } from "@/i18n";
 import classes from "./ZoomControls.module.css";
 import {
   IconZoomCancel,
@@ -84,30 +85,30 @@ function ZoomControls({
         <span className={classes.zoomLabel}>{Math.round(zoom * 100)}%</span>
       )}
       <ZoomButton
-        label="Zoom out"
+        label={t("Zoom out")}
         onClick={onZoomOut}
         disabled={zoom <= 0.25 || zoomFitToScreen}
       >
         <IconZoomOut size={ICON} />
       </ZoomButton>
       <ZoomButton
-        label="Zoom in"
+        label={t("Zoom in")}
         onClick={onZoomIn}
         disabled={zoom >= 2 || zoomFitToScreen}
       >
         <IconZoomIn size={ICON} />
       </ZoomButton>
-      <ZoomButton label="Reset zoom" onClick={onZoomReset}>
+      <ZoomButton label={t("Reset zoom")} onClick={onZoomReset}>
         <IconZoomCancel size={ICON} />
       </ZoomButton>
       {onFitBoard && (
-        <ZoomButton label="Fit board to screen" onClick={onFitBoard}>
+        <ZoomButton label={t("Fit board to screen")} onClick={onFitBoard}>
           <IconMaximize size={ICON} />
         </ZoomButton>
       )}
       {!hideFitToScreen && (
         <ZoomButton
-          label="Fit map to screen"
+          label={t("Fit map to screen")}
           onClick={onZoomScreenSize}
           active={zoomFitToScreen}
         >

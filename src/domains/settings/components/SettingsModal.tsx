@@ -4,6 +4,8 @@ import { useSettingsStore } from "@/state/appStore";
 import { isMobileDevice } from "@/utils/isTouchDevice";
 import { AppModal } from "@/shared/ui/AppModal";
 import type { ControlTokenDisplayMode } from "@/entities/game/controlTokenDisplay";
+import { LanguageSelect } from "@/shared/ui/LanguageSelect";
+import { type Message, msg, t } from "@/i18n";
 import styles from "./SettingsModal.module.css";
 
 type PlayerAreaToggleKey =
@@ -15,41 +17,41 @@ type PlayerAreaToggleKey =
   | "showPlayerAreaFactionAbilities"
   | "showPlayerAreaNeighborship";
 
-const PLAYER_AREA_TOGGLES: { key: PlayerAreaToggleKey; label: string; description: string }[] = [
+const PLAYER_AREA_TOGGLES: { key: PlayerAreaToggleKey; label: Message; description: Message }[] = [
   {
     key: "showPlayerAreaCommandTokens",
-    label: "Command Tokens",
-    description: "Show tactical, fleet, and strategy command token counts.",
+    label: msg("Command Tokens"),
+    description: msg("Show tactical, fleet, and strategy command token counts."),
   },
   {
     key: "showPlayerAreaArmyStrength",
-    label: "Army Strength",
-    description: "Show the ground and space strength summary.",
+    label: msg("Army Strength"),
+    description: msg("Show the ground and space strength summary."),
   },
   {
     key: "showPlayerAreaUnitUpgrades",
-    label: "Unit Upgrades",
-    description: "Show upgraded-unit styling and upgrade faction badges.",
+    label: msg("Unit Upgrades"),
+    description: msg("Show upgraded-unit styling and upgrade faction badges."),
   },
   {
     key: "showPlayerAreaTotalSpend",
-    label: "Total Spend",
-    description: "Show the literal total resource and influence spend column. Optimal spend stays visible.",
+    label: msg("Total Spend"),
+    description: msg("Show the literal total resource and influence spend column. Optimal spend stays visible."),
   },
   {
     key: "showPlayerAreaReinforcements",
-    label: "Reinforcements",
-    description: "Show faction reinforcement tokens near planet cards, including sleepers, wormholes, breach, and galvanize tokens.",
+    label: msg("Reinforcements"),
+    description: msg("Show faction reinforcement tokens near planet cards, including sleepers, wormholes, breach, and galvanize tokens."),
   },
   {
     key: "showPlayerAreaFactionAbilities",
-    label: "Faction Abilities",
-    description: "Show faction abilities, faction tech, and related custom notes.",
+    label: msg("Faction Abilities"),
+    description: msg("Show faction abilities, faction tech, and related custom notes."),
   },
   {
     key: "showPlayerAreaNeighborship",
-    label: "Neighborship",
-    description: "Show neighbor faction icons.",
+    label: msg("Neighborship"),
+    description: msg("Show neighbor faction icons."),
   },
 ];
 
@@ -120,31 +122,31 @@ export function SettingsModal({ opened, onClose }: SettingsModalProps) {
   const handlers = useSettingsStore((state) => state.handlers);
 
   return (
-    <AppModal opened={opened} onClose={onClose} title="Settings" size={620} centered>
+    <AppModal opened={opened} onClose={onClose} title={t("Settings")} size={620} centered>
       <Tabs defaultValue="general">
         <Tabs.List className={styles.tabList}>
           <Tabs.Tab value="general" className={styles.tab}>
-            General
+            {t("General")}
           </Tabs.Tab>
           <Tabs.Tab value="player-areas" className={styles.tab}>
-            Player areas
+            {t("Player areas")}
           </Tabs.Tab>
         </Tabs.List>
 
         <Tabs.Panel value="general" className={styles.panel}>
-          <SettingGroup label="Map display">
+          <SettingGroup label={t("Map display")}>
             <SwitchRow
-              label="Ownership overlays"
-              description="Tint systems by the player who controls them."
+              label={t("Ownership overlays")}
+              description={t("Tint systems by the player who controls them.")}
               checked={settings.overlaysEnabled}
               onToggle={() => handlers.toggleOverlays()}
             />
             <SettingRow
-              label="Control tokens"
-              description="Ambiguous planets are empty or hold ground forces from more than one faction."
+              label={t("Control tokens")}
+              description={t("Ambiguous planets are empty or hold ground forces from more than one faction.")}
             >
               <SegmentedControl
-                aria-label="Control tokens"
+                aria-label={t("Control tokens")}
                 value={settings.controlTokenDisplayMode}
                 onChange={(value) =>
                   handlers.updateSettings({
@@ -152,65 +154,71 @@ export function SettingsModal({ opened, onClose }: SettingsModalProps) {
                   })
                 }
                 data={[
-                  { label: "Always", value: "always" },
-                  { label: "If ambiguous", value: "ambiguous" },
-                  { label: "If empty", value: "empty" },
+                  { label: t("Always"), value: "always" },
+                  { label: t("If ambiguous"), value: "ambiguous" },
+                  { label: t("If empty"), value: "empty" },
                 ]}
               />
             </SettingRow>
             <SwitchRow
-              label="Grey out exhausted planets"
-              description="Exhausted planets dim on the map."
+              label={t("Grey out exhausted planets")}
+              description={t("Exhausted planets dim on the map.")}
               checked={settings.showExhaustedPlanets}
               onToggle={() => handlers.toggleShowExhaustedPlanets()}
             />
             <SwitchRow
-              label="Red numbers on exhausted planets"
-              description="Resource and influence numbers of exhausted planets turn red."
+              label={t("Red numbers on exhausted planets")}
+              description={t("Resource and influence numbers of exhausted planets turn red.")}
               checked={settings.redExhaustedPlanetNumbers}
               onToggle={(checked) =>
                 handlers.updateSettings({ redExhaustedPlanetNumbers: checked })
               }
             />
             <SwitchRow
-              label="Accessible colours"
-              description="Blue, green, purple, yellow, red, pink, black, light gray, in seat order. Extra players keep their own colours."
+              label={t("Accessible colours")}
+              description={t("Blue, green, purple, yellow, red, pink, black, light gray, in seat order. Extra players keep their own colours.")}
               checked={settings.accessibleColors}
               onToggle={() => handlers.toggleAccessibleColors()}
             />
           </SettingGroup>
 
           {!isMobileDevice() && (
-            <SettingGroup label="Layout">
+            <SettingGroup label={t("Layout")}>
               <SettingRow
-                label="Map view"
-                description="Pannable is denser; panels give each area more room."
+                label={t("Map view")}
+                description={t("Pannable is denser; panels give each area more room.")}
               >
                 <SegmentedControl
-                  aria-label="Map view"
+                  aria-label={t("Map view")}
                   value={settings.mapViewPreference || "pannable"}
                   onChange={(value) =>
                     handlers.setMapViewPreference(value as "panels" | "pannable")
                   }
                   data={[
-                    { label: "Pannable", value: "pannable" },
-                    { label: "Panels", value: "panels" },
+                    { label: t("Pannable"), value: "pannable" },
+                    { label: t("Panels"), value: "panels" },
                   ]}
                 />
               </SettingRow>
             </SettingGroup>
           )}
 
-          <SettingGroup label="Interface">
+          <SettingGroup label={t("Interface")}>
+            <SettingRow
+              label={t("Language")}
+              description={t("Automatic follows the language each game is played in, and your browser elsewhere.")}
+            >
+              <LanguageSelect />
+            </SettingRow>
             <SwitchRow
-              label="Collapse left panel"
-              description="Hide the objectives and laws panel on the left of the map."
+              label={t("Collapse left panel")}
+              description={t("Hide the objectives and laws panel on the left of the map.")}
               checked={settings.leftPanelCollapsed}
               onToggle={() => handlers.toggleLeftPanelCollapsed()}
             />
             <SwitchRow
-              label="Collapse right panel"
-              description="Hide the player cards panel on the right of the map."
+              label={t("Collapse right panel")}
+              description={t("Hide the player cards panel on the right of the map.")}
               checked={settings.rightPanelCollapsed}
               onToggle={() => handlers.toggleRightPanelCollapsed()}
             />
@@ -218,15 +226,15 @@ export function SettingsModal({ opened, onClose }: SettingsModalProps) {
         </Tabs.Panel>
 
         <Tabs.Panel value="player-areas" className={styles.panel}>
-          <SettingGroup label="Data groups">
+          <SettingGroup label={t("Data groups")}>
             <p className={styles.intro}>
-              Choose which data groups appear in player area cards.
+              {t("Choose which data groups appear in player area cards.")}
             </p>
             {PLAYER_AREA_TOGGLES.map(({ key, label, description }) => (
               <SwitchRow
                 key={key}
-                label={label}
-                description={description}
+                label={t(label)}
+                description={t(description)}
                 checked={settings[key]}
                 onToggle={(checked) => handlers.updateSettings({ [key]: checked })}
               />

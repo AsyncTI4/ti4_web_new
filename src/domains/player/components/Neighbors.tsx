@@ -1,6 +1,8 @@
 import { IconUsers } from "@tabler/icons-react";
 import { useOriginalFactionColors } from "@/hooks/useFactionColors";
 import { FactionIcon } from "@/shared/ui/FactionIcon";
+import { t } from "@/i18n";
+import { getFactionName } from "@/entities/lookup/factions";
 import styles from "./RailParts.module.css";
 
 type Props = {
@@ -19,11 +21,13 @@ export function Neighbors({ neighbors }: Props) {
   return (
     <span
       className={styles.nbrs}
-      title={`Neighbours: ${neighborFactions.join(", ")}`}
+      title={t("Neighbours: {factions}", {
+        factions: neighborFactions.map(getFactionName).join(", "),
+      })}
     >
-      <IconUsers size={14} stroke={1.6} aria-label="Neighbours" />
+      <IconUsers size={14} stroke={1.6} aria-label={t("Neighbours")} />
       {neighborFactions.map((faction) => (
-        <FactionIcon key={faction} faction={faction} alt={faction} fit="contain" />
+        <FactionIcon key={faction} faction={faction} alt={getFactionName(faction)} fit="contain" />
       ))}
     </span>
   );

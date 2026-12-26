@@ -1,6 +1,7 @@
 import React from "react";
 import { cdnImage } from "@/entities/data/cdnImage";
 import { useFactionTokenImage } from "@/hooks/useFactionTokenImage";
+import { t } from "@/i18n";
 
 type ControlTokenProps = {
   colorAlias: string;
@@ -19,12 +20,12 @@ export const ControlToken = ({
       <div style={{ position: "relative" }}>
         <img
           src={cdnImage(`/command_token/control_${colorAlias}.png`)}
-          alt={`${faction || "control"} control token`}
+          alt={t("{faction} control token", { faction: faction || "control" })}
         />
         {faction && factionUrl && (
           <img
             src={factionUrl}
-            alt={`${faction} faction`}
+            alt={t("{faction} faction", { faction })}
             style={{
               position: "absolute",
               top: "50%",
@@ -51,13 +52,13 @@ export const SmallControlToken = ({
       <div style={{ position: "relative", height: "24px" }}>
         <img
           src={cdnImage(`/command_token/control_${colorAlias}.png`)}
-          alt={`${faction || "control"} control token`}
+          alt={t("{faction} control token", { faction: faction || "control" })}
           style={{ height: "24px" }}
         />
         {faction && factionUrl && (
           <img
             src={factionUrl}
-            alt={`${faction} faction`}
+            alt={t("{faction} faction", { faction })}
             style={{
               position: "absolute",
               marginTop: "4px",

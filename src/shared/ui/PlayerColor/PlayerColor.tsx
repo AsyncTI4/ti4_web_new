@@ -4,6 +4,7 @@ import {
   getColorValues,
   getPrimaryColorCSS,
 } from "@/entities/lookup/colors";
+import { getColorName } from "@/i18n/colorNames";
 import styles from "./PlayerColor.module.css";
 
 type Props = {
@@ -55,7 +56,7 @@ export function PlayerColor({ color, size = "sm" }: Props) {
     >
       <span className={styles.swatch} />
       <span className={styles.label} style={{ color: labelColor }}>
-        {color}
+        {getColorName(color)}
       </span>
     </span>
   );

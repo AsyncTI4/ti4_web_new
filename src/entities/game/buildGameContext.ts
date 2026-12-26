@@ -48,6 +48,7 @@ import type {
   TileUnitData,
 } from "@/entities/data/types";
 import { getAllEntityPlacementsForTile } from "@/entities/positioning";
+import { translateServerTexts } from "@/i18n/serverTexts";
 import { startPerformanceSpan } from "@/utils/performanceMarks";
 import type { GameData, PrePlacementTile, Tile, TilePlanet } from "@/entities/game/types";
 
@@ -419,6 +420,8 @@ export function buildGameContext(
     });
   });
 
+  const { objectives, lawsInPlay, strategyCards } = translateServerTexts(data);
+
   const gameContext = {
     tiles,
     unpositionedTileData,
@@ -431,9 +434,9 @@ export function buildGameContext(
     pdsByTile,
     armyRankings,
     playerData: playerDataWithOverrides.filter((player) => !player.fogHidden),
-    objectives: data.objectives,
-    lawsInPlay: data.lawsInPlay,
-    strategyCards: data.strategyCards,
+    objectives,
+    lawsInPlay,
+    strategyCards,
     strategyCardIdMap: data.strategyCardIdMap,
     vpsToWin: data.vpsToWin,
     cardPool: data.cardPool,

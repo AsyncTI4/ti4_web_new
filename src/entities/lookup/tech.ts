@@ -1,5 +1,6 @@
 import { techs } from "@/entities/data/tech";
 import { TECH_COLOR_IMAGES } from "@/entities/data/uiImages";
+import { inEnglish } from "@/i18n/englishGameData";
 import { indexBy } from "@/entities/lookup/indexBy";
 import type { Tech } from "@/entities/data/types";
 
@@ -93,5 +94,5 @@ const TECH_LETTERS: Record<string, string> = {
 };
 
 /** Techs without a color skip icon that are drawn with a letter instead. */
-export const getTechLetter = (techName: string): string | undefined =>
-  TECH_LETTERS[techName];
+export const getTechLetter = (tech: Tech): string | undefined =>
+  TECH_LETTERS[inEnglish(tech).name];

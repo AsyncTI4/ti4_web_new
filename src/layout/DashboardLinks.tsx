@@ -4,6 +4,7 @@ import { IconLayoutDashboard, IconSettings } from "@tabler/icons-react";
 import { Group } from "@/ds";
 import cx from "clsx";
 import classes from "@/domains/tabs/components/HeaderMenu.module.css";
+import { t } from "@/i18n";
 
 type DashboardLinksProps = {
   hideOnMobile?: boolean;
@@ -19,14 +20,14 @@ export function DashboardLinks({ hideOnMobile }: DashboardLinksProps) {
         active={pathname === "/dashboard"}
         icon={<IconLayoutDashboard size={12} className={classes.dashboardLinkIcon} />}
       >
-        Dashboard
+        {t("Dashboard")}
       </NavLink>
       <NavLink
         to="/dashboard/settings"
         active={pathname === "/dashboard/settings"}
         icon={<IconSettings size={12} className={classes.dashboardLinkIcon} />}
       >
-        Settings
+        {t("Settings")}
       </NavLink>
     </Group>
   );

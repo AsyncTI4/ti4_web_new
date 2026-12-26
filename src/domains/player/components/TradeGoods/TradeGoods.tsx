@@ -1,3 +1,4 @@
+import { tn } from "@/i18n";
 import { StoresGauge } from "../StoresGauge/StoresGauge";
 
 type Props = {
@@ -10,7 +11,7 @@ export function TradeGoods({ tg }: Props) {
       iconSrc="/tg.png"
       accentRgb="var(--gd-yellow)"
       value={tg}
-      label={`${tg} trade goods`}
+      label={tn(tg, "{count} trade good", "{count} trade goods")}
     />
   );
 }

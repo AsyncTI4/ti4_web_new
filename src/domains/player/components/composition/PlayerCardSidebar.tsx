@@ -22,6 +22,7 @@ import { ResourceInfluenceCompact } from "@/domains/player/components/ResourceIn
 import { Nombox } from "@/domains/player/components/composition/Nombox";
 import { StoresStrip } from "@/domains/player/components/PlayerCardShared/StoresStrip";
 import { useSettingsStore } from "@/state/appStore";
+import { t } from "@/i18n";
 import styles from "./PlayerCardSidebar.module.css";
 
 type Props = {
@@ -117,7 +118,7 @@ export default function PlayerCardSidebar(props: Props) {
       />
 
       <div className={styles.scroll}>
-        <Block label="Loadout">
+        <Block label={t("Loadout")}>
           <div className={styles.two}>
             {breakthrough?.breakthroughId && (
               <Breakthrough
@@ -150,7 +151,7 @@ export default function PlayerCardSidebar(props: Props) {
           </div>
         </Block>
 
-        <Block label="Stores" meta="hand · command">
+        <Block label={t("Stores")} meta={t("hand · command")}>
           <StoresStrip
             tg={player.tg}
             commodities={player.commodities}
@@ -166,11 +167,11 @@ export default function PlayerCardSidebar(props: Props) {
           />
         </Block>
 
-        <Block label="Leaders">
+        <Block label={t("Leaders")}>
           <Leaders leaders={player.leaders} faction={player.faction} />
         </Block>
 
-        <Block label="Holdings" meta={`${secretsScored} secrets scored`}>
+        <Block label={t("Holdings")} meta={t("{secretsScored} secrets scored", { secretsScored })}>
           <ObjectivesRack
             fluid
             secretsScored={player.secretsScored}
@@ -182,11 +183,11 @@ export default function PlayerCardSidebar(props: Props) {
           />
         </Block>
 
-        <Block label="Tech" meta={techs.length}>
+        <Block label={t("Tech")} meta={techs.length}>
           <div className={styles.two}>{techs}</div>
         </Block>
 
-        <Block label="Units" meta={`${unitsOnBoard} on the board`}>
+        <Block label={t("Units")} meta={t("{unitsOnBoard} on the board", { unitsOnBoard })}>
           <div className={styles.bays}>
             <PlayerCardUnitsArea
               playerData={playerData}
@@ -199,7 +200,7 @@ export default function PlayerCardSidebar(props: Props) {
           </div>
         </Block>
         {capturedUnits > 0 && (
-          <Block label="Captures" meta={`${capturedUnits} captured`}>
+          <Block label={t("Captures")} meta={t("{capturedUnits} captured", { capturedUnits })}>
             <div className={styles.bays}>
               <div className={styles.bays}>
                 <Nombox
@@ -211,7 +212,7 @@ export default function PlayerCardSidebar(props: Props) {
           </Block>
         )}
 
-        <Block label="Planets">
+        <Block label={t("Planets")}>
           <ResourceInfluenceCompact
             planetEconomics={planetEconomics}
             showTotalSpend={settings.showPlayerAreaTotalSpend}
@@ -231,7 +232,7 @@ export default function PlayerCardSidebar(props: Props) {
             (player.sleeperTokensReinf ?? 0) > 0 ||
             (player.ghostWormholesReinf?.length ?? 0) > 0 ||
             (player.galvanizeTokensReinf ?? 0) > 0) && (
-            <Block label="Tokens">
+            <Block label={t("Tokens")}>
               <div className={styles.bays}>
                 <ReinforcementTokensGroup
                   hasSeverTokenReinf={player.hasSeverTokenReinf}

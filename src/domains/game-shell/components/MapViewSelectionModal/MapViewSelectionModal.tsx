@@ -2,6 +2,7 @@ import { Button } from "@/ds";
 import { IconLayoutGrid, IconHandMove } from "@tabler/icons-react";
 import { useState, type ReactNode } from "react";
 import type { MapViewPreference } from "@/utils/mapViewPreference";
+import { type Message, msg, t } from "@/i18n";
 import { MapViewPreferenceOption } from "./MapViewPreferenceOption";
 import { AppModal } from "@/shared/ui/AppModal";
 import classes from "./MapViewSelectionModal.module.css";
@@ -14,25 +15,25 @@ type MapViewSelectionModalProps = {
 
 const OPTIONS: {
   value: MapViewPreference;
-  label: string;
-  tagline: string;
-  description: string;
+  label: Message;
+  tagline: Message;
+  description: Message;
   icon: ReactNode;
 }[] = [
   {
     value: "pannable",
-    label: "Pannable",
-    tagline: "Dense · recommended",
+    label: msg("Pannable"),
+    tagline: msg("Dense · recommended"),
     description:
-      "One draggable canvas with the board and every player area. Best for comparing the whole table.",
+      msg("One draggable canvas with the board and every player area. Best for comparing the whole table."),
     icon: <IconHandMove size={16} aria-hidden />,
   },
   {
     value: "panels",
-    label: "Panels",
-    tagline: "More room",
+    label: msg("Panels"),
+    tagline: msg("More room"),
     description:
-      "The board in the middle with objectives and players in side panels. A calmer read.",
+      msg("The board in the middle with objectives and players in side panels. A calmer read."),
     icon: <IconLayoutGrid size={16} aria-hidden />,
   },
 ];
@@ -55,36 +56,41 @@ export function MapViewSelectionModal({
     onClose();
   };
 
-  const selectedLabel =
-    OPTIONS.find((option) => option.value === selectedPreference)?.label ?? "";
+  const selectedLabel = t(
+    OPTIONS.find((option) => option.value === selectedPreference)?.label ?? "",
+  );
 
   return (
     <AppModal
       opened={opened}
       onClose={handleClose}
-      title="Choose map view"
+      title={t("Choose map view")}
       size={520}
       padding={0}
     >
       <div className="overlay-modal-content">
         <div className={classes.choices}>
-          {OPTIONS.map((option) => (
+          {OPTIONS.map(({ value, label, tagline, description, icon }) => (
             <MapViewPreferenceOption
-              key={option.value}
-              {...option}
-              selected={selectedPreference === option.value}
+              key={value}
+              value={value}
+              label={t(label)}
+              tagline={t(tagline)}
+              description={t(description)}
+              icon={icon}
+              selected={selectedPreference === value}
               onSelect={setSelectedPreference}
             />
           ))}
         </div>
-        <p className="overlay-modal-note">You can change this later in Settings.</p>
+        <p className="overlay-modal-note">{t("You can change this later in Settings.")}</p>
       </div>
       <footer className="overlay-modal-footer">
         <Button variant="subtle" onClick={handleClose}>
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button color="var(--ds-accent)" onClick={handleConfirm}>
-          Use {selectedLabel.toLowerCase()}
+          {t("Use {selectedLabel}", { selectedLabel: selectedLabel.toLowerCase() })}
         </Button>
       </footer>
     </AppModal>

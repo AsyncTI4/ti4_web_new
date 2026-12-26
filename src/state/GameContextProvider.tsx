@@ -15,6 +15,7 @@ import type { TileUnitData } from "@/entities/data/types";
 import { deserializeCompactMapState } from "@/entities/replay/compactMapState";
 import { buildMapReplayPlan } from "@/entities/replay/historicalMapTransitions";
 import type { MapReplayPlan } from "@/entities/replay/types";
+import { setGameLanguage, useIsGameLanguageSettled } from "@/i18n/language";
 import { isMobileDevice } from "@/utils/isTouchDevice";
 import { storeFactionImagesForGame } from "@/entities/game/factionImageCache";
 
@@ -98,8 +99,8 @@ function changedMapPositions(
 export function GameContextProvider({ children, gameId }: Props) {
   const replayAnimationsEnabled = !isMobileDevice();
   const {
-    data,
-    isLoading,
+    data: loadedData,
+    isLoading: isLoadingData,
     isError,
     error,
     refetch,
@@ -107,6 +108,14 @@ export function GameContextProvider({ children, gameId }: Props) {
     readyState,
     reconnect,
   } = usePlayerDataSocket(gameId);
+
+  /* The board waits for its language, rather than being drawn twice. */
+  const isLanguageSettled = useIsGameLanguageSettled(gameId);
+  const data = isLanguageSettled ? loadedData : undefined;
+  const isLoading = isLoadingData || (!!loadedData && !isLanguageSettled);
+  useEffect(() => {
+    if (loadedData) setGameLanguage(gameId, loadedData.language);
+  }, [gameId, loadedData]);
 
   /* Consumers just want "try again"; the query's promise is not theirs to await. */
   const retryGameData = useCallback(() => {

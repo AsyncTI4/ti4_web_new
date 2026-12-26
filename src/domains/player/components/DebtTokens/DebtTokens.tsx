@@ -9,6 +9,9 @@ import { useDisclosure } from "@/hooks/useDisclosure";
 import { DetailsCard } from "@/shared/ui/DetailsCard";
 import { SmoothPopover } from "@/shared/ui/SmoothPopover";
 import { Panel } from "@/shared/ui/primitives/Panel";
+import { t, tn } from "@/i18n";
+import { getFactionName } from "@/entities/lookup/factions";
+import { getColorName } from "@/i18n/colorNames";
 import classes from "./DebtTokens.module.css";
 
 type Props = {
@@ -38,7 +41,10 @@ export function DebtTokens({ debts, compact = false }: Props) {
    * rows read "from".
    */
   const creditorName = (colorName: string) =>
-    factionColorMap?.[colorName]?.faction ?? colorName;
+    {
+    const faction = factionColorMap?.[colorName]?.faction;
+    return faction ? getFactionName(faction) : getColorName(colorName);
+  };
 
   if (compact) {
     const total = debtEntries.reduce((sum, [, amount]) => sum + amount, 0);
@@ -48,9 +54,16 @@ export function DebtTokens({ debts, compact = false }: Props) {
         className={classes.ledger}
         role="group"
         tabIndex={0}
-        aria-label={`Debt owed to this player: ${debtEntries
-          .map(([color, amount]) => `${amount} from ${creditorName(color)}`)
-          .join(", ")}`}
+        aria-label={t("Debt owed to this player: {debts}", {
+          debts: debtEntries
+            .map(([color, count]) =>
+              t("{count} from {creditor}", {
+                count,
+                creditor: creditorName(color),
+              }),
+            )
+            .join(", "),
+        })}
         onMouseEnter={() => setOpened(true)}
         onMouseLeave={() => setOpened(false)}
         onFocus={() => setOpened(true)}
@@ -61,7 +74,7 @@ export function DebtTokens({ debts, compact = false }: Props) {
             because vertical room is what this shelf has and width is what it
             does not. */}
         <span className={classes.ledgerLabel} aria-hidden="true">
-          Debt
+          {t("Debt")}
         </span>
         <span className={classes.cells}>
           {debtEntries.map(([colorName, amount]) => (
@@ -92,10 +105,15 @@ export function DebtTokens({ debts, compact = false }: Props) {
         <SmoothPopover.Dropdown p={0}>
           <DetailsCard width={252}>
             <DetailsCard.Title
-              title="Owed to you"
-              subtitle={`${total} debt token${total === 1 ? "" : "s"} from ${
-                debtEntries.length
-              } player${debtEntries.length === 1 ? "" : "s"}`}
+              title={t("Owed to you")}
+              subtitle={t("{tokens} from {players}", {
+                tokens: tn(total, "{count} debt token", "{count} debt tokens"),
+                players: tn(
+                  debtEntries.length,
+                  "{count} player||creditor",
+                  "{count} players||creditor",
+                ),
+              })}
             />
             <div className={classes.sheet}>
               {debtEntries.map(([colorName, amount]) => {

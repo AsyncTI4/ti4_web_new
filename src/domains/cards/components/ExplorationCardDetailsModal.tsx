@@ -1,6 +1,7 @@
 import { getExploration } from "@/entities/lookup/explorations";
 import { processCardData, createCardSections } from "@/domains/cards/model/cardDataProcessor";
 import { CardDetailsModal } from "@/domains/cards/components/CardDetailsModal/CardDetailsModal";
+import { t } from "@/i18n";
 
 type ExplorationCardDetailsModalProps = {
   deck: string[];
@@ -14,8 +15,8 @@ type ExplorationCardDetailsModalProps = {
 export function ExplorationCardDetailsModal({
   deck,
   discard,
-  deckLabel = "Deck",
-  discardLabel = "Discard",
+  deckLabel = t("Deck"),
+  discardLabel = t("Discard"),
   tone,
 }: ExplorationCardDetailsModalProps) {
   const sections = createCardSections(

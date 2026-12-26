@@ -6,6 +6,7 @@ import { getPlanetData } from "@/entities/lookup/planets";
 import { useAppStore, type BattleAttackerPick } from "@/state/appStore";
 import { useGameData } from "@/state/useGameContext";
 import type { Tile } from "@/entities/game/types";
+import { t } from "@/i18n";
 import { buildPickedBattleUrl } from "./battleCalcLink";
 import type { FactionHelpers } from "./useFactionHelpers";
 import styles from "./SystemDossier.module.css";
@@ -14,7 +15,7 @@ function zoneName(pick: BattleAttackerPick): string {
   const planet = pick.planetId ? getPlanetData(pick.planetId)?.name : null;
   return planet
     ? `${planet} (${pick.position})`
-    : `space area of ${pick.position}`;
+    : t("space area of {position}", { position: pick.position });
 }
 
 function samePick(a: BattleAttackerPick, b: BattleAttackerPick) {
@@ -30,7 +31,10 @@ function zoneNames(picks: BattleAttackerPick[]): string {
   const names = picks.map(zoneName);
   return names.length < 2
     ? names.join("")
-    : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+    : t("{names} and {last}", {
+        names: names.slice(0, -1).join(", "),
+        last: names[names.length - 1],
+      });
 }
 
 /**
@@ -70,14 +74,27 @@ export function PickedBattleActions({
 
   const name = helpers.displayName(faction);
   const pickTitle = picked
-    ? "Part of the attacker. Click to drop it"
+    ? t("Part of the attacker. Click to drop it")
     : attacker === faction
-      ? `Add ${name}'s forces here to the attacker`
+      ? t("Add {name}'s forces here to the attacker", { name })
       : attacker
-        ? `Pick ${name} here as the attacker instead of ${helpers.displayName(attacker)}`
-        : `Pick ${name} here as the attacker, add more of its forces from other zones or systems, then open the battle calculator from the defender's row in any system`;
+        ? t("Pick {name} here as the attacker instead of {attacker}", {
+            name,
+            attacker: helpers.displayName(attacker),
+          })
+        : t(
+            "Pick {name} here as the attacker, add more of its forces from other zones or systems, then open the battle calculator from the defender's row in any system",
+            { name },
+          );
   const calcTitle = attacker
-    ? `${helpers.displayName(attacker)} from ${zoneNames(picks)} attacking ${name} here, in the battle calculator`
+    ? t(
+        "{attacker} from {zones} attacking {name} here, in the battle calculator",
+        {
+          attacker: helpers.displayName(attacker),
+          zones: zoneNames(picks),
+          name,
+        },
+      )
     : "";
 
   return (
@@ -120,15 +137,15 @@ export function PickedAttackerNote({ helpers }: { helpers: FactionHelpers }) {
   return (
     <span className={styles.pickNote}>
       <IconSword size={13} aria-hidden />
-      Attacker
+      {t("Attacker")}
       <FactionIcon faction={pick.faction} w={14} h={14} />
       <b>{helpers.displayName(pick.faction)}</b>
-      <span>from {zoneNames(picks)}</span>
+      <span>{t("from {zones}", { zones: zoneNames(picks) })}</span>
       <button
         type="button"
         className={styles.pickClear}
         onClick={clearPicks}
-        aria-label="Clear the picked attacker"
+        aria-label={t("Clear the picked attacker")}
       >
         <IconX size={12} aria-hidden />
       </button>

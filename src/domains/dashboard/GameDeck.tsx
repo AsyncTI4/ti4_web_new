@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/ds";
+import { type Message, msg, t } from "@/i18n";
 import type { DashboardGame } from "./types";
 import { GameLaneTable } from "./GameLanes";
 import { isFogOfWarGame, sortForLanes, toLaneGame } from "./dashboardLanes";
@@ -11,18 +12,18 @@ const GAMES_PER_PAGE = 8;
 type StatusFilter = "active" | "finished" | "abandoned" | "all";
 
 const STATUS_FILTERS: {
-  label: string;
+  label: Message;
   value: StatusFilter;
   match: (game: DashboardGame) => boolean;
 }[] = [
-  { label: "Active", value: "active", match: (game) => game.isActive },
+  { label: msg("Active"), value: "active", match: (game) => game.isActive },
   {
-    label: "Finished",
+    label: msg("Finished"),
     value: "finished",
     match: (game) => game.isFinished && !game.isAbandoned,
   },
-  { label: "Abandoned", value: "abandoned", match: (game) => game.isAbandoned },
-  { label: "All", value: "all", match: () => true },
+  { label: msg("Abandoned"), value: "abandoned", match: (game) => game.isAbandoned },
+  { label: msg("All"), value: "all", match: () => true },
 ];
 
 function Pagination({
@@ -43,7 +44,7 @@ function Pagination({
         disabled={page === 0}
         onClick={() => onChange(Math.max(0, page - 1))}
       >
-        Prev
+        {t("Prev")}
       </Button>
       <span>
         {page + 1} / {totalPages}
@@ -54,7 +55,7 @@ function Pagination({
         disabled={page >= totalPages - 1}
         onClick={() => onChange(Math.min(totalPages - 1, page + 1))}
       >
-        Next
+        {t("Next")}
       </Button>
     </div>
   );
@@ -83,8 +84,8 @@ export function GameDeck({ games }: { games: DashboardGame[] }) {
   };
 
   return (
-    <DashBox label="Your games" meta={`${filtered.length} shown`}>
-      <div className={classes.chips} role="group" aria-label="Filter games">
+    <DashBox label={t("Your games")} meta={t("{count} shown", { count: filtered.length })}>
+      <div className={classes.chips} role="group" aria-label={t("Filter games")}>
         {STATUS_FILTERS.map((f) => (
           <button
             key={f.value}
@@ -93,16 +94,16 @@ export function GameDeck({ games }: { games: DashboardGame[] }) {
             aria-pressed={filter === f.value}
             onClick={() => choose(f.value)}
           >
-            {f.label} <b>{counts[f.value]}</b>
+            {t(f.label)} <b>{counts[f.value]}</b>
           </button>
         ))}
       </div>
       <GameLaneTable
-        label="Your games"
+        label={t("Your games")}
         games={pageGames.map(toLaneGame)}
         empty={{
-          title: "No games in this filter",
-          body: "Pick another filter, or join a game from the Discord server.",
+          title: t("No games in this filter"),
+          body: t("Pick another filter, or join a game from the Discord server."),
         }}
       />
       <Pagination page={page} totalPages={totalPages} onChange={setPage} />

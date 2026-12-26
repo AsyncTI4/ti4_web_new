@@ -14,6 +14,8 @@ import type { PlayerData, Tech } from "@/entities/data/types";
 import { FactionIcon } from "@/shared/ui/FactionIcon";
 import { RailLabel } from "@/domains/objectives/components/RailLabel";
 import { getSeatOrder } from "@/domains/objectives/hooks/useOrderedFactions";
+import { getLocale, type Message, msg, t } from "@/i18n";
+import { getFactionName } from "@/entities/lookup/factions";
 import styles from "./GeneralTechCatalog.module.css";
 
 type GeneralTechCatalogProps = {
@@ -25,7 +27,7 @@ type GeneralTechCatalogProps = {
 type TechColor = "blue" | "green" | "red" | "yellow" | "unit";
 
 type TechGroup = {
-  label: string;
+  label: Message;
   color: TechColor;
   icon: string;
   aliases: string[];
@@ -33,25 +35,25 @@ type TechGroup = {
 
 const DEFAULT_COLORED_TECH_GROUPS: TechGroup[] = [
   {
-    label: "Propulsion",
+    label: msg("Propulsion"),
     color: "blue",
     icon: TECH_COLOR_IMAGES.blue,
     aliases: ["amd", "det", "gd", "fl", "lwd", "sr"],
   },
   {
-    label: "Biotic",
+    label: msg("Biotic"),
     color: "green",
     icon: TECH_COLOR_IMAGES.green,
     aliases: ["nm", "dxa", "hm", "pa", "bs", "x89c4"],
   },
   {
-    label: "Warfare",
+    label: msg("Warfare"),
     color: "red",
     icon: TECH_COLOR_IMAGES.red,
     aliases: ["ps", "aida", "md", "sar", "da", "asc"],
   },
   {
-    label: "Cybernetic",
+    label: msg("Cybernetic"),
     color: "yellow",
     icon: TECH_COLOR_IMAGES.yellow,
     aliases: ["st", "sdn", "gls", "pi", "td", "ie"],
@@ -73,7 +75,7 @@ const DEFAULT_UNIT_TECH_ALIASES = [
 function byTierThenName(a: Tech, b: Tech) {
   return (
     getTechTier(a.requirements) - getTechTier(b.requirements) ||
-    a.name.localeCompare(b.name)
+    a.name.localeCompare(b.name, getLocale())
   );
 }
 
@@ -140,6 +142,11 @@ function ownership(seat: Seat, tech: Tech) {
   return seat.exhaustedTechs.includes(tech.alias) ? "exhausted" : "owned";
 }
 
+function ownerTitle(seat: Seat, state: string | undefined) {
+  const name = `${seat.userName} · ${getFactionName(seat.faction)}`;
+  return state === "exhausted" ? t("{name} (exhausted)", { name }) : name;
+}
+
 function PrereqIcons({ requirements }: { requirements?: string }) {
   const icons = (requirements ?? "")
     .split("")
@@ -149,7 +156,7 @@ function PrereqIcons({ requirements }: { requirements?: string }) {
   if (icons.length === 0) return null;
 
   return (
-    <span className={styles.prereqs} aria-label={`Requires ${requirements}`}>
+    <span className={styles.prereqs} aria-label={t("Requires {requirements}", { requirements })}>
       {icons.map((icon, index) => (
         <Image key={`${icon}-${index}`} src={icon} alt="" className={styles.prereq} />
       ))}
@@ -172,7 +179,7 @@ function Owners({ tech, seats }: { tech: Tech; seats: Seat[] }) {
           key={seat.faction}
           className={styles.owner}
           data-s={state}
-          title={`${seat.userName} (${seat.faction}): ${state}`}
+          title={ownerTitle(seat, state)}
         >
           <FactionIcon
             faction={seat.faction}
@@ -207,7 +214,7 @@ function TechItem({
         <PrereqIcons requirements={tech.requirements} />
       </Box>
       <Owners tech={tech} seats={seats} />
-      <p className={styles.text}>{tech.text || "No description available."}</p>
+      <p className={styles.text}>{tech.text || t("No description available.")}</p>
     </Box>
   );
 }
@@ -220,7 +227,7 @@ function TechColumn({ group, seats }: { group: TechGroup; seats: Seat[] }) {
     <Box className={styles.column} data-k={group.color}>
       <span className={styles.groupLabel}>
         <Image src={group.icon} alt="" className={styles.groupIcon} />
-        {group.label}
+        {t(group.label)}
       </span>
       {techs.map((tech) => (
         <TechItem key={tech.alias} tech={tech} color={group.color} seats={seats} />
@@ -246,19 +253,19 @@ export function GeneralTechCatalog({
   return (
     <Box className={cx(styles.box, className)}>
       <RailLabel
-        meta={<span className={styles.hint}>owners shown on each tech · dimmed = exhausted</span>}
+        meta={<span className={styles.hint}>{t("owners shown on each tech · dimmed = exhausted")}</span>}
       >
-        Generic technology
+        {t("Generic technology")}
       </RailLabel>
       <Box className={styles.grid}>
         {groups.map((group) => (
-          <TechColumn key={group.label} group={group} seats={seats} />
+          <TechColumn key={group.color} group={group} seats={seats} />
         ))}
       </Box>
 
       {unitTechs.length > 0 && (
         <>
-          <RailLabel>Unit upgrades</RailLabel>
+          <RailLabel>{t("Unit upgrades")}</RailLabel>
           <Box className={styles.grid}>
             {unitTechs.map((tech) => (
               <TechItem key={tech.alias} tech={tech} color="unit" seats={seats} />

@@ -96,7 +96,7 @@ export function usePlayerData<TData = PlayerDataResponse>(
  * consumer of that document — player areas, objectives, tiles, the game-state
  * panel — updates from this one stream. Give the handler to useGameSocket.
  */
-function useWebDataPatcher(gameId: string) {
+export function useWebDataPatcher(gameId: string) {
   const queryClient = useQueryClient();
   const lastSeqRef = useRef<number | null>(null);
 

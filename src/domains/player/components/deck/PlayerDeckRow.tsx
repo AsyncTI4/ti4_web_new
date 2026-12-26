@@ -36,6 +36,7 @@ import { usePlayerCardComputedData } from "@/domains/player/components/PlayerCar
 import { getPlayerCardLayoutFields } from "@/domains/player/components/PlayerCardShared/getPlayerCardLayoutFields";
 import { getBreakthroughSynergy } from "@/domains/player/components/Tech/TechGridShared";
 import { searchKey, searchTarget } from "@/domains/search/searchKeys";
+import { t } from "@/i18n";
 import type { LaneKey } from "./deckLanes";
 import styles from "./PlayerDeck.module.css";
 
@@ -78,8 +79,8 @@ function RailCell({
 }
 
 function getVictoryReadout(vp: number, vpsToWin: number) {
-  if (vp >= vpsToWin) return "Victory";
-  return `${vpsToWin - vp} to win`;
+  if (vp >= vpsToWin) return t("Victory");
+  return t("{vpsToWin} to win", { vpsToWin: vpsToWin - vp });
 }
 
 /**
@@ -118,22 +119,22 @@ function Seat({
           alt={player.faction}
         />
       )}
-      <span className={styles.vp} title={`${vp} of ${track} victory points`}>
+      <span className={styles.vp} title={t("{vp} of {track} victory points", { vp, track })}>
         <b>{vp}</b>
         <small>{getVictoryReadout(vp, track)}</small>
       </span>
       <span />
       <span className={styles.stamps}>
         {player.passed && !player.active && (
-          <span className={styles.passed}>Passed</span>
+          <span className={styles.passed}>{t("Passed")}</span>
         )}
-        {player.isTyrant && <span className={styles.tyrant}>Tyrant</span>}
+        {player.isTyrant && <span className={styles.tyrant}>{t("Tyrant")}</span>}
         {player.isSpeaker && (
           <img
             className={styles.speaker}
             src={cdnImage("/tokens/token_speaker.png")}
-            alt="Speaker"
-            title="Speaker"
+            alt={t("Speaker")}
+            title={t("Speaker")}
           />
         )}
       </span>
@@ -142,7 +143,7 @@ function Seat({
 }
 
 function ActiveMark({ active }: { active: boolean }) {
-  return active ? <span className={styles.activeDot} title="Active" /> : null;
+  return active ? <span className={styles.activeDot} title={t("Active")} /> : null;
 }
 
 /**

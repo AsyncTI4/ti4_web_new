@@ -1,4 +1,5 @@
 import { LawInPlay } from "@/entities/data/types";
+import { t } from "@/i18n";
 import {
   isFighterOrInfantry,
   computeDefaultAlt,
@@ -117,13 +118,13 @@ export function Unit({
       {showArticles && (
         <LawOverlay
           tokenPath={`/tokens/agenda_articles_of_war${tokenSuffix}.png`}
-          alt={`${defaultAlt} articles of war`}
+          alt={t("{defaultAlt} articles of war", { defaultAlt })}
         />
       )}
       {showSchematics && (
         <LawOverlay
           tokenPath={`/tokens/agenda_publicize_weapon_schematics${tokenSuffix}.png`}
-          alt={`${defaultAlt} weapon schematics`}
+          alt={t("{defaultAlt} weapon schematics", { defaultAlt })}
         />
       )}
 
@@ -135,7 +136,7 @@ export function Unit({
 
       {galvanized && (
         <GalvanizeMarker
-          alt="Galvanize Marker"
+          alt={t("Galvanize Marker")}
           zIndex={zIndex ? zIndex + 1 : undefined}
           unitType={unitType}
         />

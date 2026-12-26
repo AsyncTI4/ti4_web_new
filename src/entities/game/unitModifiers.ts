@@ -1,4 +1,5 @@
 import type { PlayerData, Unit } from "@/entities/data/types";
+import { t, tn } from "@/i18n";
 
 /** Why a printed stat is not what the unit rolls with, for the card's footnote. */
 export type UnitModifierNote = {
@@ -85,14 +86,14 @@ export function getUnitModifiers(
 
   if (owns(VALEFAR_PRIME)) {
     cost -= 1;
-    notes.push({ key: "cost", tone: "green", text: "−1 cost (Valefar Prime)" });
+    notes.push({ key: "cost", tone: "green", text: t("−1 cost (Valefar Prime)") });
   }
   if (owns(EIDOLON_TERMINUS)) {
     combat -= 1;
     notes.push({
       key: "terminus",
       tone: "green",
-      text: "−1 combat (Eidolon Terminus)",
+      text: t("−1 combat (Eidolon Terminus)"),
     });
   }
   if (owns(ECHO_OF_ASCENSION)) {
@@ -103,7 +104,7 @@ export function getUnitModifiers(
     notes.push({
       key: "echo",
       tone: "green",
-      text: "−1 combat, +1 die, +1 move, +2 capacity (Echo of Ascension)",
+      text: t("−1 combat, +1 die, +1 move, +2 capacity (Echo of Ascension)"),
     });
   }
   if (unit.combatHitsOn && owner?.techs?.includes(UNRELENTING)) {
@@ -111,7 +112,7 @@ export function getUnitModifiers(
     notes.push({
       key: "unrelenting",
       tone: "green",
-      text: "−1 combat (Unrelenting)",
+      text: t("−1 combat (Unrelenting)"),
     });
   }
   if (unit.id === STARLANCER_XI && anomaliesNearby) {
@@ -119,7 +120,12 @@ export function getUnitModifiers(
     notes.push({
       key: "starlancer",
       tone: "green",
-      text: `${signed(-anomaliesNearby)} combat (Starlancer XI, ${anomaliesNearby} ${anomaliesNearby === 1 ? "anomaly" : "anomalies"} in or adjacent)`,
+      text: tn(
+        anomaliesNearby,
+        "{bonus} combat (Starlancer XI, {count} anomaly in or adjacent)",
+        "{bonus} combat (Starlancer XI, {count} anomalies in or adjacent)",
+        { bonus: signed(-anomaliesNearby) },
+      ),
     });
   }
   if (owns(EIDOLON_LANDWASTER)) {
@@ -127,7 +133,7 @@ export function getUnitModifiers(
     notes.push({
       key: "dice",
       tone: "violet",
-      text: "+1 die (Eidolon Landwaster)",
+      text: t("+1 die (Eidolon Landwaster)"),
     });
   }
 

@@ -1,7 +1,9 @@
 import { IconScale } from "@tabler/icons-react";
 import { LawInPlay } from "@/entities/data/types";
+import { getFactionName } from "@/entities/lookup/factions";
 import { CircularFactionIcon } from "@/shared/ui/CircularFactionIcon";
 import { DetailsCard } from "@/shared/ui/DetailsCard";
+import { t } from "@/i18n";
 import styles from "./cardText.module.css";
 
 type Props = {
@@ -17,14 +19,14 @@ export function LawDetailsCard({ law }: Props) {
     <DetailsCard width={340} color="purple">
       <DetailsCard.Title
         title={law.name}
-        type={law.type || "Law"}
-        meta={["In play"]}
+        type={t(law.type || "Law")}
+        meta={[t("In play")]}
         icon={
           <DetailsCard.Icon shape="round" icon={<IconScale stroke={1.6} />} />
         }
       />
       <DetailsCard.Section
-        title="Effect"
+        title={t("Effect")}
         content={
           <div className={styles.lines}>
             <p>{law.text1}</p>
@@ -32,16 +34,16 @@ export function LawDetailsCard({ law }: Props) {
           </div>
         }
       />
-      {present(law.mapText) && (
-        <DetailsCard.Section title="Ongoing effect" content={law.mapText} />
+      {present(law.mapText) && law.mapText !== law.text1 && (
+        <DetailsCard.Section title={t("Ongoing effect")} content={law.mapText} />
       )}
       {law.electedFaction && (
         <DetailsCard.Section
-          title="Elected"
+          title={t("Elected")}
           content={
             <span className={styles.elected}>
               <CircularFactionIcon faction={law.electedFaction} size={22} />
-              {law.electedFaction}
+              {getFactionName(law.electedFaction)}
             </span>
           }
         />

@@ -2,9 +2,11 @@ import { Image } from "@/ds";
 import InfluenceIcon from "@/shared/ui/InfluenceIcon";
 import { cdnImage } from "@/entities/data/cdnImage";
 import { RESOURCE_IMAGE } from "@/entities/data/uiImages";
-import { getFactionImage } from "@/entities/lookup/factions";
+import { getFactionImage, getFactionName } from "@/entities/lookup/factions";
 import { PlanetTraitIcon } from "@/shared/ui/PlanetTraitIcon";
 import { TechSkipIcon, TechType } from "@/shared/ui/TechSkipIcon";
+import { type Message, msg, t, tn } from "@/i18n";
+import { getSpecialtyName } from "@/i18n/planetTerms";
 import { PlanetActionCardsSection } from "../PlanetAbilityDetailsCard/PlanetActionCardsSection";
 import { getPlanetData } from "@/entities/lookup/planets";
 import { getAttachmentData } from "@/entities/lookup/attachments";
@@ -21,12 +23,12 @@ type Props = {
 type PlanetData = NonNullable<ReturnType<typeof getPlanetData>>;
 type Trait = "cultural" | "hazardous" | "industrial";
 
-const PLANET_TYPE_LABEL: Record<string, string> = {
-  CULTURAL: "Cultural",
-  HAZARDOUS: "Hazardous",
-  INDUSTRIAL: "Industrial",
-  FACTION: "Faction homeworld",
-  MR: "Mecatol Rex",
+const PLANET_TYPE_LABEL: Partial<Record<string, Message>> = {
+  CULTURAL: msg("Cultural"),
+  HAZARDOUS: msg("Hazardous"),
+  INDUSTRIAL: msg("Industrial"),
+  FACTION: msg("Faction homeworld"),
+  MR: msg("Mecatol Rex"),
 };
 
 const TRAIT_COLOR: Record<string, DetailsCardColor> = {
@@ -60,7 +62,7 @@ function AttachmentRow({ attachmentId }: { attachmentId: string }) {
   const data = getAttachmentData(attachmentId);
   if (!data) return null;
   const skips = data.techSpeciality?.length
-    ? data.techSpeciality.join(", ").toLowerCase()
+    ? data.techSpeciality.map(getSpecialtyName).join(", ")
     : null;
 
   return (
@@ -70,7 +72,7 @@ function AttachmentRow({ attachmentId }: { attachmentId: string }) {
       <span className={classes.attachmentMods}>
         {data.resourcesModifier ? (
           <span>
-            <Image src={RESOURCE_IMAGE} alt="Resources" w={12} h={12} />+
+            <Image src={RESOURCE_IMAGE} alt={t("Resources")} w={12} h={12} />+
             {data.resourcesModifier}
           </span>
         ) : null}
@@ -79,7 +81,7 @@ function AttachmentRow({ attachmentId }: { attachmentId: string }) {
             <InfluenceIcon size={12} />+{data.influenceModifier}
           </span>
         ) : null}
-        {skips && <span>{skips} skip</span>}
+        {skips && <span>{t("{specialty} skip", { specialty: skips })}</span>}
       </span>
     </div>
   );
@@ -104,14 +106,14 @@ export function PlanetDetailsCard({ planetId, planetTile }: Props) {
       icon: <Image src={RESOURCE_IMAGE} alt="" w={18} h={18} />,
       value: planetData.resources,
       bonus: <Bonus value={modifiers.resources} />,
-      label: planetData.resources === 1 ? "resource" : "resources",
+      label: tn(planetData.resources, "resource", "resources"),
     },
     {
       key: "inf",
       icon: <InfluenceIcon size={18} />,
       value: planetData.influence,
       bonus: <Bonus value={modifiers.influence} />,
-      label: "influence",
+      label: t("influence"),
     },
     ...(techSpecialties.length > 0
       ? [
@@ -128,7 +130,7 @@ export function PlanetDetailsCard({ planetId, planetTile }: Props) {
                 ))}
               </span>
             ),
-            label: "skip",
+            label: t("skip"),
           },
         ]
       : []),
@@ -138,8 +140,10 @@ export function PlanetDetailsCard({ planetId, planetTile }: Props) {
     <DetailsCard width={340} color={TRAIT_COLOR[planetType] ?? "none"}>
       <DetailsCard.Title
         title={planetData.name}
-        type={PLANET_TYPE_LABEL[planetType] ?? (planetType || "Planet")}
-        meta={[planetTile?.controlledBy]}
+        type={t(PLANET_TYPE_LABEL[planetType] ?? (planetType || msg("Planet")))}
+        meta={[
+          planetTile?.controlledBy && getFactionName(planetTile.controlledBy),
+        ]}
         icon={<DetailsCard.Icon shape="planet" icon={glyph} />}
       />
       <DetailsCard.Facts facts={facts} />
@@ -153,7 +157,7 @@ export function PlanetDetailsCard({ planetId, planetTile }: Props) {
                 w={14}
                 h={14}
               />
-              {planetData.legendaryAbilityName ?? "Legendary ability"}
+              {planetData.legendaryAbilityName ?? t("Legendary ability")}
             </span>
           }
           content={planetData.legendaryAbilityText}
@@ -161,7 +165,7 @@ export function PlanetDetailsCard({ planetId, planetTile }: Props) {
       )}
       {attachments.length > 0 && (
         <DetailsCard.Section
-          title="Attachments"
+          title={t("Attachments")}
           content={
             <div className={classes.attachments}>
               {attachments.map((attachmentId, index) => (

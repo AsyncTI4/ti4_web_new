@@ -18,15 +18,16 @@ import {
 } from "@/domains/dashboard/dashboardLanes";
 import type { DashboardGame } from "@/domains/dashboard/types";
 import dash from "@/domains/dashboard/DashboardPage.module.css";
+import { getLocale, type Message, msg, t, tn } from "@/i18n";
 import classes from "./GamesPage.module.css";
 
 const ID_PAGE = 120;
 
 type Filter = "active" | "finished";
 
-const FILTERS: { value: Filter; label: string; match: (g: DashboardGame) => boolean }[] = [
-  { value: "active", label: "Active", match: (g) => g.isActive },
-  { value: "finished", label: "Finished", match: (g) => !g.isActive },
+const FILTERS: { value: Filter; label: Message; match: (g: DashboardGame) => boolean }[] = [
+  { value: "active", label: msg("Active"), match: (g) => g.isActive },
+  { value: "finished", label: msg("Finished"), match: (g) => !g.isActive },
 ];
 
 function YourGames() {
@@ -35,13 +36,13 @@ function YourGames() {
 
   if (dashboardQuery.isError && dashboardQuery.error?.status === 401) {
     return (
-      <section className={classes.section} aria-label="Your games">
-        <SectionHead title="Your games" />
+      <section className={classes.section} aria-label={t("Your games")}>
+        <SectionHead title={t("Your games")} />
         <AuthPrompt
           compact
-          title="Log in to see your seats"
-          body="Your games, whose turn it is and your VP in each one come from your Discord account."
-          buttonLabel="Log in with Discord"
+          title={t("Log in to see your seats")}
+          body={t("Your games, whose turn it is and your VP in each one come from your Discord account.")}
+          buttonLabel={t("Log in with Discord")}
         />
       </section>
     );
@@ -52,12 +53,12 @@ function YourGames() {
   const match = FILTERS.find((f) => f.value === filter)?.match ?? (() => true);
 
   return (
-    <section className={classes.section} aria-label="Your games">
+    <section className={classes.section} aria-label={t("Your games")}>
       <SectionHead
-        title="Your games"
-        meta={dashboardQuery.data ? `${waiting} waiting on you` : undefined}
+        title={t("Your games")}
+        meta={dashboardQuery.data ? t("{waiting} waiting on you", { waiting }) : undefined}
       >
-        <span className={dash.chips} role="group" aria-label="Filter games">
+        <span className={dash.chips} role="group" aria-label={t("Filter games")}>
           {FILTERS.map((f) => (
             <button
               key={f.value}
@@ -66,21 +67,21 @@ function YourGames() {
               aria-pressed={filter === f.value}
               onClick={() => setFilter(f.value)}
             >
-              {f.label} <b>{games.filter(f.match).length}</b>
+              {t(f.label)} <b>{games.filter(f.match).length}</b>
             </button>
           ))}
         </span>
       </SectionHead>
       <GameLaneTable
-        label="Your games"
+        label={t("Your games")}
         loading={dashboardQuery.isLoading}
         games={sortForLanes(games.filter(match)).map(toLaneGame)}
         empty={
           dashboardQuery.isError
-            ? { title: "Your games didn't load", body: "The game server didn't answer. Try again in a moment." }
+            ? { title: t("Your games didn't load"), body: t("The game server didn't answer. Try again in a moment.") }
             : filter === "active"
-              ? { title: "No active games", body: "Sign up for a new game in the Discord server's game channels." }
-              : { title: "No finished games yet" }
+              ? { title: t("No active games"), body: t("Sign up for a new game in the Discord server's game channels.") }
+              : { title: t("No finished games yet") }
         }
       />
     </section>
@@ -94,28 +95,32 @@ function LiveGames() {
     title: game.name,
     href: `/game/${game.id}`,
     seats: game.factions.map((faction) => ({ key: faction, faction })),
-    round: `R${game.round}`,
-    clock: { kind: "quiet", label: `First to ${game.vpTarget} VP` },
-    last: "Watch",
+    round: t("R{round}", { round: game.round }),
+    clock: { kind: "quiet", label: t("First to {vpTarget} VP", { vpTarget: game.vpTarget }) },
+    last: t("Watch"),
   }));
   const failed = statsQuery.isError || (!statsQuery.isLoading && !statsQuery.data);
 
   return (
-    <section className={classes.section} aria-label="Live now">
+    <section className={classes.section} aria-label={t("Live now")}>
       <SectionHead
-        title="Live now"
-        meta={statsQuery.data ? `${statsQuery.data.activeGames.toLocaleString()} games running` : undefined}
+        title={t("Live now")}
+        meta={statsQuery.data ? tn(
+                statsQuery.data.activeGames,
+                "{count} game running",
+                "{count} games running",
+              ) : undefined}
       />
-      <p className={classes.intro}>A few games in progress right now. Anyone can open the board and watch.</p>
+      <p className={classes.intro}>{t("A few games in progress right now. Anyone can open the board and watch.")}</p>
       <GameLaneTable
-        label="Live games"
+        label={t("Live games")}
         loading={statsQuery.isLoading}
         games={live}
-        columns={{ seats: "Factions", clock: "Target", last: "" }}
+        columns={{ seats: t("Factions"), clock: t("Target"), last: "" }}
         empty={
           failed
-            ? { title: "Live games didn't load", body: "Try again in a moment." }
-            : { title: "No public games to show right now" }
+            ? { title: t("Live games didn't load"), body: t("Try again in a moment.") }
+            : { title: t("No public games to show right now") }
         }
       />
     </section>
@@ -139,9 +144,9 @@ function AllGames() {
   if (mapsQuery.isLoading) return null;
   if (mapsQuery.isError) {
     return (
-      <section className={classes.section} aria-label="All games">
-        <SectionHead title="All games" />
-        <div className={classes.quiet}>The game list didn't load. Try again later.</div>
+      <section className={classes.section} aria-label={t("All games")}>
+        <SectionHead title={t("All games")} />
+        <div className={classes.quiet}>{t("The game list didn't load. Try again later.")}</div>
       </section>
     );
   }
@@ -151,13 +156,13 @@ function AllGames() {
   const matches = needle ? ids.filter((id) => id.toLowerCase().includes(needle)) : ids;
 
   return (
-    <section className={classes.section} aria-label="All games">
-      <SectionHead title="All games" meta={`${ids.length.toLocaleString()} games`}>
+    <section className={classes.section} aria-label={t("All games")}>
+      <SectionHead title={t("All games")} meta={tn(ids.length, "{count} game", "{count} games")}>
         <TextInput
           className={classes.search}
           size="xs"
-          placeholder="Find a game id"
-          aria-label="Find a game id"
+          placeholder={t("Find a game id")}
+          aria-label={t("Find a game id")}
           leftSection={<IconSearch size={13} />}
           value={query}
           onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
@@ -167,7 +172,7 @@ function AllGames() {
         />
       </SectionHead>
       {matches.length === 0 ? (
-        <div className={classes.quiet}>No game id contains "{query}".</div>
+        <div className={classes.quiet}>{t('No game id contains "{query}".', { query })}</div>
       ) : (
         <div className={classes.ids}>
           {matches.slice(0, limit).map((id) => (
@@ -184,7 +189,9 @@ function AllGames() {
           size="xs"
           onClick={() => setLimit(limit + ID_PAGE * 4)}
         >
-          Show more ({(matches.length - limit).toLocaleString()} left)
+          {t("Show more ({count} left)", {
+            count: (matches.length - limit).toLocaleString(getLocale()),
+          })}
         </Button>
       )}
     </section>
@@ -192,7 +199,7 @@ function AllGames() {
 }
 
 function GamesPage() {
-  useDocumentTitle("Games · AsyncTI4");
+  useDocumentTitle(t("Games · AsyncTI4"));
 
   return (
     <PageShell footer>

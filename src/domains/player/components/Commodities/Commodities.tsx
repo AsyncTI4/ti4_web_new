@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { StoresGauge } from "../StoresGauge/StoresGauge";
 
 type Props = {
@@ -12,7 +13,7 @@ export function Commodities({ commodities, commoditiesTotal }: Props) {
       accentRgb="var(--gd-gray)"
       value={commodities}
       capacity={commoditiesTotal}
-      label={`${commodities} of ${commoditiesTotal} commodities`}
+      label={t("{commodities} of {commoditiesTotal} commodities", { commodities, commoditiesTotal })}
     />
   );
 }

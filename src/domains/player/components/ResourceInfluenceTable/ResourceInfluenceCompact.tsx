@@ -1,4 +1,5 @@
 import cx from "clsx";
+import { type Message, msg, t } from "@/i18n";
 import styles from "./ResourceInfluenceCompact.module.css";
 
 export type PlanetEconomics = {
@@ -52,10 +53,10 @@ function EconomyGlyph({ kind }: { kind: Kind }) {
   );
 }
 
-const KIND_LABEL: Record<Kind, string> = {
-  resource: "resources",
-  influence: "influence",
-  flex: "flex",
+const KIND_LABEL: Record<Kind, Message> = {
+  resource: msg("{current} of {total} resources"),
+  influence: msg("{current} of {total} influence"),
+  flex: msg("{current} of {total} flex"),
 };
 
 function LedgerRow({
@@ -68,7 +69,7 @@ function LedgerRow({
   total: number;
 }) {
   return (
-    <div className={cx(styles.row, styles[kind])} title={`${current} of ${total} ${KIND_LABEL[kind]}`}>
+    <div className={cx(styles.row, styles[kind])} title={t(KIND_LABEL[kind], { current, total })}>
       <EconomyGlyph kind={kind} />
       <dd>
         {Math.floor(current)}
@@ -95,8 +96,8 @@ export function ResourceInfluenceCompact({
 
   return (
     <div className={cx(styles.econ, !showTotalSpend && styles.single)}>
-      <span className={styles.lbl}>Optimal</span>
-      {showTotalSpend && <span className={styles.lbl}>Total</span>}
+      <span className={styles.lbl}>{t("Optimal")}</span>
+      {showTotalSpend && <span className={styles.lbl}>{t("Total")}</span>}
       <dl>
         {!flexSpendOnly && (
           <>
@@ -114,7 +115,7 @@ export function ResourceInfluenceCompact({
         )}
         <LedgerRow kind="flex" current={flex.currentFlex} total={flex.totalFlex} />
         {!flexSpendOnly && (
-          <div className={cx(styles.row, styles.sum)} title="Optimal spend">
+          <div className={cx(styles.row, styles.sum)} title={t("Optimal spend")}>
             <span />
             <dd>
               {Math.floor(sumCurrent)}

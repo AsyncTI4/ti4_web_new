@@ -1,5 +1,6 @@
 import cx from "clsx";
 import { useState, type CSSProperties, type ReactNode } from "react";
+import { t } from "@/i18n";
 import { Box, type BoxProps } from "./Box";
 import { color, radius, spacing, type SizeKey } from "./styleProps";
 import classes from "./ds.module.css";
@@ -85,7 +86,7 @@ export function Loader({ size = "md", color: c, type: _t, className, style, ...p
     <Box
       component="span"
       role="status"
-      aria-label="Loading"
+      aria-label={t("Loading")}
       {...props}
       className={cx(classes.loader, className)}
       baseStyle={{ width: px, height: px, ["--ds-loader-c" as string]: color(c) ?? "var(--ds-accent)" }}
@@ -120,7 +121,7 @@ export function Alert({ title, icon, color: c = "blue", withCloseButton, onClose
         {children ? <div className={classes.alertMessage}>{children}</div> : null}
       </div>
       {withCloseButton ? (
-        <button type="button" className={classes.alertClose} aria-label="Dismiss" onClick={onClose}>
+        <button type="button" className={classes.alertClose} aria-label={t("Dismiss")} onClick={onClose}>
           ×
         </button>
       ) : null}

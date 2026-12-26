@@ -1,6 +1,7 @@
 import { UnstyledButton } from "@/ds";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import cx from "clsx";
+import { t } from "@/i18n";
 import classes from "./PanelToggleButton.module.css";
 
 type PanelToggleButtonProps = {
@@ -21,7 +22,7 @@ export function PanelToggleButton({
 }: PanelToggleButtonProps) {
   const pointsRight = (position === "left") === isCollapsed;
   const ToggleIcon = pointsRight ? IconChevronRight : IconChevronLeft;
-  const rail = position === "left" ? "table rail" : "seat dossier";
+  const rail = position === "left" ? t("table rail") : t("seat dossier");
   const shortcut = position === "left" ? "L" : "R";
 
   return (
@@ -30,9 +31,9 @@ export function PanelToggleButton({
       data-side={position}
       onClick={onClick}
       style={style}
-      aria-label={`${isCollapsed ? "Show" : "Hide"} ${rail}`}
+      aria-label={`${isCollapsed ? t("Show") : t("Hide")} ${rail}`}
       aria-expanded={!isCollapsed}
-      title={`${isCollapsed ? "Show" : "Hide"} ${rail} (${shortcut})`}
+      title={`${isCollapsed ? t("Show") : t("Hide")} ${rail} (${shortcut})`}
     >
       <ToggleIcon size={14} stroke={2} />
     </UnstyledButton>

@@ -1,8 +1,10 @@
 import React from "react";
+import { t as tr } from "@/i18n";
 import { Img } from "../lib/Img";
 import type { CastTile, CastUnit } from "../../cast";
 import { UnitType, miscSrc, tokenSrc, unitSrc } from "../lib/assets";
 import { G } from "../lib/game";
+import { FONT } from "../lib/fonts";
 import { TILE_H, TILE_W, hexPoints } from "../lib/hex";
 import { Ship } from "./Ship";
 
@@ -15,7 +17,7 @@ export const UnitBadge: React.FC<{ color: string; unit?: "tkn_ff" | "tkn_gf"; co
     <div
       style={{
         position: "absolute", right: 10 * scale, top: "50%", transform: "translateY(-52%)", width: 24 * scale,
-        textAlign: "center", fontFamily: "Slider", fontSize: 24 * scale, lineHeight: 1, color: "white",
+        textAlign: "center", fontFamily: FONT.display, fontSize: 24 * scale, lineHeight: 1, color: "white",
         WebkitTextStroke: `${4 * scale}px black`, paintOrder: "stroke fill",
       }}
     >
@@ -87,7 +89,7 @@ const TileLabels = React.memo(({ tiles }: { tiles: CastTile[] }) => (
           key={tile.pos}
           style={{
             position: "absolute", left: 0, top: 0, transform: `translate(${tile.x + 42}px, ${tile.y + 104}px)`,
-            fontFamily: "Slider", fontSize: 26, color: "white", WebkitTextStroke: "4px black", paintOrder: "stroke fill",
+            fontFamily: FONT.display, fontSize: 26, color: "white", WebkitTextStroke: "4px black", paintOrder: "stroke fill",
           }}
         >
           {tile.pos}
@@ -194,7 +196,7 @@ export const StatHexes = React.memo(({ statusText }: { statusText?: StatusText }
       const active = index === G.afkIndex;
       const hex = player.hex;
       const [p1, p2, p3] = player.stats;
-      const status = statusText?.[index] ?? (active ? { text: "ACTIVE", color: "#51cf66" } : null);
+      const status = statusText?.[index] ?? (active ? { text: tr("ACTIVE"), color: "#51cf66" } : null);
       return (
         <React.Fragment key={index}>
           {[p1, p2, p3].map((c, i) => (
@@ -207,17 +209,17 @@ export const StatHexes = React.memo(({ statusText }: { statusText?: StatusText }
           <div style={{ position: "absolute", left: p1.x - 140, top: p1.y - 140, width: 280, height: 280, borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
             <Img src={player.icon} style={{ position: "absolute", inset: 30, width: 220, height: 220, opacity: 0.3, objectFit: "contain" }} />
             {status && (
-              <div style={{ position: "absolute", top: -6, fontFamily: "Slider", fontSize: 24, color: status.color, textShadow: "0 2px 4px rgba(0,0,0,.8)" }}>{status.text}</div>
+              <div style={{ position: "absolute", top: -6, fontFamily: FONT.display, fontSize: 24, color: status.color, textShadow: "0 2px 4px rgba(0,0,0,.8)" }}>{status.text}</div>
             )}
-            <div style={{ fontFamily: "Slider", fontSize: 28, color: "rgba(255,255,255,.9)", textShadow: "0 2px 4px rgba(0,0,0,.8)", textTransform: "uppercase", maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{player.factionName}</div>
+            <div style={{ fontFamily: FONT.display, fontSize: 28, color: "rgba(255,255,255,.9)", textShadow: "0 2px 4px rgba(0,0,0,.8)", textTransform: "uppercase", maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{player.factionName}</div>
             <div style={{ fontFamily: "IBM Plex Sans", fontWeight: 600, fontSize: 21, color: "rgba(255,255,255,.8)", textShadow: "0 2px 4px rgba(0,0,0,.8)", maxWidth: 250, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{player.name}</div>
-            {player.sc !== null && <div style={{ fontFamily: "Slider", fontSize: 64, lineHeight: 1, color: hex, textShadow: "0 2px 6px rgba(0,0,0,.9)", margin: "4px 0" }}>{player.sc}</div>}
-            <div style={{ fontFamily: "Slider", fontSize: 22, color: "rgba(255,255,255,.9)", textShadow: "0 2px 4px rgba(0,0,0,.8)" }}>{player.vp} / {G.cast.vpTarget} VP</div>
+            {player.sc !== null && <div style={{ fontFamily: FONT.display, fontSize: 64, lineHeight: 1, color: hex, textShadow: "0 2px 6px rgba(0,0,0,.9)", margin: "4px 0" }}>{player.sc}</div>}
+            <div style={{ fontFamily: FONT.display, fontSize: 22, color: "rgba(255,255,255,.9)", textShadow: "0 2px 4px rgba(0,0,0,.8)" }}>{tr("{vp} / {vpTarget} VP", { vp: player.vp, vpTarget: G.cast.vpTarget })}</div>
           </div>
           <div style={{ position: "absolute", left: p2.x - 80, top: p2.y - 70, display: "flex", flexDirection: "column", gap: 6, alignItems: "center" }}>
             {([["command", player.tactical], ["fleet", player.fleet], ["command", player.strategic]] as const).map(([kind, n], r) => (
               <div key={r} style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <div style={{ fontFamily: "Slider", fontSize: 24, color: "white", width: 22 }}>{n}</div>
+                <div style={{ fontFamily: FONT.display, fontSize: 24, color: "white", width: 22 }}>{n}</div>
                 <div style={{ position: "relative", width: 40 + 20 * Math.max(0, Math.min(n, 8) - 1), height: 36 }}>
                   {Array.from({ length: Math.max(1, Math.min(n, 8)) }).map((_, k) => (
                     <Img key={k} src={tokenSrc(kind, player.color)} style={{ position: "absolute", left: k * 20, top: 0, width: 40, height: 36, opacity: n ? 1 : 0.25 }} />
@@ -229,11 +231,11 @@ export const StatHexes = React.memo(({ statusText }: { statusText?: StatusText }
           <div style={{ position: "absolute", left: p3.x - 85, top: p3.y - 30, display: "flex", gap: 18, alignItems: "center" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <Img src={miscSrc("tg.png")} style={{ width: 34, height: 34 }} />
-              <span style={{ fontFamily: "Slider", fontSize: 24, color: "white" }}>{player.tg}</span>
+              <span style={{ fontFamily: FONT.display, fontSize: 24, color: "white" }}>{player.tg}</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <Img src={miscSrc("comms.png")} style={{ width: 34, height: 32 }} />
-              <span style={{ fontFamily: "Slider", fontSize: 24, color: "white" }}>{player.comms}/{player.commsMax}</span>
+              <span style={{ fontFamily: FONT.display, fontSize: 24, color: "white" }}>{player.comms}/{player.commsMax}</span>
             </div>
           </div>
         </React.Fragment>

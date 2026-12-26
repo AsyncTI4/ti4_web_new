@@ -2,6 +2,7 @@ import {
   getColorAlias,
   resolvePrimaryRgb,
 } from "@/entities/lookup/colors";
+import { getFactionName } from "@/entities/lookup/factions";
 import { getPlayerFactionDisplayName } from "@/entities/game/playerUtils";
 import { useGameData } from "@/state/useGameContext";
 import type { PlayerData } from "@/entities/data/types";
@@ -25,7 +26,7 @@ export function useFactionHelpers() {
   const displayName = (faction: string): string => {
     const player = playerFor(faction);
     if (player) return getPlayerFactionDisplayName(player);
-    return faction.charAt(0).toUpperCase() + faction.slice(1);
+    return getFactionName(faction);
   };
 
   const colorAlias = (faction: string): string =>

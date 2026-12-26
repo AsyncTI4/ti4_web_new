@@ -10,7 +10,13 @@ import { getTileById } from "@/entities/lookup/systems";
 import { getPlayerFactionDisplayName } from "@/entities/game/playerUtils";
 import { searchKey, type SearchKey, type SearchKind } from "./searchKeys";
 import { buildCategoryEntries } from "./searchCategories";
-import { normalizeSearchText, toTerms } from "./searchText";
+import { getElectedName } from "@/i18n/serverTexts";
+import { getLocale, type Message, msg, t } from "@/i18n";
+import { getLeaderTypeName } from "@/i18n/leaderTypes";
+import { getAgendaData } from "@/entities/lookup/agendas";
+import { getPublicObjectiveData } from "@/entities/lookup/publicObjectives";
+import { getStrategyCardById } from "@/entities/lookup/strategyCards";
+import { namesOf, normalizeSearchText, toTerms } from "./searchText";
 
 /** Results that stand for a group of things rather than one named item. */
 export type CategoryKind =
@@ -39,26 +45,26 @@ export type SearchEntry = {
   boardOnly?: boolean;
 };
 
-export const SEARCH_KIND_LABELS: Record<EntryKind, string> = {
-  faction: "Player",
-  role: "Player",
-  strategy: "Strategy",
-  token: "Token",
-  anomaly: "Anomaly",
-  trait: "Trait",
-  specialty: "Specialty",
-  attachment: "Attachment",
-  unit: "Unit",
-  army: "Unit",
-  planet: "Planet",
-  system: "System",
-  tech: "Tech",
-  leader: "Leader",
-  relic: "Relic",
-  promissory: "Note",
-  objective: "Objective",
-  secret: "Secret",
-  law: "Law",
+export const SEARCH_KIND_LABELS: Record<EntryKind, Message> = {
+  faction: msg("Player"),
+  role: msg("Player"),
+  strategy: msg("Strategy"),
+  token: msg("Token"),
+  anomaly: msg("Anomaly"),
+  trait: msg("Trait"),
+  specialty: msg("Specialty"),
+  attachment: msg("Attachment"),
+  unit: msg("Unit"),
+  army: msg("Unit"),
+  planet: msg("Planet"),
+  system: msg("System"),
+  tech: msg("Tech||search"),
+  leader: msg("Leader"),
+  relic: msg("Relic"),
+  promissory: msg("Note"),
+  objective: msg("Objective"),
+  secret: msg("Secret"),
+  law: msg("Law"),
 };
 
 /** Breaks ties between equally good matches: the board before the cards. */
@@ -170,9 +176,9 @@ function addPlanets(
         key: searchKey("planet", planetId),
         kind: "planet",
         label: planet.shortName ?? planet.name,
-        detail: owner ? factionNames.get(owner) ?? owner : "Uncontrolled",
+        detail: owner ? factionNames.get(owner) ?? owner : t("Uncontrolled"),
       },
-      [planet.name, planet.shortName, planetId, ...(planet.aliases ?? [])],
+      [...namesOf(planet), planetId, ...(planet.aliases ?? [])],
     );
   });
 }
@@ -190,7 +196,7 @@ function addSystems(builder: IndexBuilder, gameData: GameData) {
     const planetNames = new Set(
       Object.keys(tile.planets).flatMap((planetId) => {
         const planet = getPlanetData(planetId);
-        return planet ? toTerms([planet.name, planet.shortName]) : [];
+        return planet ? toTerms(namesOf(planet)) : [];
       }),
     );
     const name = tileData.name ?? undefined;
@@ -200,10 +206,17 @@ function addSystems(builder: IndexBuilder, gameData: GameData) {
       {
         key: searchKey("system", tile.position),
         kind: "system",
-        label: name || `Tile ${tile.systemId}`,
-        detail: `Position ${tile.position} · Tile ${tile.systemId}`,
+        label: name || t("Tile {id}", { id: tile.systemId }),
+        detail: t("Position {position} · Tile {id}", {
+          position: tile.position,
+          id: tile.systemId,
+        }),
       },
-      [nameIsPlanet ? undefined : name, tile.systemId, tile.position],
+      [
+        ...(nameIsPlanet ? [] : namesOf(tileData)),
+        tile.systemId,
+        tile.position,
+      ],
     );
   });
 }
@@ -230,8 +243,7 @@ function addPlayerHoldings(
     if (!tech) return;
     const key = searchKey("tech", techId);
     builder.add({ key, kind: "tech", label: tech.name, detail: "" }, [
-      tech.name,
-      tech.shortName,
+      ...namesOf(tech),
       techId,
     ]);
     builder.owners(key, player.faction);
@@ -241,10 +253,7 @@ function addPlayerHoldings(
     const relic = getRelicData(relicId);
     if (!relic) return;
     const key = searchKey("relic", relicId);
-    builder.add({ key, kind: "relic", label: relic.name, detail: "" }, [
-      relic.name,
-      relic.shortName,
-    ]);
+    builder.add({ key, kind: "relic", label: relic.name, detail: "" }, namesOf(relic));
     builder.owners(key, player.faction);
   });
 
@@ -256,9 +265,9 @@ function addPlayerHoldings(
         key: searchKey("leader", leader.id),
         kind: "leader",
         label: leaderData.name,
-        detail: `${factionName} ${leader.type}`,
+        detail: `${factionName} · ${getLeaderTypeName(leader.type)}`,
       },
-      [leaderData.name, leaderData.shortName, leaderData.title],
+      [...namesOf(leaderData), leaderData.title],
     );
   });
 
@@ -268,7 +277,7 @@ function addPlayerHoldings(
     const key = searchKey("promissory", noteId);
     builder.add({ key, kind: "promissory", label: note.displayName, detail: "" }, [
       note.displayName,
-      note.noteData.shortName,
+      ...namesOf(note.noteData),
     ]);
     builder.owners(key, player.faction);
   });
@@ -281,9 +290,7 @@ function addPlayerHoldings(
     const secret = getSecretObjectiveData(secretId);
     if (!secret) return;
     const key = searchKey("secret", secretId);
-    builder.add({ key, kind: "secret", label: secret.name, detail: "" }, [
-      secret.name,
-    ]);
+    builder.add({ key, kind: "secret", label: secret.name, detail: "" }, namesOf(secret));
     builder.owners(key, player.faction);
   });
 }
@@ -301,10 +308,10 @@ function addStrategyCards(
   gameData.strategyCards.forEach((card) => {
     const holder = card.pickedByFaction;
     const holderName = holder ? factionNames.get(holder) ?? holder : null;
-    const tradeGoods = card.tradeGoods > 0 ? ` · ${card.tradeGoods} TG` : "";
+    const tradeGoods = card.tradeGoods > 0 ? t(" · {count} TG", { count: card.tradeGoods }) : "";
     const status = holderName
-      ? `${holderName}${card.played || card.exhausted ? " · played" : ""}`
-      : `Unpicked${tradeGoods}`;
+      ? `${holderName}${card.played || card.exhausted ? t(" · played") : ""}`
+      : `${t("Unpicked")}${tradeGoods}`;
 
     builder.add(
       {
@@ -314,7 +321,13 @@ function addStrategyCards(
         detail: status,
         targets: holder ? [searchKey("faction", holder)] : undefined,
       },
-      [card.name, card.id, String(card.initiative), `sc ${card.initiative}`],
+      [
+        card.name,
+        ...namesOf(getStrategyCardById(card.id) ?? {}),
+        card.id,
+        String(card.initiative),
+        `sc ${card.initiative}`,
+      ],
     );
   });
 }
@@ -328,9 +341,15 @@ function addPublicCards(builder: IndexBuilder, gameData: GameData) {
           key: searchKey("objective", objective.key),
           kind: "objective",
           label: objective.name,
-          detail: `${objective.pointValue} VP · scored by ${objective.scoredFactions.length}`,
+          detail: t("{points} VP · scored by {count}", {
+            points: objective.pointValue,
+            count: objective.scoredFactions.length,
+          }),
         },
-        [objective.name],
+        [
+          objective.name,
+          ...namesOf(getPublicObjectiveData(objective.key) ?? {}),
+        ],
       ),
     );
 
@@ -340,9 +359,9 @@ function addPublicCards(builder: IndexBuilder, gameData: GameData) {
         key: searchKey("law", law.id),
         kind: "law",
         label: law.name,
-        detail: law.electedInfo ?? "In play",
+        detail: getElectedName(law) ?? t("In play"),
       },
-      [law.name],
+      [law.name, ...namesOf(getAgendaData(law.id) ?? {})],
     ),
   );
 }
@@ -383,7 +402,7 @@ export function findSearchEntries(
         KIND_PRIORITY.indexOf(a.entry.kind) -
           KIND_PRIORITY.indexOf(b.entry.kind) ||
         a.entry.label.length - b.entry.label.length ||
-        a.entry.label.localeCompare(b.entry.label),
+        a.entry.label.localeCompare(b.entry.label, getLocale()),
     )
     .slice(0, MAX_RESULTS)
     .map((match) => match.entry);

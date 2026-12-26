@@ -2,6 +2,7 @@ import { Box, Text } from "@/ds";
 import { Cardback } from "@/shared/ui/Cardback";
 import { cdnImage } from "@/entities/data/cdnImage";
 import { CardPoolData } from "@/entities/data/types";
+import { t } from "@/i18n";
 import styles from "./CardPool.module.css";
 import { ExplorationCardBack } from "@/domains/cards/components/ExplorationCardBack";
 import { SecretDeckCardBack } from "@/domains/cards/components/SecretDeckCardBack";
@@ -49,7 +50,7 @@ function spliceDecks(cardPool: CardPoolData) {
 function CardPool({ cardPool, actionCardsInHands, lawsInPlay }: Props) {
   const isTwilightsFallMode = useIsTwilightsFallMode();
   if (!cardPool) {
-    return <Text className={styles.empty}>No card pool data available</Text>;
+    return <Text className={styles.empty}>{t("No card pool data available")}</Text>;
   }
 
   return (
@@ -69,8 +70,8 @@ function CardPool({ cardPool, actionCardsInHands, lawsInPlay }: Props) {
       ) : (
         <Cardback
           src={cdnImage("/player_area/cardback_agenda.png")}
-          alt="agenda cards"
-          label="Agenda Cards"
+          alt={t("agenda cards")}
+          label={t("Agenda Cards")}
           count={cardPool.agendaDeckSize ?? "–"}
         />
       )}
@@ -83,22 +84,22 @@ function CardPool({ cardPool, actionCardsInHands, lawsInPlay }: Props) {
         discard={cardPool.relicDiscard || []}
       />
       <ExplorationCardBack
-        type="Cultural"
+        type={t("Cultural")}
         deck={cardPool.culturalExploreDeck}
         discard={cardPool.culturalExploreDiscard}
       />
       <ExplorationCardBack
-        type="Industrial"
+        type={t("Industrial")}
         deck={cardPool.industrialExploreDeck}
         discard={cardPool.industrialExploreDiscard}
       />
       <ExplorationCardBack
-        type="Hazardous"
+        type={t("Hazardous")}
         deck={cardPool.hazardousExploreDeck}
         discard={cardPool.hazardousExploreDiscard}
       />
       <ExplorationCardBack
-        type="Frontier"
+        type={t("Frontier")}
         deck={cardPool.frontierExploreDeck}
         discard={cardPool.frontierExploreDiscard}
       />

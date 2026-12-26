@@ -15,6 +15,7 @@ import {
 } from "@tabler/icons-react";
 import cx from "clsx";
 import { useGameData } from "@/state/useGameContext";
+import { t } from "@/i18n";
 import {
   buildSearchIndex,
   findSearchEntries,
@@ -190,7 +191,7 @@ export function BoardSearch() {
     hitCount === null
       ? null
       : hitCount === 0
-        ? "not shown"
+        ? t("not shown")
         : `${cursor!.index + 1}/${hitCount}`;
 
   return (
@@ -201,11 +202,11 @@ export function BoardSearch() {
           ref={inputRef}
           className={classes.input}
           value={query}
-          placeholder="Search board"
+          placeholder={t("Search board")}
           spellCheck={false}
           autoComplete="off"
           role="combobox"
-          aria-label="Search the board and player areas"
+          aria-label={t("Search the board and player areas")}
           aria-expanded={showList}
           aria-controls={listId}
           aria-autocomplete="list"
@@ -234,8 +235,8 @@ export function BoardSearch() {
               variant="subtle"
               color="gray"
               size="sm"
-              aria-label="Previous match"
-              title="Previous match (Shift+Enter)"
+              aria-label={t("Previous match")}
+              title={t("Previous match (Shift+Enter)")}
               disabled={!hitCount}
               onClick={() => step(-1)}
             >
@@ -245,8 +246,8 @@ export function BoardSearch() {
               variant="subtle"
               color="gray"
               size="sm"
-              aria-label="Next match"
-              title="Next match (Enter)"
+              aria-label={t("Next match")}
+              title={t("Next match (Enter)")}
               disabled={!hitCount}
               onClick={() => step(1)}
             >
@@ -259,8 +260,8 @@ export function BoardSearch() {
             variant="subtle"
             color="gray"
             size="sm"
-            aria-label="Clear search"
-            title="Clear search (Esc)"
+            aria-label={t("Clear search")}
+            title={t("Clear search (Esc)")}
             onClick={clear}
           >
             <IconX size={14} />
@@ -275,7 +276,7 @@ export function BoardSearch() {
       {showList && (
         <Box id={listId} role="listbox" className={classes.results}>
           {results.length === 0 && (
-            <div className={classes.empty}>Nothing in this game matches</div>
+            <div className={classes.empty}>{t("Nothing in this game matches")}</div>
           )}
           {results.map((entry, entryIndex) => (
             <div
@@ -292,7 +293,7 @@ export function BoardSearch() {
               onClick={() => commit(entry)}
             >
               <span className={classes.kind}>
-                {SEARCH_KIND_LABELS[entry.kind]}
+                {t(SEARCH_KIND_LABELS[entry.kind])}
               </span>
               <span className={classes.label}>{entry.label}</span>
               {entry.detail && (

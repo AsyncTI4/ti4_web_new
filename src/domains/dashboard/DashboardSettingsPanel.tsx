@@ -7,24 +7,34 @@ import {
   Select,
   Switch,
 } from "@/ds";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useStore } from "zustand";
+import { changesForUser, type SettingsDraft } from "./settingsDraft";
 import { IconBell, IconCheck, IconPalette, IconUsers } from "@tabler/icons-react";
 import {
   useDashboardSettings,
   useSaveDashboardSettings,
 } from "@/domains/dashboard/hooks/useDashboardSettings";
 import { AuthPrompt } from "@/domains/auth/AuthPrompt";
+import { msg, t } from "@/i18n";
 import { toEditableSettings } from "./userSettings";
 import {
   EDITABLE_SECTIONS,
   READ_ONLY_FIELDS,
   type FieldSpec,
+  type Option,
   type Settings,
 } from "./dashboardSettingsFields";
 
 import classes from "./DashboardSettingsPanel.module.css";
 
 type SaveState = { type: "success" | "error"; message: string } | null;
+
+const toSelectData = (options: Option[]) =>
+  options.map(({ value, label }) => ({
+    value,
+    label: typeof label === "function" ? label() : t(label),
+  }));
 
 function SettingField({
   field,
@@ -35,7 +45,8 @@ function SettingField({
   draft: Settings;
   updateDraft: (patch: Partial<Settings>) => void;
 }) {
-  const { label, description } = field;
+  const label = t(field.label);
+  const description = t(field.description);
 
   switch (field.kind) {
     case "switch":
@@ -54,7 +65,7 @@ function SettingField({
         <Select
           label={label}
           description={description}
-          data={field.data}
+          data={toSelectData(field.data)}
           value={draft[field.key]}
           onChange={(value) => {
             if (value) updateDraft({ [field.key]: value });
@@ -66,7 +77,7 @@ function SettingField({
         <Select
           label={label}
           description={description}
-          data={field.data}
+          data={toSelectData(field.data)}
           value={String(draft[field.key])}
           onChange={(value) => {
             if (value) updateDraft({ [field.key]: Number(value) });
@@ -93,7 +104,7 @@ function SettingField({
           description={description}
           searchable
           clearable
-          data={field.data}
+          data={toSelectData(field.data)}
           value={draft[field.key]}
           onChange={(value) => updateDraft({ [field.key]: value })}
         />
@@ -105,7 +116,7 @@ function SettingField({
           description={description}
           searchable
           clearable
-          data={field.data}
+          data={toSelectData(field.data)}
           value={draft[field.key].map(String)}
           onChange={(value) =>
             updateDraft({
@@ -171,16 +182,15 @@ function SaveHeader({
   return (
     <header className={classes.head}>
       <div className={classes.headText}>
-        <span className={classes.label}>Dashboard settings</span>
-        <h1 className={classes.title}>Your bot preferences</h1>
+        <span className={classes.label}>{t("Dashboard settings")}</span>
+        <h1 className={classes.title}>{t("Your bot preferences")}</h1>
         <p className={classes.lede}>
-          The same preferences you can set with Discord commands and buttons.
-          They apply to every game you play.
+          {t("The same preferences you can set with Discord commands and buttons. They apply to every game you play.")}
         </p>
       </div>
       <div className={classes.actions}>
         <span className={classes.state} data-dirty={isDirty || undefined}>
-          {isDirty ? "Unsaved changes" : "Saved"}
+          {isDirty ? t("Unsaved changes") : t("Saved")}
         </span>
         <Button
           variant="filled"
@@ -189,7 +199,7 @@ function SaveHeader({
           disabled={!isDirty}
           onClick={onSave}
         >
-          Save settings
+          {t("Save settings")}
         </Button>
       </div>
       {saveState && (
@@ -209,31 +219,26 @@ function SettingsLoader() {
   return (
     <div className={classes.loading}>
       <Loader size="md" />
-      Loading your settings…
+      {t("Loading your settings…")}
     </div>
   );
 }
 
 const LOGGED_OUT_ITEMS = [
-  { icon: <IconBell size={14} />, label: "Turn pings and auto-pass timing" },
-  { icon: <IconPalette size={14} />, label: "Preferred colours and display options" },
-  { icon: <IconUsers size={14} />, label: "Table-talk and deal preferences" },
+  { icon: <IconBell size={14} />, label: msg("Turn pings and auto-pass timing") },
+  { icon: <IconPalette size={14} />, label: msg("Preferred colours and display options") },
+  { icon: <IconUsers size={14} />, label: msg("Table-talk and deal preferences") },
 ];
 
 function isUnauthorized(error: unknown) {
   return (error as { status?: number } | null)?.status === 401;
 }
 
-export function DashboardSettingsPanel() {
+export function DashboardSettingsPanel({ draftStore }: { draftStore: SettingsDraft }) {
   const settingsQuery = useDashboardSettings();
   const saveMutation = useSaveDashboardSettings();
-  const [draft, setDraft] = useState<Settings | null>(null);
+  const pending = useStore(draftStore);
   const [saveState, setSaveState] = useState<SaveState>(null);
-
-  useEffect(() => {
-    if (!settingsQuery.data) return;
-    setDraft(toEditableSettings(settingsQuery.data));
-  }, [settingsQuery.data]);
 
   if (settingsQuery.isLoading) return <SettingsLoader />;
 
@@ -241,29 +246,29 @@ export function DashboardSettingsPanel() {
     if (isUnauthorized(settingsQuery.error)) {
       return (
         <AuthPrompt
-          kicker="Dashboard settings"
-          title="Log in to change your settings"
-          body="These are the preferences the bot uses in your games. Log in with Discord to read and change them."
+          kicker={t("Dashboard settings")}
+          title={t("Log in to change your settings")}
+          body={t("These are the preferences the bot uses in your games. Log in with Discord to read and change them.")}
           items={LOGGED_OUT_ITEMS}
         />
       );
     }
     return (
       <AuthPrompt
-        kicker="Dashboard settings"
-        title="Your settings didn't load"
-        body="The game server didn't answer. Refresh the page, or log in again if it keeps failing."
-        buttonLabel="Log in again"
+        kicker={t("Dashboard settings")}
+        title={t("Your settings didn't load")}
+        body={t("The game server didn't answer. Refresh the page, or log in again if it keeps failing.")}
+        buttonLabel={t("Log in again")}
       />
     );
   }
 
-  if (!draft) return <SettingsLoader />;
-
   const data = settingsQuery.data;
+  const changes = changesForUser(pending, data.userId);
+  const draft = { ...toEditableSettings(data), ...changes };
 
   const updateDraft = (patch: Partial<Settings>) => {
-    setDraft({ ...draft, ...patch });
+    draftStore.setState({ userId: data.userId, changes: { ...changes, ...patch } });
     setSaveState(null);
   };
 
@@ -272,18 +277,20 @@ export function DashboardSettingsPanel() {
 
   const handleSave = async () => {
     try {
-      const saved = await saveMutation.mutateAsync(draft);
-      setDraft(toEditableSettings(saved));
+      await saveMutation.mutateAsync(draft);
+      if (draftStore.getState() === pending) {
+        draftStore.setState({ userId: data.userId, changes: {} });
+      }
       setSaveState({
         type: "success",
         message:
-          "Settings saved. Future games and prompts will use these values.",
+          t("Settings saved. Future games and prompts will use these values."),
       });
     } catch (error) {
       setSaveState({
         type: "error",
         message:
-          error instanceof Error ? error.message : "Failed to save settings.",
+          error instanceof Error ? error.message : t("Failed to save settings."),
       });
     }
   };
@@ -300,9 +307,9 @@ export function DashboardSettingsPanel() {
       <div className={classes.grid}>
         {EDITABLE_SECTIONS.map((section) => (
           <SettingsSection
-            key={section.title}
-            title={section.title}
-            description={section.description}
+            key={section.fields[0].key}
+            title={t(section.title)}
+            description={t(section.description)}
           >
             <div className={classes.fields}>
               {section.fields.map((field) => (
@@ -319,15 +326,15 @@ export function DashboardSettingsPanel() {
       </div>
 
       <SettingsSection
-        title="Set by the server"
-        description="Values that come from your account state or moderation. You can't change them here."
+        title={t("Set by the server")}
+        description={t("Values that come from your account state or moderation. You can't change them here.")}
       >
         <div className={classes.readOnly}>
-          {READ_ONLY_FIELDS.map((field) => (
+          {READ_ONLY_FIELDS.map((field, index) => (
             <ReadOnlyItem
-              key={field.label}
-              label={field.label}
-              description={field.description}
+              key={index}
+              label={t(field.label)}
+              description={t(field.description)}
               value={field.value(data)}
             />
           ))}

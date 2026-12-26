@@ -12,6 +12,7 @@ import {
   ObjectShell,
 } from "@/domains/player/components/silhouettes/ObjectShell";
 import { searchKey } from "@/domains/search/searchKeys";
+import { t } from "@/i18n";
 import styles from "./PromissoryNote.module.css";
 
 type Props = {
@@ -66,7 +67,7 @@ export function PromissoryNote({
   const shell = (
     <ObjectShell
       className={styles.pn}
-      label={`${name} · from ${faction}`}
+      label={t("{name} · from {faction}", { name, faction })}
       onClick={handleClick}
       searchKey={searchKey("promissory", promissoryNoteId)}
       style={ownerRgb ? ({ "--pc": ownerRgb } as CSSProperties) : undefined}

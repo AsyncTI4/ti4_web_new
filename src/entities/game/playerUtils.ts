@@ -1,4 +1,5 @@
 import { PlayerData } from "@/entities/data/types";
+import { getTranslatedFactionName } from "@/entities/lookup/factions";
 
 const INVALID_FACTION_VALUES = new Set(["", "null", "neutral"]);
 
@@ -11,9 +12,17 @@ function cleanDisplayName(value?: string | null) {
 export function getPlayerFactionDisplayName(player: PlayerData) {
   return (
     cleanDisplayName(player.displayName) ??
-    cleanDisplayName(player.flexibleDisplayName) ??
-    player.faction
+    getDefaultFactionName(player)
   );
+}
+
+/* Unless the player renamed it, the bot sends a faction's id as its name. */
+function getDefaultFactionName({ faction, flexibleDisplayName }: PlayerData) {
+  const sentName = cleanDisplayName(flexibleDisplayName);
+  if (sentName && sentName.toLowerCase() !== faction.toLowerCase()) {
+    return sentName;
+  }
+  return getTranslatedFactionName(faction) ?? sentName ?? faction;
 }
 
 function hasAssignedFaction(

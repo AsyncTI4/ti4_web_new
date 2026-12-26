@@ -2,6 +2,7 @@ import cx from "clsx";
 import { AppModal } from "@/shared/ui/AppModal";
 import { visualViewportModalStyles } from "@/shared/ui/visualViewportModal";
 import { useVisualViewport } from "@/hooks/useVisualViewport";
+import { t } from "@/i18n";
 import { GameEventPanel } from "./GameEventPanel";
 import classes from "./MobileEventsSheet.module.css";
 
@@ -25,7 +26,7 @@ export function MobileEventsSheet({ opened, onClose }: Props) {
     <AppModal
       opened={opened}
       onClose={onClose}
-      title="Event Log"
+      title={t("Event Log")}
       padding={0}
       classNames={{
         header: classes.sheetHeader,

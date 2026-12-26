@@ -1,4 +1,5 @@
 import { Tech } from "@/domains/player/components/Tech/Tech";
+import { t, tn } from "@/i18n";
 import type { PlayerAggregates, TechAggregateStat } from "./types";
 import { DashBox } from "./DashboardParts";
 import classes from "./DashboardPage.module.css";
@@ -28,17 +29,17 @@ export function TopTechsPanel({
 
   return (
     <DashBox
-      label="Most researched"
-      meta={`${aggregates.eligibleGameCount} games`}
+      label={t("Most researched")}
+      meta={tn(aggregates.eligibleGameCount, "{count} game", "{count} games")}
     >
       <div className={classes.techs}>
         {techs.map(([techId, stat]) => (
           <div key={techId} className={classes.techRow}>
             <Tech techId={techId} />
-            <span className={classes.techCount} title="Games with this tech">
+            <span className={classes.techCount} title={t("Games with this tech")}>
               {stat.gamesWithTech}
             </span>
-            <span className={classes.techPct} title="Share of eligible games">
+            <span className={classes.techPct} title={t("Share of eligible games")}>
               {stat.percentInEligibleGames.toFixed(0)}%
             </span>
           </div>

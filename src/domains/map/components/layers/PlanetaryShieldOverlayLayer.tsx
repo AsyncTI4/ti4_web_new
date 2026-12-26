@@ -1,5 +1,6 @@
 import { getPlanetPositionsBySystemId, getPlanetData } from "@/entities/lookup/planets";
 import { cdnImage } from "@/entities/data/cdnImage";
+import { t } from "@/i18n";
 import styles from "./PlanetaryShieldOverlayLayer.module.css";
 import type { Tile } from "@/entities/game/types";
 import { isLargeLegendaryPlanet } from "./legendaryPlanetSize";
@@ -30,7 +31,7 @@ export function PlanetaryShieldOverlayLayer({ systemId, mapTile }: Props) {
         <img
           key={`${systemId}-${planetId}-pshield`}
           src={cdnImage("/tokens/token_planetaryShield.png")}
-          alt="Planetary Shield"
+          alt={t("Planetary Shield")}
           className={styles.icon}
           style={{
             position: "absolute",

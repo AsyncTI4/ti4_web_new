@@ -1,3 +1,8 @@
+import { actionCards } from "@/entities/data/actionCards";
+import { getTranslatedFactionName } from "@/entities/lookup/factions";
+import { getUnitTypeName } from "@/entities/lookup/unitTypeNames";
+import { getLocale, type Message, msg, t } from "@/i18n";
+import { inEnglish } from "@/i18n/englishGameData";
 import { promissoryNotes } from "@/entities/data/promissoryNotes";
 import { agendas } from "@/entities/data/agendas";
 import { publicObjectives } from "@/entities/data/publicObjectives";
@@ -54,8 +59,31 @@ const CARD_LOOKUPS: Record<string, (id: string) => Named | undefined> = {
   CARD_PLAY_ABILITY: getAbility,
 };
 
-export function resolveCardName(archetype: string, id: string): string {
-  return CARD_LOOKUPS[archetype]?.(id)?.name ?? prettifyId(id);
+/** The card's name in the active language, else the English one the event carries. */
+export function resolveCardName(
+  archetype: string,
+  id: string,
+  sentName?: string,
+): string {
+  return CARD_LOOKUPS[archetype]?.(id)?.name ?? (sentName || prettifyId(id));
+}
+
+/** An action card some events only carry the English name of. */
+export function resolveSentCardName(sentName: string): string {
+  const card = actionCards.find((item) => inEnglish(item).name === sentName);
+  return card?.name ?? sentName;
+}
+
+const OUTCOME_LABELS: Partial<Record<string, Message>> = {
+  for: msg("For"),
+  against: msg("Against"),
+};
+
+/** An agenda's outcome: a side of the vote, or who or what was elected. */
+export function resolveOutcomeName(outcome: string): string {
+  const side = OUTCOME_LABELS[outcome.trim().toLowerCase()];
+  if (side) return t(side);
+  return getTranslatedFactionName(outcome) ?? resolvePlanetName(outcome);
 }
 
 // Produced-unit keys use async short ids ("ff", "dd"); resolve to the base unit type
@@ -72,11 +100,12 @@ export function resolveTechName(id: string): string {
 }
 
 export function resolveUnitName(id: string): string {
-  return prettifyId(baseTypeByAsyncId.get(id) ?? id);
+  if (baseTypeByAsyncId.has(id)) return getUnitTypeName(id);
+  return prettifyId(id);
 }
 
-export function resolveAgendaName(id: string): string {
-  return agendasById.get(id)?.name ?? prettifyId(id);
+export function resolveAgendaName(id: string, sentName?: string): string {
+  return agendasById.get(id)?.name ?? sentName ?? prettifyId(id);
 }
 
 export function resolveObjectiveName(id: string): string {
@@ -120,14 +149,14 @@ export function resolvePlanetsList(underscored: string): string[] {
 export function formatRelativeTime(timestamp: number, now: number): string {
   const diff = Math.max(0, now - timestamp);
   const min = Math.floor(diff / 60000);
-  if (min < 1) return "just now";
-  if (min < 60) return `${min}m ago`;
+  if (min < 1) return t("just now");
+  if (min < 60) return t("{min}m ago", { min });
   const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}h ago`;
+  if (hr < 24) return t("{hr}h ago", { hr });
   const days = Math.floor(hr / 24);
-  return `${days}d ago`;
+  return t("{days}d ago", { days });
 }
 
 export function formatAbsoluteTime(timestamp: number): string {
-  return new Date(timestamp).toLocaleString();
+  return new Date(timestamp).toLocaleString(getLocale());
 }

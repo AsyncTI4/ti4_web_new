@@ -1,4 +1,5 @@
 import { cdnImage } from "@/entities/data/cdnImage";
+import { t } from "@/i18n";
 import styles from "./OmenDice.module.css";
 
 type Props = {
@@ -13,14 +14,14 @@ export function OmenDice({ dice }: Props) {
   if (!dice || dice.length === 0) return null;
 
   return (
-    <div className={styles.row} aria-label="Omen dice">
+    <div className={styles.row} aria-label={t("Omen dice")}>
       {dice.map((value, index) => (
         <img
           key={`${index}-${value}`}
           className={styles.die}
           src={cdnImage(`/player_area/pa_ds_myko_omen_${value % 10}.png`)}
-          alt={`Omen die: ${value}`}
-          title={`Omen die: ${value}`}
+          alt={t("Omen die: {value}", { value })}
+          title={t("Omen die: {value}", { value })}
           draggable={false}
         />
       ))}

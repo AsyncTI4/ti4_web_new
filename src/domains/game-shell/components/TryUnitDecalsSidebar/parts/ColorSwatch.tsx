@@ -1,6 +1,7 @@
 import { Box, Text } from "@/ds";
 import { getColorValues, toRgb } from "@/entities/lookup/colors";
 import type { Color } from "@/entities/data/types";
+import { getColorName } from "@/i18n/colorNames";
 import classes from "../TryUnitDecalsSidebar.module.css";
 
 type Props = {
@@ -34,7 +35,7 @@ export function ColorSwatch({ color, isSelected, onClick }: Props) {
     >
       <Box className={classes.colorBadge}>
         <Text size="xs" fw={600} c="white">
-          {color.displayName || color.name}
+          {getColorName(color.displayName || color.name)}
         </Text>
       </Box>
     </Box>

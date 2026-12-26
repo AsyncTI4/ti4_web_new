@@ -4,11 +4,12 @@ import { getPlanetData } from "@/entities/lookup/planets";
 import { getTileById } from "@/entities/lookup/systems";
 import { getTokenData } from "@/entities/lookup/tokens";
 import { getAttachmentData } from "@/entities/lookup/attachments";
-import { getGenericUnitDataByAsyncId } from "@/entities/lookup/units";
 import { mergePlanetTraits } from "@/entities/game/planetTraits";
 import { searchKey, type SearchKey } from "./searchKeys";
 import type { CategoryKind, SearchEntry } from "./searchIndex";
-import { toTerms } from "./searchText";
+import { getEnglishUnitName, getUnitTypeName } from "@/entities/lookup/unitTypeNames";
+import { englishText, type Message, msg, t, tn } from "@/i18n";
+import { namesOf, toTerms } from "./searchText";
 
 type Category = {
   kind: CategoryKind;
@@ -16,7 +17,7 @@ type Category = {
   terms: string[];
   targets: Set<SearchKey>;
   /** What the detail line counts, e.g. "4 systems". */
-  noun: string;
+  noun: CategoryInput["noun"];
   counted: Set<string>;
 };
 
@@ -50,12 +51,11 @@ function createCategories() {
     },
     entries: (): SearchEntry[] =>
       [...categories.entries()].map(([id, category]) => {
-        const count = category.counted.size;
         return {
           id: `category:${id}`,
           kind: category.kind,
           label: category.label,
-          detail: `${count} ${category.noun}${count === 1 ? "" : "s"}`,
+          detail: countOf(category.noun, category.counted.size),
           terms: toTerms([category.label, ...category.terms]),
           targets: [...category.targets],
           boardOnly: category.kind === "unit" || category.kind === "army",
@@ -64,42 +64,53 @@ function createCategories() {
   };
 }
 
+const countOf = (noun: CategoryInput["noun"], count: number) =>
+  noun === "system"
+    ? tn(count, "{count} system", "{count} systems")
+    : tn(count, "{count} planet", "{count} planets");
+
 type Categories = ReturnType<typeof createCategories>;
 
 const capitalize = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
 
-const ANOMALY_LABELS: Record<string, string> = {
-  asteroids: "Asteroid field",
-  nova: "Supernova",
-  nebula: "Nebula",
-  rift: "Gravity rift",
-  scar: "Entropic scar",
+const ANOMALY_LABELS: Partial<Record<string, Message>> = {
+  asteroids: msg("Asteroid field"),
+  nova: msg("Supernova"),
+  nebula: msg("Nebula"),
+  rift: msg("Gravity rift"),
+  scar: msg("Entropic scar"),
 };
 
 const ANOMALY_TERMS: Record<string, string[]> = {
-  asteroids: ["asteroids", "asteroid"],
-  nova: ["nova"],
-  nebula: [],
-  rift: ["rift"],
-  scar: ["scar"],
+  asteroids: ["asteroids", "asteroid field"],
+  nova: ["nova", "supernova"],
+  nebula: ["nebula"],
+  rift: ["rift", "gravity rift"],
+  scar: ["scar", "entropic scar"],
 };
 
 const TECH_SPECIALTIES = ["biotic", "cybernetic", "propulsion", "warfare"];
 
-/** Generic unit names; a faction's own unit name would mislabel the type. */
-const UNIT_NAMES: Record<string, string> = {
-  ws: "War sun",
-  fs: "Flagship",
-  dn: "Dreadnought",
-  ca: "Cruiser",
-  cv: "Carrier",
-  dd: "Destroyer",
-  ff: "Fighter",
-  gf: "Infantry",
-  mf: "Mech",
-  pd: "PDS",
-  sd: "Space dock",
+const TRAIT_LABELS: Partial<Record<string, Message>> = {
+  cultural: msg("Cultural"),
+  hazardous: msg("Hazardous"),
+  industrial: msg("Industrial"),
+};
+
+const SPECIALTY_LABELS: Partial<Record<string, Message>> = {
+  biotic: msg("Biotic specialty"),
+  cybernetic: msg("Cybernetic specialty"),
+  propulsion: msg("Propulsion specialty"),
+  warfare: msg("Warfare specialty"),
+};
+
+const WORMHOLE_LABELS: Partial<Record<string, Message>> = {
+  alpha: msg("Alpha wormhole"),
+  beta: msg("Beta wormhole"),
+  gamma: msg("Gamma wormhole"),
+  delta: msg("Delta wormhole"),
+  epsilon: msg("Epsilon wormhole"),
 };
 
 const UNIT_TERMS: Record<string, string[]> = {
@@ -132,30 +143,30 @@ function addSystemCategories(categories: Categories, tile: Tile) {
     add({
       id: `wormhole:${type}`,
       kind: "token",
-      label: `${capitalize(type)} wormhole`,
-      terms: [type],
+      label: t(WORMHOLE_LABELS[type] ?? `${capitalize(type)} wormhole`),
+      terms: [type, `${type} wormhole`],
     }),
   );
   if (wormholes.size > 0) {
-    add({ id: "wormhole", kind: "token", label: "Wormhole", terms: ["wormholes"] });
+    add({ id: "wormhole", kind: "token", label: t("Wormhole"), terms: ["wormholes"] });
   }
   if (tokenWormholes.length > 0) {
     add({
       id: "wormhole-token",
       kind: "token",
-      label: "Wormhole token",
+      label: t("Wormhole token"),
       terms: ["wormhole tokens"],
     });
   }
 
   tokens.forEach(({ tokenId }) => {
     if (tokenId === "frontier") {
-      add({ id: "frontier", kind: "token", label: "Frontier token", terms: ["frontier"] });
+      add({ id: "frontier", kind: "token", label: t("Frontier token"), terms: ["frontier"] });
     }
   });
 
   if (tileData.hasIngress || tokens.some(({ tokenId }) => tokenId === "ingress")) {
-    add({ id: "ingress", kind: "token", label: "Ingress", terms: ["ingress", "ingress token"] });
+    add({ id: "ingress", kind: "token", label: t("Ingress"), terms: ["ingress", "ingress token"] });
   }
 
   const anomalies = new Set<string>();
@@ -176,13 +187,13 @@ function addSystemCategories(categories: Categories, tile: Tile) {
     add({
       id: `anomaly:${type}`,
       kind: "anomaly",
-      label: ANOMALY_LABELS[type],
+      label: t(ANOMALY_LABELS[type] ?? type),
       terms: ANOMALY_TERMS[type],
     }),
   );
   const tokenAnomaly = tokens.some(({ data }) => data?.isAnomaly);
   if (anomalies.size > 0 || tile.hasAnomaly || tokenAnomaly) {
-    add({ id: "anomaly", kind: "anomaly", label: "Anomaly", terms: ["anomalies"] });
+    add({ id: "anomaly", kind: "anomaly", label: t("Anomaly"), terms: ["anomalies"] });
   }
 }
 
@@ -211,12 +222,13 @@ function addUnitCategories(
       add(
         {
           id: `faction-units:${faction}`,
-          label: `${factionName} units`,
+          label: t("{faction} units", { faction: factionName }),
           terms: [
             `${faction} units`,
             `${factionName} fleet`,
             `${faction} fleet`,
             `${factionName} ships`,
+            t("{faction} fleet", { faction: factionName }),
           ],
         },
         target,
@@ -224,25 +236,23 @@ function addUnitCategories(
       );
 
       entities.forEach(({ entityId }) => {
-        const name =
-          UNIT_NAMES[entityId] ??
-          getGenericUnitDataByAsyncId(entityId)?.name ??
-          entityId;
+        const name = getUnitTypeName(entityId);
+        const englishName = getEnglishUnitName(entityId);
         add(
           {
             id: `unit:${entityId}`,
             label: name,
-            terms: [entityId, `${name}s`, ...(UNIT_TERMS[entityId] ?? [])],
+            terms: [entityId, englishName, `${englishName}s`, ...(UNIT_TERMS[entityId] ?? [])],
           },
           target,
         );
         add(
           {
             id: `faction-units:${faction}:${entityId}`,
-            label: `${factionName} ${name}`,
+            label: t("{faction} {unit}", { faction: factionName, unit: name }),
             terms: [
-              `${factionName} ${name}s`,
-              `${faction} ${name}`,
+              `${factionName} ${englishName}s`,
+              `${faction} ${englishName}`,
               `${faction} ${entityId}`,
               ...(UNIT_TERMS[entityId] ?? []).map((term) => `${factionName} ${term}`),
             ],
@@ -285,8 +295,8 @@ function addPlanetCategories(
     add({
       id: `trait:${trait}`,
       kind: "trait",
-      label: capitalize(trait),
-      terms: [`${trait} planet`, `${trait} planets`],
+      label: t(TRAIT_LABELS[trait] ?? capitalize(trait)),
+      terms: [trait, `${trait} planet`, `${trait} planets`],
     }),
   );
 
@@ -303,15 +313,15 @@ function addPlanetCategories(
     add({
       id: `specialty:${specialty}`,
       kind: "specialty",
-      label: `${capitalize(specialty)} specialty`,
-      terms: [`${specialty} skip`, `${specialty} tech skip`],
+      label: t(SPECIALTY_LABELS[specialty] ?? specialty),
+      terms: [`${specialty} specialty`, `${specialty} skip`, `${specialty} tech skip`],
     }),
   );
   if (specialties.size > 0) {
     add({
       id: "specialty",
       kind: "specialty",
-      label: "Tech specialty",
+      label: t("Tech specialty"),
       terms: ["tech skip", "tech skips", "specialties", "skip"],
     });
   }
@@ -321,11 +331,11 @@ function addPlanetCategories(
       id: `attachment:${id}`,
       kind: "attachment",
       label: data?.name ?? id,
-      terms: [id, data?.token ?? ""],
+      terms: [id, data?.token ?? "", ...(data ? toTerms(namesOf(data)) : [])],
     }),
   );
   if (attachments.length > 0) {
-    add({ id: "attachment", kind: "attachment", label: "Attachment", terms: ["attachments"] });
+    add({ id: "attachment", kind: "attachment", label: t("Attachment"), terms: ["attachments"] });
   }
 }
 
@@ -335,8 +345,8 @@ function addRoleEntries(
   factionNames: Map<string, string>,
 ): SearchEntry[] {
   const roles = [
-    { id: "speaker", label: "Speaker", holder: players.find((p) => p.isSpeaker) },
-    { id: "tyrant", label: "Tyrant", holder: players.find((p) => p.isTyrant) },
+    { id: "speaker", label: msg("Speaker"), holder: players.find((p) => p.isSpeaker) },
+    { id: "tyrant", label: msg("Tyrant"), holder: players.find((p) => p.isTyrant) },
   ];
 
   return roles.flatMap(({ id, label, holder }) =>
@@ -345,9 +355,9 @@ function addRoleEntries(
           {
             id: `role:${id}`,
             kind: "role" as const,
-            label,
+            label: t(label),
             detail: factionNames.get(holder.faction) ?? holder.faction,
-            terms: toTerms([label]),
+            terms: toTerms([englishText(label), t(label)]),
             targets: [searchKey("faction", holder.faction)],
           },
         ]

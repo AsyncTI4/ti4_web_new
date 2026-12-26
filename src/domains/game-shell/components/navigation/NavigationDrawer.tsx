@@ -27,6 +27,7 @@ import { useTabLabelEditing } from "@/domains/tabs/hooks/useTabLabelEditing";
 import type { EnrichedTab } from "@/domains/tabs/hooks/useTabManagement";
 import { MAIN_TAB_CONFIGS } from "@/domains/game-shell/components/mainTabs";
 import { useUser } from "@/api/auth/useUser";
+import { t } from "@/i18n";
 
 type NavigationDrawerProps = {
   opened: boolean;
@@ -109,13 +110,13 @@ export function NavigationDrawer({
 
             <Stack gap="xs">
               <NavLink
-                label="Dashboard"
+                label={t("Dashboard")}
                 leftSection={<IconLayoutDashboard size={18} />}
                 active={location.pathname === "/dashboard"}
                 onClick={() => handleRouteClick("/dashboard")}
               />
               <NavLink
-                label="Settings"
+                label={t("Settings")}
                 leftSection={<IconSettings size={18} />}
                 active={location.pathname === "/dashboard/settings"}
                 onClick={() => handleRouteClick("/dashboard/settings")}
@@ -136,14 +137,14 @@ export function NavigationDrawer({
               onClose();
             }}
           >
-            GO TO OLD UI
+            {t("GO TO OLD UI")}
           </Button>
         )}
 
         <Stack gap="xs">
           {onCardsClick && (
             <NavLink
-              label="Your cards"
+              label={t("Your cards")}
               leftSection={<IconCards size={20} />}
               onClick={() => {
                 onCardsClick();
@@ -153,7 +154,7 @@ export function NavigationDrawer({
           )}
           {onEventsClick && (
             <NavLink
-              label="Event log"
+              label={t("Event log")}
               leftSection={<IconHistory size={20} />}
               onClick={() => {
                 onEventsClick();
@@ -166,7 +167,7 @@ export function NavigationDrawer({
             return (
               <NavLink
                 key={tab.value}
-                label={tab.label}
+                label={t(tab.label)}
                 leftSection={<Icon size={20} />}
                 active={activeTab === tab.value}
                 onClick={() => handleTabClick(tab.value)}

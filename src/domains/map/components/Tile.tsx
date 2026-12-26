@@ -1,11 +1,12 @@
 import type { CSSProperties, ImgHTMLAttributes } from "react";
-import { cdnImage } from "@/entities/data/cdnImage";
 import { getTileById } from "@/entities/lookup/systems";
+import { getTileImage } from "@/entities/lookup/tileImages";
 import {
   CUSTOM_HYPERLANE_TILE_ID,
   getHyperlaneBackground,
 } from "@/entities/game/customHyperlanes";
 import { boardImageLoadingProps } from "@/shared/ui/imageLoading";
+import { t } from "@/i18n";
 
 type TileProps = ImgHTMLAttributes<HTMLImageElement> & {
   systemId: string;
@@ -39,8 +40,8 @@ export const Tile = ({
   return (
     <img
       {...boardImageLoadingProps}
-      src={cdnImage(`/tiles/${imagePath}`)}
-      alt={alt || `System ${systemId}`}
+      src={getTileImage(imagePath)}
+      alt={alt || t("System {systemId}", { systemId })}
       style={flipStyle ? { ...style, ...flipStyle } : style}
       {...imgProps}
     />

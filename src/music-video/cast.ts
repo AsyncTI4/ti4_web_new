@@ -58,6 +58,8 @@ export type CastPlayer = {
 };
 
 export type MusicVideoCast = {
+  /** The language the app shows, for the labels and the lines under the lyrics. */
+  language: string;
   game: string;
   round: number;
   /** "ACTION PHASE", "STRATEGY PHASE"... */

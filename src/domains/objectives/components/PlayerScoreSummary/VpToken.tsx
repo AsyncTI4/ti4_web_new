@@ -2,6 +2,8 @@ import type { CSSProperties } from "react";
 import { Tooltip } from "@/ds";
 import type { ScoreBreakdownEntry } from "@/entities/data/types";
 import { isMobileDevice } from "@/utils/isTouchDevice";
+import { describeScoreEntry } from "@/i18n/serverTexts";
+import { t, tn } from "@/i18n";
 import { SCORE_SOURCES, STATE_LABEL, type ScoreSource } from "./scoreSources";
 import styles from "./VpToken.module.css";
 
@@ -36,19 +38,23 @@ export function VpToken({ entry }: { entry: ScoreBreakdownEntry }) {
   const source = SCORE_SOURCES[entry.type];
   const progress = hasProgress(entry);
   const span = Math.max(1, entry.pointValue);
+  const description = describeScoreEntry(entry);
 
   const label = (
     <span className={styles.tip}>
-      <b>{source.label}</b>
+      <b>{t(source.label)}</b>
       <span>
-        {STATE_LABEL[entry.state]}
-        {entry.pointValue > 1 ? `, ${entry.pointValue} points` : ""}
-        {progress ? `, ${entry.currentProgress} of ${entry.totalProgress}` : ""}
-        {entry.losable ? ", can be lost" : ""}
+        {t(STATE_LABEL[entry.state])}
+        {entry.pointValue > 1 ? `, ${tn(entry.pointValue, "{count} point", "{count} points")}` : ""}
+        {progress ? t(", {progress} of {total}", {
+              progress: entry.currentProgress,
+              total: entry.totalProgress,
+            }) : ""}
+        {entry.losable ? t(", can be lost") : ""}
       </span>
-      {entry.description && <span className={styles.tipBody}>{entry.description}</span>}
+      {description && <span className={styles.tipBody}>{description}</span>}
       {entry.canDrawSecret && (
-        <span className={styles.tipBody}>Draws a secret objective instead.</span>
+        <span className={styles.tipBody}>{t("Draws a secret objective instead.")}</span>
       )}
     </span>
   );
@@ -60,7 +66,7 @@ export function VpToken({ entry }: { entry: ScoreBreakdownEntry }) {
       <span
         className={styles.tok}
         tabIndex={0}
-        aria-label={`${source.label}: ${STATE_LABEL[entry.state].toLowerCase()}`}
+        aria-label={`${t(source.label)}: ${t(STATE_LABEL[entry.state]).toLowerCase()}`}
         data-state={entry.state}
         data-losable={entry.losable || undefined}
         style={{ "--k": source.tone, gridColumn: `span ${span}` } as CSSProperties}

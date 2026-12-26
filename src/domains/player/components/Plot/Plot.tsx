@@ -2,6 +2,7 @@ import { Box, Text, Stack, Group } from "@/ds";
 import { SmoothPopover } from "@/shared/ui/SmoothPopover";
 import { useDisclosure } from "@/hooks/useDisclosure";
 import type { ReactElement } from "react";
+import { t } from "@/i18n";
 import styles from "./Plot.module.css";
 import { Chip } from "@/shared/ui/primitives/Chip";
 import { CircularFactionIcon } from "@/shared/ui/CircularFactionIcon";
@@ -79,7 +80,7 @@ export function Plot({ plotCard, faction, compact = false }: Props) {
           <span
             className={styles.redaction}
             role="img"
-            aria-label="Name not yet revealed"
+            aria-label={t("Name not yet revealed")}
           />
         )}
       </Group>
@@ -139,7 +140,7 @@ export function Plot({ plotCard, faction, compact = false }: Props) {
             c="dimmed"
             style={{ letterSpacing: "0.2px", opacity: 0.8 }}
           >
-            Hidden Plot
+            {t("Hidden Plot")}
           </Text>
         </>
       )}
@@ -168,21 +169,20 @@ export function Plot({ plotCard, faction, compact = false }: Props) {
             <DetailsCard.Title
               title={
                 isRevealed
-                  ? `${displayName} (Plot #${plotCard.identifier})`
-                  : `Hidden Plot Card #${plotCard.identifier}`
+                  ? t("{displayName} (Plot #{identifier})", { displayName, identifier: plotCard.identifier })
+                  : t("Hidden Plot Card #{identifier}", { identifier: plotCard.identifier })
               }
-              subtitle={`Plot Card #${plotCard.identifier}`}
+              subtitle={t("Plot Card #{identifier}", { identifier: plotCard.identifier })}
             />
             {!isRevealed && (
               <Text size="sm" c="dimmed">
-                This plot card has not been revealed yet. The plot name will be
-                shown when the Firmament player becomes the Obsidian.
+                {t("This plot card has not been revealed yet. The plot name will be shown when the Firmament player becomes the Obsidian.")}
               </Text>
             )}
             {plotCard.factions.length > 0 && (
               <Stack gap="xs">
                 <Text size="sm" fw={600}>
-                  Control Tokens:
+                  {t("Control Tokens:")}
                 </Text>
                 <Stack gap={8}>
                   {plotCard.factions.map((faction, index) => (

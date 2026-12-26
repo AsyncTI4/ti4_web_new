@@ -1,4 +1,5 @@
 import { DEFAULT_PLANET_RADIUS } from "@/entities/positioning";
+import { t } from "@/i18n";
 import classes from "./CommodityIndicator.module.css";
 
 type Props = {
@@ -23,7 +24,7 @@ export const CommodityIndicator = ({ commodityCount, x, y }: Props) => {
     >
       <img
         src="/comms.png"
-        alt="Commodities"
+        alt={t("Commodities")}
         className={classes.commodityIcon}
       />
       <div className={classes.commodityCount}>{commodityCount}</div>

@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { IconLayoutGrid, IconMap, IconTarget, IconUsers } from "@tabler/icons-react";
+import { type Message, msg } from "@/i18n";
 
 type Breakpoint = "xs" | "sm" | "md" | "lg" | "xl";
 
@@ -7,7 +8,7 @@ type MainTabValue = "map" | "objectives" | "general" | "players";
 
 type MainTabConfig = {
   value: MainTabValue;
-  label: string;
+  label: Message;
   Icon: ComponentType<{ size?: number }>;
   visibleFrom?: Breakpoint;
   hideOnMobile?: boolean;
@@ -16,25 +17,25 @@ type MainTabConfig = {
 export const MAIN_TAB_CONFIGS: MainTabConfig[] = [
   {
     value: "map",
-    label: "Map",
+    label: msg("Map"),
     Icon: IconMap,
     visibleFrom: "sm",
   },
   {
     value: "objectives",
-    label: "Objectives",
+    label: msg("Objectives"),
     Icon: IconTarget,
     visibleFrom: "sm",
   },
   {
     value: "general",
-    label: "General",
+    label: msg("General"),
     Icon: IconLayoutGrid,
     visibleFrom: "sm",
   },
   {
     value: "players",
-    label: "Player",
+    label: msg("Player"),
     Icon: IconUsers,
     visibleFrom: "sm",
   },

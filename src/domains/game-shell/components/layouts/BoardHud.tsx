@@ -9,6 +9,7 @@ import { PlayerDeck } from "@/domains/player/components/deck/PlayerDeck";
 import { ScaledContent } from "@/shared/ui/ScaledContent";
 import { filterPlayersWithAssignedFaction } from "@/entities/game/playerUtils";
 import { computePanelsZoom } from "@/utils/zoom";
+import { t } from "@/i18n";
 
 type GameData = NonNullable<ReturnType<typeof useGameData>>;
 
@@ -37,7 +38,7 @@ function HudTitle({ gameData }: { gameData: GameData }) {
   return (
     <Group align="baseline" gap={12} wrap="nowrap" className={classes.hudTitle}>
       <Text span className={classes.hudRoundLabel}>
-        Round
+        {t("Round")}
       </Text>
       <Text span className={classes.hudRoundNumeral}>
         {String(gameData.gameRound ?? 1).padStart(2, "0")}

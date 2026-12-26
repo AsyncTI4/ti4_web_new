@@ -3,6 +3,8 @@ import cx from "clsx";
 import { PlayerData } from "@/entities/data/types";
 import { FactionIcon } from "@/shared/ui/FactionIcon";
 import { getSeatOrder } from "@/domains/objectives/hooks/useOrderedFactions";
+import { t, tn } from "@/i18n";
+import { getPlayerFactionDisplayName } from "@/entities/game/playerUtils";
 import styles from "./ScoreTracker.module.css";
 
 type Props = {
@@ -49,7 +51,11 @@ function ScoreTracker({ playerData, vpsToWin, variant = "full" }: Props) {
             data-threat={isOnTheBrink || undefined}
             title={
               isOnTheBrink
-                ? `One point from victory: ${playersAtScore.map((p) => p.faction).join(", ")}`
+                ? t("One point from victory: {factions}", {
+                    factions: playersAtScore
+                      .map(getPlayerFactionDisplayName)
+                      .join(", "),
+                  })
                 : undefined
             }
           >
@@ -63,7 +69,7 @@ function ScoreTracker({ playerData, vpsToWin, variant = "full" }: Props) {
                     factionImageOverride={player.factionImage}
                     factionImageTypeOverride={player.factionImageType}
                     alt={player.faction}
-                    title={`${player.userName}: ${player.totalVps} points`}
+                    title={`${player.userName}: ${tn(player.totalVps, "{count} point", "{count} points")}`}
                     className={styles.token}
                   />
                 ))}

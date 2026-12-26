@@ -2,6 +2,7 @@ import { DetailsCard, type DetailsCardColor } from "@/shared/ui/DetailsCard";
 import { SC_COLORS } from "@/entities/data/strategyCardColors";
 import { getStrategyCardByInitiative } from "@/entities/lookup/strategyCards";
 import { useGameData } from "@/state/useGameContext";
+import { t } from "@/i18n";
 import styles from "./cardText.module.css";
 
 type Props = {
@@ -47,22 +48,22 @@ export function StrategyCardDetailsCard({ initiative, color, fluid }: Props) {
     <DetailsCard width={fluid ? undefined : 340} color={accent}>
       <DetailsCard.Title
         title={sc.name}
-        type="Strategy card"
-        meta={[`Initiative ${sc.initiative}`]}
+        type={t("Strategy card")}
+        meta={[t("Initiative {initiative}", { initiative: sc.initiative })]}
         icon={<DetailsCard.Icon shape="sc" icon={sc.initiative} />}
       />
       <DetailsCard.Section
-        title="Primary"
+        title={t("Primary")}
         content={
-          <AbilityLines lines={sc.primaryTexts} emptyText="No primary ability" />
+          <AbilityLines lines={sc.primaryTexts} emptyText={t("No primary ability")} />
         }
       />
       <DetailsCard.Section
-        title="Secondary"
+        title={t("Secondary")}
         content={
           <AbilityLines
             lines={sc.secondaryTexts}
-            emptyText="No secondary ability"
+            emptyText={t("No secondary ability")}
           />
         }
       />

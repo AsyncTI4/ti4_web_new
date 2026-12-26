@@ -1,4 +1,5 @@
 import { Box } from "@/ds";
+import { t } from "@/i18n";
 import classes from "./DragHandle.module.css";
 
 type DragHandleProps = {
@@ -18,8 +19,8 @@ export function DragHandle({ onMouseDown, onDoubleClick, isDragging }: DragHandl
       onDoubleClick={onDoubleClick}
       role="separator"
       aria-orientation="vertical"
-      aria-label="Resize seat dossier (double-click to collapse)"
-      title="Drag to resize · double-click to collapse"
+      aria-label={t("Resize seat dossier (double-click to collapse)")}
+      title={t("Drag to resize · double-click to collapse")}
     >
       <span className={classes.grip} />
     </Box>

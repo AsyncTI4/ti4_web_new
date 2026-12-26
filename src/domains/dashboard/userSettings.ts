@@ -1,3 +1,4 @@
+import { msg, t, tn } from "@/i18n";
 export type DashboardSettingsResponse = {
   userId: string;
   activeHours: string | null;
@@ -53,14 +54,14 @@ export type DashboardSettingsUpdateRequest = {
   metaPref: string;
 };
 
+const PING_HOURS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 48];
+
 export const PERSONAL_PING_INTERVAL_OPTIONS = [
-  { value: "0", label: "Off" },
-  ...Array.from({ length: 12 }, (_, index) => ({
-    value: String(index + 1),
-    label: `${index + 1} hour${index === 0 ? "" : "s"}`,
+  { value: "0", label: msg("Off") },
+  ...PING_HOURS.map((hours) => ({
+    value: String(hours),
+    label: () => tn(hours, "{count} hour", "{count} hours"),
   })),
-  { value: "24", label: "24 hours" },
-  { value: "48", label: "48 hours" },
 ];
 
 export const VOLTRON_STYLE_OPTIONS = [
@@ -78,48 +79,49 @@ export const VOLTRON_STYLE_OPTIONS = [
   "panther",
 ].map((value) => ({
   value,
-  label: value.replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase()),
+  label: () =>
+    value.replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase()),
 }));
 
 export const SECRET_SCORING_OPTIONS = [
-  { value: "bot", label: "Bot can auto-decline" },
-  { value: "manual", label: "Always ask me manually" },
-  { value: "No Preference", label: "No preference" },
+  { value: "bot", label: msg("Bot can auto-decline") },
+  { value: "manual", label: msg("Always ask me manually") },
+  { value: "No Preference", label: msg("No preference") },
 ];
 
 export const WHISPER_PREFERENCE_OPTIONS = [
-  { value: "No Whispers", label: "No Whispers" },
-  { value: "Limited Whispers", label: "Limited Whispers" },
-  { value: "Unlimited Whispers", label: "Unlimited Whispers" },
-  { value: "No Preference", label: "Prefer not to answer" },
+  { value: "No Whispers", label: msg("No Whispers") },
+  { value: "Limited Whispers", label: msg("Limited Whispers") },
+  { value: "Unlimited Whispers", label: msg("Unlimited Whispers") },
+  { value: "No Preference", label: msg("Prefer not to answer") },
 ];
 
 export const SUPPORT_PREFERENCE_OPTIONS = [
-  { value: "Purge Supports", label: "Purge Supports" },
-  { value: "Ban Support Swaps", label: "Ban Support Swaps" },
-  { value: "Keep Default Rules", label: "Keep Default Rules" },
-  { value: "No Preference", label: "Prefer not to answer" },
+  { value: "Purge Supports", label: msg("Purge Supports") },
+  { value: "Ban Support Swaps", label: msg("Ban Support Swaps") },
+  { value: "Keep Default Rules", label: msg("Keep Default Rules") },
+  { value: "No Preference", label: msg("Prefer not to answer") },
 ];
 
 export const TAKEBACK_PREFERENCE_OPTIONS = [
-  { value: "Unanimous Agreement", label: "Unanimous Agreement" },
-  { value: "Majority Agreement", label: "Majority Agreement" },
-  { value: "3rd Party Arbitration", label: "3rd Party Arbitration" },
-  { value: "No Preference", label: "Prefer not to answer" },
+  { value: "Unanimous Agreement", label: msg("Unanimous Agreement") },
+  { value: "Majority Agreement", label: msg("Majority Agreement") },
+  { value: "3rd Party Arbitration", label: msg("3rd Party Arbitration") },
+  { value: "No Preference", label: msg("Prefer not to answer") },
 ];
 
 export const WINMAKING_PREFERENCE_OPTIONS = [
-  { value: "Might Win Make In Any Position", label: "Might Win Make In Any Position" },
-  { value: "May Winmake If Cannot Win", label: "May Winmake If I Cannot Win" },
-  { value: "Will Not Winmake", label: "Will Not Winmake" },
-  { value: "No Preference", label: "Prefer not to answer" },
+  { value: "Might Win Make In Any Position", label: msg("Might Win Make In Any Position") },
+  { value: "May Winmake If Cannot Win", label: msg("May Winmake If I Cannot Win") },
+  { value: "Will Not Winmake", label: msg("Will Not Winmake") },
+  { value: "No Preference", label: msg("Prefer not to answer") },
 ];
 
 export const META_PREFERENCE_OPTIONS = [
-  { value: "Dislike Space Risk More", label: "Dislike Space Risk More" },
-  { value: "Dislike Boat Float More", label: "Dislike Passive Boat Float More" },
-  { value: "No Strong Feelings", label: "No Strong Feelings" },
-  { value: "No Preference", label: "Prefer not to answer" },
+  { value: "Dislike Space Risk More", label: msg("Dislike Space Risk More") },
+  { value: "Dislike Boat Float More", label: msg("Dislike Passive Boat Float More") },
+  { value: "No Strong Feelings", label: msg("No Strong Feelings") },
+  { value: "No Preference", label: msg("Prefer not to answer") },
 ];
 
 export function parseSemicolonNumbers(value: string | null): number[] {
@@ -157,7 +159,7 @@ export function toEditableSettings(data: DashboardSettingsResponse): DashboardSe
 }
 
 function normalizePreference(value: string): string {
-  if (value === "No Prefeference") return "No Preference";
+  if (value === "No Prefeference") return t("No Preference");
   return value;
 }
 
@@ -165,5 +167,5 @@ function normalizeSandbagPreference(value: string): string {
   if (value === "manual" || value === "bot" || value === "No Preference") {
     return value;
   }
-  return "No Preference";
+  return t("No Preference");
 }

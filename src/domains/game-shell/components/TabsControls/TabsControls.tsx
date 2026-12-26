@@ -15,6 +15,7 @@ import { useSettingsStore } from "@/state/appStore";
 import { cdnImage } from "@/entities/data/cdnImage";
 import { TECH_COLOR_IMAGES } from "@/entities/data/uiImages";
 import { isMobileDevice } from "@/utils/isTouchDevice";
+import { t } from "@/i18n";
 import { ThemeSwatches } from "./ThemeSwatches";
 import { BoardSearch } from "@/domains/search/BoardSearch";
 import classes from "./TabsControls.module.css";
@@ -95,10 +96,10 @@ function LensToolbar({
 
   return (
     <Box className={classes.toolbar}>
-      <Box className={classes.lenses} role="toolbar" aria-label="Map lenses">
+      <Box className={classes.lenses} role="toolbar" aria-label={t("Map lenses")}>
         <Lens
           active={settings.planetTypesMode}
-          label="Planet traits"
+          label={t("Planet traits")}
           shortcut="Y"
           onClick={handlers.togglePlanetTypesMode}
         >
@@ -111,8 +112,8 @@ function LensToolbar({
         </Lens>
         <Lens
           active={settings.techSkipsMode}
-          label="Tech skips"
-          shortcut="T"
+          label={t("Tech skips")}
+          shortcut={t("T")}
           onClick={handlers.toggleTechSkipsMode}
         >
           <span className={classes.lensSkips}>
@@ -129,7 +130,7 @@ function LensToolbar({
         </Lens>
         <Lens
           active={settings.attachmentsMode}
-          label="Attachments"
+          label={t("Attachments")}
           shortcut="A"
           onClick={handlers.toggleAttachmentsMode}
         >
@@ -138,7 +139,7 @@ function LensToolbar({
         {showPds && (
           <Lens
             active={settings.showPDSLayer}
-            label="PDS coverage"
+            label={t("PDS coverage")}
             shortcut="P"
             onClick={handlers.togglePdsMode}
           >
@@ -152,7 +153,7 @@ function LensToolbar({
         )}
         <Lens
           active={settings.overlaysEnabled}
-          label="Control overlays"
+          label={t("Control overlays")}
           shortcut="O"
           onClick={handlers.toggleOverlays}
         >
@@ -173,25 +174,25 @@ function LensToolbar({
           </svg>
         </Lens>
       </Box>
-      <Box className={classes.utilities} role="toolbar" aria-label="Map tools">
+      <Box className={classes.utilities} role="toolbar" aria-label={t("Map tools")}>
         {onEventsClick && (
-          <Lens label="Event log" onClick={onEventsClick}>
+          <Lens label={t("Event log")} onClick={onEventsClick}>
             <IconHistory size={LENS_ICON_SIZE} />
           </Lens>
         )}
         {onCardsClick && (
-          <Lens label="Your cards" onClick={onCardsClick}>
+          <Lens label={t("Your cards")} onClick={onCardsClick}>
             <IconCards size={LENS_ICON_SIZE} />
           </Lens>
         )}
         {onTryDecalsClick && (
-          <Lens label="Try unit decals" onClick={onTryDecalsClick}>
+          <Lens label={t("Try unit decals")} onClick={onTryDecalsClick}>
             <IconSticker size={LENS_ICON_SIZE} />
           </Lens>
         )}
         {showKeyboardButton && (
           <Lens
-            label="Keyboard shortcuts"
+            label={t("Keyboard shortcuts")}
             onClick={() => handlers.setKeyboardShortcutsModalOpened(true)}
           >
             <IconKeyboard size={LENS_ICON_SIZE} />
@@ -199,7 +200,7 @@ function LensToolbar({
         )}
         {showSettingsButton && (
           <Lens
-            label="Settings"
+            label={t("Settings")}
             onClick={() => handlers.setSettingsModalOpened(true)}
           >
             <IconSettings size={LENS_ICON_SIZE} />
@@ -297,7 +298,7 @@ function MobileTabsControls({
           <ActionIcon
             size="lg"
             variant="default"
-            aria-label="Event log"
+            aria-label={t("Event log")}
             onClick={onEventsClick}
           >
             <IconHistory size={20} />
@@ -307,7 +308,7 @@ function MobileTabsControls({
           <ActionIcon
             size="lg"
             variant="default"
-            aria-label="Your cards"
+            aria-label={t("Your cards")}
             onClick={onCardsClick}
           >
             <IconCards size={20} />
@@ -317,7 +318,7 @@ function MobileTabsControls({
           size="lg"
           variant="filled"
           color="blue"
-          aria-label="Menu"
+          aria-label={t("Menu")}
           onClick={onMenuClick}
           style={{ marginLeft: 4 }}
         >

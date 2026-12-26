@@ -1,6 +1,8 @@
 import { Select, Text } from "@/ds";
 import { usePlayerData } from "@/api/usePlayerData";
 import { useFogViewAs } from "@/api/useFogViewAs";
+import { getFactionName } from "@/entities/lookup/factions";
+import { t } from "@/i18n";
 
 const WHOLE_GAME = "__whole_game__";
 
@@ -23,16 +25,16 @@ export function FogViewerSelect({ gameId }: Props) {
   if (fogView.role === "player") {
     return (
       <Text size="xs" c="dimmed" visibleFrom="sm">
-        Fog of War · {fogView.viewingAs}
+        {t("Fog of War · {viewingAs}", { viewingAs: fogView.viewingAs })}
       </Text>
     );
   }
 
   const options = [
-    { value: WHOLE_GAME, label: "GM · whole game" },
+    { value: WHOLE_GAME, label: t("GM · whole game") },
     ...(fogView.seats ?? []).map((seat) => ({
       value: seat.faction,
-      label: `View as ${seat.userName} (${seat.faction})`,
+      label: t("View as {userName} ({faction})", { userName: seat.userName, faction: getFactionName(seat.faction) }),
     })),
   ];
 
@@ -45,7 +47,7 @@ export function FogViewerSelect({ gameId }: Props) {
       onChange={(value) =>
         setViewAs(!value || value === WHOLE_GAME ? null : value)
       }
-      aria-label="View the map as"
+      aria-label={t("View the map as")}
     />
   );
 }

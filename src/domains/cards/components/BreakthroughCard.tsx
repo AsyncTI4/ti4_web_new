@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { DetailsCard } from "@/shared/ui/DetailsCard";
 import { FactionIcon } from "@/shared/ui/FactionIcon";
 import { getBreakthroughData } from "@/entities/lookup/breakthroughs";
+import { type Message, msg, t } from "@/i18n";
 
 type Props = {
   breakthroughId: string;
@@ -14,11 +15,11 @@ const SYNERGY_SIGNAL: Record<string, string> = {
   WARFARE: "var(--ds-sig-war)",
 };
 
-const SYNERGY_LABEL: Record<string, string> = {
-  PROPULSION: "Propulsion",
-  BIOTIC: "Biotic",
-  CYBERNETIC: "Cybernetic",
-  WARFARE: "Warfare",
+const SYNERGY_LABEL: Partial<Record<string, Message>> = {
+  PROPULSION: msg("Propulsion"),
+  BIOTIC: msg("Biotic"),
+  CYBERNETIC: msg("Cybernetic"),
+  WARFARE: msg("Warfare"),
 };
 
 function synergyStyle(synergy: string[] | undefined) {
@@ -34,14 +35,14 @@ export function BreakthroughCard({ breakthroughId }: Props) {
 
   const synergyTypes = (data.synergy ?? []).filter((type) => SYNERGY_LABEL[type]);
   const synergy = synergyTypes.length
-    ? synergyTypes.map((type) => SYNERGY_LABEL[type]).join(" + ")
+    ? synergyTypes.map((type) => t(SYNERGY_LABEL[type] ?? type)).join(" + ")
     : null;
 
   return (
     <DetailsCard width={340} color="teal">
       <DetailsCard.Title
         title={data.name}
-        type="Breakthrough"
+        type={t("Breakthrough")}
         meta={[synergy]}
         icon={
           <DetailsCard.Icon
@@ -56,8 +57,8 @@ export function BreakthroughCard({ breakthroughId }: Props) {
         }
       />
       <DetailsCard.Section
-        title="Effect"
-        content={data.text?.replace(/\n/g, "\n\n") || "No description available."}
+        title={t("Effect")}
+        content={data.text?.replace(/\n/g, "\n\n") || t("No description available.")}
       />
     </DetailsCard>
   );

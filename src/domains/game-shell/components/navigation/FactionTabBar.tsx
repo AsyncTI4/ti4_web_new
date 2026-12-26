@@ -1,9 +1,13 @@
 import { Box, UnstyledButton } from "@/ds";
 import { FactionIcon } from "@/shared/ui/FactionIcon";
+import { t } from "@/i18n";
 import classes from "./FactionTabBar.module.css";
 import type { AreaType } from "@/hooks/useTabsAndTooltips";
 import type { PlayerData } from "@/entities/data/types";
-import { filterPlayersWithAssignedFaction } from "@/entities/game/playerUtils";
+import {
+  filterPlayersWithAssignedFaction,
+  getPlayerFactionDisplayName,
+} from "@/entities/game/playerUtils";
 import { seatColorStyle } from "@/domains/game-shell/components/FactionsInGame/seatColor";
 
 type FactionTabBarProps = {
@@ -18,8 +22,8 @@ type FactionTabBarProps = {
 };
 
 function seatTitle(player: PlayerData, key: number) {
-  const status = player.active ? " · active" : player.passed ? " · passed" : "";
-  return `${player.userName} · ${player.faction} · ${player.totalVps} VP${status} (key ${key})`;
+  const status = player.active ? t(" · active") : player.passed ? t(" · passed") : "";
+  return t("{userName} · {faction} · {totalVps} VP{status} (key {key})", { userName: player.userName, faction: getPlayerFactionDisplayName(player), totalVps: player.totalVps, status, key });
 }
 
 /**
@@ -41,7 +45,7 @@ export function FactionTabBar({
     <Box
       className={classes.factionTabBar}
       role="tablist"
-      aria-label="Seats"
+      aria-label={t("Seats")}
       style={{ "--seats": seats.length } as React.CSSProperties}
     >
       {seats.map((player) => {

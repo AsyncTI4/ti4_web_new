@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Player, type PlayerRef } from "@remotion/player";
+import { t as tr } from "@/i18n";
 import { MusicVideo } from "../video/MusicVideo";
 import { compositionFor } from "../video/lib/stage";
 import { FPS, TOTAL_FRAMES } from "../video/lib/timing";
-import { fontsReady } from "../video/lib/fonts";
+import { FONT, fontsReady, loadCyrillicFonts } from "../video/lib/fonts";
 import { seedImage } from "../video/lib/useImages";
+import { setTranslatedTiles } from "@/entities/lookup/tileImages";
+import { setMessages } from "@/i18n/translate";
 import { setCast, G } from "../video/lib/game";
 import { neededSprites } from "../video/lib/spriteSet";
 import { markBroken, registerSprite } from "../video/lib/assets";
@@ -40,6 +43,16 @@ function receiveCast(): Promise<MusicVideoCast> {
     window.addEventListener("message", onMessage);
     post({ type: "ti4mv:hello" });
   });
+}
+
+/** Puts the labels in the language the app is showing. */
+async function activateLanguage({ language }: MusicVideoCast) {
+  if (language !== "ru") return;
+  const { messagesRu } = await import("@/i18n/messagesRu");
+  setMessages(messagesRu, language);
+  setTranslatedTiles(language, ["112_Mecatol"]);
+  document.documentElement.lang = language;
+  loadCyrillicFonts();
 }
 
 /* Decoded images are held for the life of this page so playback never waits on a
@@ -100,7 +113,7 @@ async function preload(onProgress: (p: number) => void) {
     }
   };
   await Promise.all(Array.from({ length: 16 }, worker));
-  await fontsReady;
+  await fontsReady();
   onProgress(1);
 }
 
@@ -147,8 +160,9 @@ function App() {
   useEffect(() => {
     let lastSent = 0;
     void receiveCast()
-      .then((cast) => {
+      .then(async (cast) => {
         mark("cast");
+        await activateLanguage(cast);
         setCast(cast);
         if (import.meta.env.DEV) {
           const name = (i: number) => `${cast.players[i].name} (${cast.players[i].faction}/${cast.players[i].color})`;
@@ -265,9 +279,9 @@ function App() {
             setNeedsClick(false);
             player.current?.play();
           }}
-          style={{ position: "fixed", left: "50%", top: "50%", transform: "translate(-50%, -50%)", padding: "18px 34px", border: "1px solid rgba(255,255,255,.3)", borderRadius: 999, background: "rgba(8,10,20,.8)", color: "#e8ecff", fontFamily: "Slider, sans-serif", fontSize: 24, letterSpacing: "0.16em", cursor: "pointer" }}
+          style={{ position: "fixed", left: "50%", top: "50%", transform: "translate(-50%, -50%)", padding: "18px 34px", border: "1px solid rgba(255,255,255,.3)", borderRadius: 999, background: "rgba(8,10,20,.8)", color: "#e8ecff", fontFamily: FONT.display, fontSize: 24, letterSpacing: "0.16em", cursor: "pointer" }}
         >
-          ▶ PLAY
+          {tr("▶ PLAY")}
         </button>
       )}
     </>

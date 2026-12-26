@@ -1,4 +1,5 @@
 import { useFactionTokenImage } from "@/hooks/useFactionTokenImage";
+import { t } from "@/i18n";
 import classes from "./PlanetOwnerBadge.module.css";
 
 type Props = {
@@ -13,11 +14,11 @@ export function PlanetOwnerBadge({ faction, x, y }: Props) {
 
   return (
     <span
-      title={`${faction} controls this planet`}
+      title={t("{faction} controls this planet", { faction })}
       className={classes.badge}
       style={{ left: x + 40, top: y + 36 }}
     >
-      <img src={factionIcon} alt={`${faction} faction`} className={classes.icon} />
+      <img src={factionIcon} alt={t("{faction} faction", { faction })} className={classes.icon} />
     </span>
   );
 }

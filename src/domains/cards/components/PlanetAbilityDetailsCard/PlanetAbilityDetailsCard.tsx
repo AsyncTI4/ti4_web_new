@@ -2,6 +2,7 @@ import { Image } from "@/ds";
 import { cdnImage } from "@/entities/data/cdnImage";
 import { getPlanetData } from "@/entities/lookup/planets";
 import { DetailsCard } from "@/shared/ui/DetailsCard";
+import { t } from "@/i18n";
 import { PlanetActionCardsSection } from "./PlanetActionCardsSection";
 
 type Props = {
@@ -25,7 +26,7 @@ export function PlanetAbilityDetailsCard({
     <DetailsCard width={340} color="gold">
       <DetailsCard.Title
         title={abilityName}
-        type="Planet ability"
+        type={t("Planet ability")}
         meta={[planetData.shortName ?? planetData.name]}
         icon={
           <DetailsCard.Icon
@@ -39,7 +40,7 @@ export function PlanetAbilityDetailsCard({
           />
         }
       />
-      <DetailsCard.Section title="Ability" content={abilityText} />
+      <DetailsCard.Section title={t("Ability")} content={abilityText} />
       <PlanetActionCardsSection actionCards={actionCards} />
     </DetailsCard>
   );

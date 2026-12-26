@@ -7,6 +7,7 @@ import {
   VisualMapComponent,
 } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
+import { t, tn } from "@/i18n";
 import type { FactionTechSynergy } from "../types";
 import { DashBox } from "../DashboardParts";
 import { useChartTheme } from "./chartTheme";
@@ -105,13 +106,13 @@ export function FactionTechSynergySection({ synergy }: Props) {
         const [ti, fi, val] = p.data;
         const faction = factions[fi];
         const tech = techs[ti];
-        if (val < 0) return `${faction} × ${tech}: no data`;
+        if (val < 0) return t("{faction} × {tech}: no data", { faction, tech });
         const entry = synergy.byFaction[faction].byTech[tech];
         return [
           `<b>${faction}</b> × <b>${tech}</b>`,
-          `Win rate: ${val.toFixed(1)}%`,
-          `Games: ${entry?.gamesWithTech ?? 0}`,
-          `Wins: ${entry?.winsWithTech ?? 0}`,
+          t("Win rate: {val}%", { val: val.toFixed(1) }),
+          t("Games: {value}", { value: entry?.gamesWithTech ?? 0 }),
+          t("Wins: {value}", { value: entry?.winsWithTech ?? 0 }),
         ].join("<br/>");
       },
     },
@@ -161,12 +162,11 @@ export function FactionTechSynergySection({ synergy }: Props) {
   return (
     <DashBox
       className={classes.full}
-      label="Win rate by faction and tech"
-      meta={`${factions.length} factions · ${techs.length} techs`}
+      label={t("Win rate by faction and tech")}
+      meta={`${tn(factions.length, "{count} faction", "{count} factions")} · ${tn(techs.length, "{count} tech", "{count} techs")}`}
     >
       <span className={classes.note}>
-        Your win rate in games where you held each tech, for the techs that
-        separate your factions the most.
+        {t("Your win rate in games where you held each tech, for the techs that separate your factions the most.")}
       </span>
       <div className={classes.chartWrap}>
         <ReactEChartsCore
@@ -180,9 +180,9 @@ export function FactionTechSynergySection({ synergy }: Props) {
       <table className={classes.dataTable}>
         <thead>
           <tr>
-            <th>Faction</th>
-            <th className={classes.alignRight}>G</th>
-            <th className={classes.alignRight}>W</th>
+            <th>{t("Faction")}</th>
+            <th className={classes.alignRight}>{t("G")}</th>
+            <th className={classes.alignRight}>{t("W")}</th>
             {techs.map((t) => (
               <th key={t} className={classes.alignRight}>{t}</th>
             ))}

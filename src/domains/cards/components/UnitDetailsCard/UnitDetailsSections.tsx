@@ -8,6 +8,7 @@ import {
   modifiedCombatValue,
   type UnitModifierNote,
 } from "@/entities/game/unitModifiers";
+import { t } from "@/i18n";
 import {
   DICE_ABILITIES,
   type AssimilatedAbility,
@@ -54,7 +55,7 @@ function ModifiedValue({
 function InheritedTag() {
   return (
     <Text size="xs" c="violet.4" className={styles.inheritedTag}>
-      inherited
+      {t("inherited")}
     </Text>
   );
 }
@@ -77,7 +78,7 @@ export function UnitStats({
   const showDice = !!(unit.combatDieCount || bonusCombatDice);
   return (
     <Group gap={8}>
-      <StatBox label="Cost">
+      <StatBox label={t("Cost")}>
         {unit.cost != null ? (
           <ModifiedValue
             base={unit.cost}
@@ -87,7 +88,7 @@ export function UnitStats({
           "—"
         )}
       </StatBox>
-      <StatBox label="Combat">
+      <StatBox label={t("Combat")}>
         {unit.combatHitsOn != null ? (
           <>
             <ModifiedValue
@@ -112,7 +113,7 @@ export function UnitStats({
           "—"
         )}
       </StatBox>
-      <StatBox label="Move">
+      <StatBox label={t("Move")}>
         {unit.moveValue != null ? (
           <ModifiedValue
             base={unit.moveValue}
@@ -122,7 +123,7 @@ export function UnitStats({
           "—"
         )}
       </StatBox>
-      <StatBox label="Capacity">
+      <StatBox label={t("Capacity")}>
         {unit.capacityValue != null ? (
           <ModifiedValue
             base={unit.capacityValue}
@@ -164,7 +165,7 @@ export function AbilitySection({ ability }: { ability?: string }) {
     <CardSection>
       <Box>
         <Text mb={5} className={styles.sectionTitle}>
-          Ability
+          {t("Ability")}
         </Text>
         <Text size="sm" c="gray.3" className={styles.abilityText}>
           {ability}
@@ -216,7 +217,7 @@ export function InheritedAbilityList({
 }) {
   return (
     <BorrowedAbilityList
-      heading="Inherited Abilities"
+      heading={t("Inherited Abilities")}
       headingColor="violet.4"
       items={(inherited?.abilities ?? []).map(
         ({ unitName, ability }, index) => ({
@@ -246,7 +247,7 @@ export function AssimilatedAbilityList({
 }) {
   return (
     <BorrowedAbilityList
-      heading="Assimilated Flagship Abilities (Valefar Z)"
+      heading={t("Assimilated Flagship Abilities (Valefar Z)")}
       headingColor="teal.4"
       items={assimilated.map((entry, index) => ({
         key: String(index),
@@ -297,16 +298,16 @@ export function UnitAbilitiesSection({
     <CardSection>
       <Box>
         <Text mb={5} className={styles.sectionTitle}>
-          Unit Abilities
+          {t("Unit Abilities")}
         </Text>
         <Stack gap={4}>
           {dice.map(({ label, hitsOn, dieCount }) => {
             const inheritedHitsOn = inherited?.[hitsOn];
             const count = inherited?.[dieCount] ?? unit[dieCount];
             return (
-              <Group key={label} gap={6}>
+              <Group key={hitsOn} gap={6}>
                 <Text size="sm" c="gray.4">
-                  {label}
+                  {t(label)}
                 </Text>
                 <Text size="sm" fw={600} c="white">
                   {inheritedHitsOn ?? unit[hitsOn]}
@@ -318,13 +319,13 @@ export function UnitAbilitiesSection({
           })}
           {unit.planetaryShield && (
             <Text size="sm" c="gray.4">
-              Planetary Shield
+              {t("Planetary Shield")}
             </Text>
           )}
           {hasSustain && (
             <Group gap={6}>
               <Text size="sm" c="gray.4">
-                Sustain Damage
+                {t("Sustain Damage")}
               </Text>
               {sustainInherited && <InheritedTag />}
             </Group>
@@ -332,7 +333,7 @@ export function UnitAbilitiesSection({
           {!!unit.productionValue && (
             <Group gap={6}>
               <Text size="sm" c="gray.4">
-                Production
+                {t("Production")}
               </Text>
               <Text size="sm" fw={600} c="white">
                 {unit.productionValue}
@@ -375,7 +376,7 @@ export function UpgradeSection({ upgrade }: { upgrade: UpgradeInfo | null }) {
       <Box p={8} className={styles.upgradeBox}>
         <Group gap={6} align="center" mb={upgradeUnit.ability ? 6 : 0}>
           <Text className={styles.sectionTitle}>
-            Upgrades to
+            {t("Upgrades to")}
           </Text>
           <IconArrowRight size={12} color="var(--ds-gray-6)" />
           <Text size="sm" fw={600} c="gray.4">

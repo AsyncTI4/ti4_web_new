@@ -2,12 +2,14 @@ import { Image } from "@/ds";
 import { LeaderPortraitImage } from "@/shared/ui/LeaderPortraitImage";
 import { getPromissoryNoteData } from "@/entities/lookup/promissoryNotes";
 import { getAllianceCommander } from "@/entities/lookup/leaders";
+import { inEnglish } from "@/i18n/englishGameData";
 import { useFactionColors } from "@/hooks/useFactionColors";
 import { useGameData } from "@/state/useGameContext";
 import { DetailsCard } from "@/shared/ui/DetailsCard";
 import { FactionIcon } from "@/shared/ui/FactionIcon";
 import { getLeaderPortraitUrl } from "@/entities/lookup/leaderPortraits";
 import { resolvePromissoryNoteText } from "@/entities/game/playerUtils";
+import { t } from "@/i18n";
 import styles from "./PromissoryNoteCard.module.css";
 
 type Props = {
@@ -52,7 +54,7 @@ export function PromissoryNoteCard({ promissoryNoteId }: Props) {
 
   const isAlliance =
     noteData.noteData.alias.includes("_an") ||
-    noteData.noteData.name.toLowerCase() === "alliance";
+    inEnglish(noteData.noteData).name.toLowerCase() === "alliance";
 
   // Resolve the actual commander in play for alliance notes. Some variants share a
   // faction key (for example Ghosts/Red Creuss), so a plain faction match can pick
@@ -75,13 +77,13 @@ export function PromissoryNoteCard({ promissoryNoteId }: Props) {
     <DetailsCard width={340} color="cyan">
       <DetailsCard.Title
         title={displayName}
-        type="Promissory note"
+        type={t("Promissory note")}
         meta={[noteData.faction]}
         icon={<DetailsCard.Icon shape="pn" icon={tileGlyph} />}
       />
       {isAlliance && commander && (
         <DetailsCard.Section
-          title="Commander ability"
+          title={t("Commander ability")}
           content={<CommanderAbility commander={commander} />}
         />
       )}

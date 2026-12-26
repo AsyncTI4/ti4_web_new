@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { IconX } from "@tabler/icons-react";
 import { MUSIC_VIDEO_PAGE, isMusicVideoMessage, type AppToFrame, type FrameToApp } from "@/music-video/protocol";
 import type { MusicVideoCast } from "@/music-video/cast";
+import { t } from "@/i18n";
 import classes from "./MusicVideoOverlay.module.css";
 
 type Phase = "takeover" | "reveal" | "playing" | "closing";
@@ -152,7 +153,7 @@ export function MusicVideoOverlay({ origin, cast, onClose }: { origin: Point; ca
       data-phase={phase}
       role="dialog"
       aria-modal="true"
-      aria-label="It's Your Turn, a music video"
+      aria-label={t("It's Your Turn, a music video")}
       style={{ "--ox": `${origin.x}px`, "--oy": `${origin.y}px`, "--cover": `${cover}px` } as React.CSSProperties}
     >
       <div className={classes.dim} />
@@ -171,7 +172,7 @@ export function MusicVideoOverlay({ origin, cast, onClose }: { origin: Point; ca
         className={classes.frame}
         data-revealed={revealed || undefined}
         src={MUSIC_VIDEO_PAGE}
-        title="It's Your Turn music video"
+        title={t("It's Your Turn music video")}
         allow="autoplay; fullscreen"
       />
       <div className={classes.ring} data-revealed={revealed || undefined} />
@@ -181,7 +182,7 @@ export function MusicVideoOverlay({ origin, cast, onClose }: { origin: Point; ca
           <circle cx="32" cy="32" r="26" className={classes.progressValue} style={{ strokeDashoffset: `${163 * (1 - progress)}` }} />
         </svg>
       )}
-      <button type="button" className={classes.close} onClick={() => closeRef.current()} aria-label="Close music video" title="Close (Esc)">
+      <button type="button" className={classes.close} onClick={() => closeRef.current()} aria-label={t("Close music video")} title={t("Close (Esc)")}>
         <IconX size={16} />
       </button>
     </div>,

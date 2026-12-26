@@ -1,4 +1,5 @@
 import { cdnImage } from "@/entities/data/cdnImage";
+import { t } from "@/i18n";
 import classes from "../MapTile.module.css";
 
 type Props = {
@@ -12,7 +13,7 @@ export function AnomalyOverlay({ show, width, height }: Props) {
   return (
     <img
       src={cdnImage("/emojis/tiles/Anomaly.png")}
-      alt="Anomaly"
+      alt={t("Anomaly")}
       className={classes.anomalyOverlay}
       style={{ width, height }}
     />

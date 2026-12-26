@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { Box, SimpleGrid, Text } from "@/ds";
 import { colors } from "@/entities/data/colors";
+import { msg, t } from "@/i18n";
 import { ColorSwatch } from "./ColorSwatch";
 
 type Props = {
@@ -13,11 +14,11 @@ const hasSecondary = (color: (typeof colors)[number]) =>
 
 const COLOR_SECTIONS = [
   {
-    title: "Basic Colors",
+    title: msg("Basic Colors"),
     colors: colors.filter((c) => c.primaryColor && !hasSecondary(c)),
   },
   {
-    title: "Gradient Colors",
+    title: msg("Gradient Colors"),
     colors: colors.filter((c) => c.primaryColor && hasSecondary(c)),
   },
 ];
@@ -26,9 +27,9 @@ export function ColorGrid({ activeColorAlias, onColorClick }: Props) {
   return (
     <Box>
       {COLOR_SECTIONS.map((section, index) => (
-        <Fragment key={section.title}>
+        <Fragment key={index}>
           <Text size="sm" fw={600} mb="xs" mt="xs" c="gray.3">
-            {section.title}
+            {t(section.title)}
           </Text>
           <SimpleGrid
             cols={6}

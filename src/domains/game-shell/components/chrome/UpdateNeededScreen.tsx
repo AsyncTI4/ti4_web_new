@@ -2,6 +2,7 @@ import { AppShell, Center, Stack, Title, Text, Button } from "@/ds";
 import { IconAlertTriangle, IconRefresh } from "@tabler/icons-react";
 import { HeaderMenu } from "@/domains/tabs/components/HeaderMenu";
 import { Surface } from "@/shared/ui/Surface";
+import { t } from "@/i18n";
 import classes from "./UpdateNeededScreen.module.css";
 import { APP_HEADER_HEIGHT, AppHeader } from "@/shared/ui/AppHeader";
 import type { EnrichedTab } from "@/domains/tabs/hooks/useTabManagement";
@@ -59,12 +60,11 @@ export function UpdateNeededScreen({
               <IconAlertTriangle size={64} className={classes.warningIcon} />
 
               <Title order={2} className={classes.title}>
-                Update Needed
+                {t("Update Needed")}
               </Title>
 
               <Text size="lg" className={classes.description}>
-                Please hit 'refresh map' in your map-info thread to update the
-                UI
+                {t("Please hit 'refresh map' in your map-info thread to update the UI")}
               </Text>
 
               <Button
@@ -74,7 +74,7 @@ export function UpdateNeededScreen({
                 leftSection={<IconRefresh size={18} />}
                 className={classes.reloadButton}
               >
-                Reload Page
+                {t("Reload Page")}
               </Button>
             </Stack>
           </Surface>

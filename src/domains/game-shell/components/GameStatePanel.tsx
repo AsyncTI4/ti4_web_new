@@ -19,8 +19,12 @@ import {
 } from "@/utils/localStorageSettings";
 import { isMobileDevice } from "@/utils/isTouchDevice";
 import { SC_NAMES } from "@/entities/data/strategyCardColors";
+import { getStrategyCardByInitiative } from "@/entities/lookup/strategyCards";
+import { type Message, msg, t } from "@/i18n";
+import { isTranslated } from "@/i18n/englishGameData";
 import {
   prettifyId,
+  resolvePlanetName,
   resolveSystemName,
 } from "./GameEventPanel/eventFormatting";
 import { AgendaRow } from "./GameStateAgenda";
@@ -30,7 +34,7 @@ import styles from "./GameStatePanel.module.css";
 type PhaseStep = "strategy" | "action" | "status" | "agenda";
 
 type PhaseConfig = {
-  label: string;
+  label: Message;
   /** Signal triplet (space-separated) the plate's top line and dot key to. */
   tone: string;
   step: PhaseStep | null;
@@ -47,54 +51,54 @@ const TONE = {
 };
 
 const PHASE_CONFIGS: Record<GamePhase, PhaseConfig> = {
-  unknown: { label: "Unknown phase", tone: TONE.neutral, step: null },
-  "setup.draft": { label: "Setup · Draft", tone: TONE.neutral, step: null },
-  "setup.players": { label: "Setup · Players", tone: TONE.neutral, step: null },
-  strategy: { label: "Strategy phase", tone: TONE.strategy, step: "strategy" },
-  action: { label: "Action phase", tone: TONE.action, step: "action" },
+  unknown: { label: msg("Unknown phase"), tone: TONE.neutral, step: null },
+  "setup.draft": { label: msg("Setup · Draft"), tone: TONE.neutral, step: null },
+  "setup.players": { label: msg("Setup · Players"), tone: TONE.neutral, step: null },
+  strategy: { label: msg("Strategy phase"), tone: TONE.strategy, step: "strategy" },
+  action: { label: msg("Action phase"), tone: TONE.action, step: "action" },
   "status.scoring": {
-    label: "Status · Scoring",
+    label: msg("Status · Scoring"),
     tone: TONE.status,
     step: "status",
   },
   "status.homework": {
-    label: "Status · Homework",
+    label: msg("Status · Homework"),
     tone: TONE.status,
     step: "status",
   },
   "agenda.readyToFlip": {
-    label: "Agenda · Ready",
+    label: msg("Agenda · Ready"),
     tone: TONE.agenda,
     step: "agenda",
   },
   "agenda.whens": {
-    label: "Agenda · Whens",
+    label: msg("Agenda · Whens"),
     tone: TONE.agenda,
     step: "agenda",
   },
   "agenda.afters": {
-    label: "Agenda · Afters",
+    label: msg("Agenda · Afters"),
     tone: TONE.agenda,
     step: "agenda",
   },
   "agenda.voting": {
-    label: "Agenda · Voting",
+    label: msg("Agenda · Voting"),
     tone: TONE.agenda,
     step: "agenda",
   },
   "agenda.resolving": {
-    label: "Agenda · Resolving",
+    label: msg("Agenda · Resolving"),
     tone: TONE.agenda,
     step: "agenda",
   },
-  finished: { label: "Game over", tone: TONE.finished, step: null },
+  finished: { label: msg("Game over"), tone: TONE.finished, step: null },
 };
 
-const PHASE_STEPS: { step: PhaseStep; label: string }[] = [
-  { step: "strategy", label: "Strategy" },
-  { step: "action", label: "Action" },
-  { step: "status", label: "Status" },
-  { step: "agenda", label: "Agenda" },
+const PHASE_STEPS: { step: PhaseStep; label: Message }[] = [
+  { step: "strategy", label: msg("Strategy") },
+  { step: "action", label: msg("Action") },
+  { step: "status", label: msg("Status") },
+  { step: "agenda", label: msg("Agenda") },
 ];
 
 /* Strategy card initiative → its signal triplet (comma-separated). */
@@ -110,6 +114,14 @@ const SC_TONE: Record<number, string> = {
 };
 
 type SeatStatus = "acting" | "passed" | "waiting" | "picked" | "picking";
+
+const SEAT_STATUS_LABEL: Record<SeatStatus, Message> = {
+  acting: msg("acting"),
+  passed: msg("passed"),
+  waiting: msg("waiting"),
+  picked: msg("picked||status"),
+  picking: msg("picking"),
+};
 
 type Seat = {
   player: PlayerData;
@@ -174,13 +186,13 @@ function systemLabel(
 
 function nowPhrase(phase: GamePhase, system: string | null): string {
   if (phase === "action") {
-    return system ? `Tactical action · ${system}` : "Taking a turn";
+    return system ? t("Tactical action · {system}", { system }) : t("Taking a turn");
   }
-  if (phase === "strategy") return "Picking a strategy card";
-  if (phase === "agenda.voting") return "Casting votes";
-  if (phase.startsWith("agenda")) return "Agenda phase";
-  if (phase.startsWith("status")) return "Status phase";
-  return "On the clock";
+  if (phase === "strategy") return t("Picking a strategy card");
+  if (phase === "agenda.voting") return t("Casting votes");
+  if (phase.startsWith("agenda")) return t("Agenda phase");
+  if (phase.startsWith("status")) return t("Status phase");
+  return t("On the clock");
 }
 
 const PANEL_OPEN_KEY = "ti4_game_state_panel_open";
@@ -218,7 +230,7 @@ function PlateHeader({
   isOpen: boolean;
   onToggle: () => void;
 }) {
-  const action = isOpen ? "Collapse game state" : "Expand game state";
+  const action = isOpen ? t("Collapse game state") : t("Expand game state");
   return (
     <UnstyledButton
       className={styles.header}
@@ -244,7 +256,7 @@ function PhaseTrack({ step }: { step: PhaseStep | null }) {
   if (!step) return null;
   const current = PHASE_STEPS.findIndex((s) => s.step === step);
   return (
-    <div className={styles.track} aria-label="Phase">
+    <div className={styles.track} aria-label={t("Phase")}>
       {PHASE_STEPS.map((s, index) => {
         const state =
           index < current ? "done" : index === current ? "now" : undefined;
@@ -255,7 +267,7 @@ function PhaseTrack({ step }: { step: PhaseStep | null }) {
             data-s={state}
             aria-current={state === "now" ? "step" : undefined}
           >
-            {s.label}
+            {t(s.label)}
           </span>
         );
       })}
@@ -323,7 +335,7 @@ function ScDisc({ initiative }: { initiative: number | null }) {
 function TurnOrder({ seats }: { seats: Seat[] }) {
   if (seats.length === 0) return null;
   return (
-    <div className={styles.order} role="list" aria-label="Turn order">
+    <div className={styles.order} role="list" aria-label={t("Turn order")}>
       {seats.map((seat) => (
         <div
           key={seat.player.color}
@@ -334,11 +346,21 @@ function TurnOrder({ seats }: { seats: Seat[] }) {
           <ScDisc initiative={seat.initiative} />
           <FactionMark player={seat.player} size={18} />
           <span className={styles.seatName}>{seat.name}</span>
-          <span className={styles.seatStatus}>{seat.status}</span>
+          <span className={styles.seatStatus}>{t(SEAT_STATUS_LABEL[seat.status])}</span>
         </div>
       ))}
     </div>
   );
+}
+
+const holderName = (unitHolder: string) =>
+  unitHolder === "space" ? t("space") : resolvePlanetName(unitHolder);
+
+function strategyCardName(initiative: number) {
+  const card = getStrategyCardByInitiative(initiative);
+  if (card && isTranslated(card)) return ` · ${card.name}`;
+  const name = SC_NAMES[initiative];
+  return name ? ` · ${prettifyId(name.toLowerCase())}` : "";
 }
 
 /**
@@ -359,8 +381,8 @@ function FollowQueue({ seats }: { seats: Seat[] }) {
       {[...pending.entries()].map(([sc, waiting]) => (
         <div key={sc} className={styles.follow}>
           <span className={styles.label}>
-            Following {sc}
-            {SC_NAMES[sc] ? ` · ${prettifyId(SC_NAMES[sc].toLowerCase())}` : ""}
+            {t("Following {sc}", { sc })}
+            {strategyCardName(sc)}
           </span>
           <span className={styles.followChips}>
             {waiting.map((seat) => (
@@ -369,7 +391,9 @@ function FollowQueue({ seats }: { seats: Seat[] }) {
               </span>
             ))}
           </span>
-          <span className={styles.followCount}>{waiting.length} left</span>
+          <span className={styles.followCount}>
+            {t("{count} left", { count: waiting.length })}
+          </span>
         </div>
       ))}
     </>
@@ -390,9 +414,10 @@ function CombatSection({
     <div className={styles.section}>
       <span className={styles.label}>
         <IconSwords size={11} aria-hidden="true" />
-        Combat{location ? ` · ${location}` : ""}
-        {combat.unitHolder ? ` · ${combat.unitHolder}` : ""}
-        {combat.round !== null ? ` · round ${combat.round}` : ""}
+        {t("Combat")}
+        {location ? ` · ${location}` : ""}
+        {combat.unitHolder ? ` · ${holderName(combat.unitHolder)}` : ""}
+        {combat.round !== null ? t(" · round {round}", { round: combat.round }) : ""}
       </span>
       {sides.length > 0 && (
         <div className={styles.sides}>
@@ -427,8 +452,10 @@ function WinnerCallout({
   return (
     <NowCallout
       player={player}
-      name={`${playerNameForColor(playerData, winner)} wins`}
-      detail="Victory points reached"
+      name={t("{player} wins", {
+        player: playerNameForColor(playerData, winner),
+      })}
+      detail={t("Victory points reached")}
       icon={
         <span className={styles.trophy}>
           <IconTrophy size={16} aria-hidden="true" />
@@ -496,7 +523,7 @@ function headerMeta(
   isOpen: boolean,
 ): string {
   const parts: string[] = [];
-  if (round) parts.push(`R${round}`);
+  if (round) parts.push(t("R{round}", { round }));
   if (!isOpen && gameState.activePlayer) {
     parts.push(playerNameForColor(playerData, gameState.activePlayer));
   }
@@ -523,13 +550,13 @@ function GameStatePanelContent({
   const { phase, activeCombat } = gameState;
   const config = PHASE_CONFIGS[phase];
   const tone = activeCombat ? TONE.combat : config.tone;
-  const label = activeCombat ? "Combat" : config.label;
+  const label = activeCombat ? t("Combat") : t(config.label);
 
   return (
     <section
       className={styles.panel}
       style={toneStyle({ "--ph": tone })}
-      aria-label="Game state"
+      aria-label={t("Game state")}
       data-open={isOpen || undefined}
     >
       <PlateHeader

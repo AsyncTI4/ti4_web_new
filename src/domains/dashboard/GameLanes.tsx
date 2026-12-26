@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import cx from "clsx";
 import { CircularFactionIcon } from "@/shared/ui/CircularFactionIcon/CircularFactionIcon";
+import { t } from "@/i18n";
 import classes from "./GameLanes.module.css";
 
 export type LaneSeat = {
@@ -39,15 +40,15 @@ type Columns = {
   last: string;
 };
 
-const DEFAULT_COLUMNS: Columns = {
-  seats: "Seats · VP",
-  round: "Round",
-  clock: "On the clock",
-  last: "Last",
-};
+const getDefaultColumns = (): Columns => ({
+  seats: t("Seats · VP"),
+  round: t("Round"),
+  clock: t("On the clock"),
+  last: t("Last"),
+});
 
 function SeatCell({ seat }: { seat: LaneSeat }) {
-  const title = [seat.name, seat.faction, seat.score != null && `${seat.score} VP`]
+  const title = [seat.name, seat.faction, seat.score != null && t("{score} VP", { score: seat.score })]
     .filter(Boolean)
     .join(" · ");
   return (
@@ -72,7 +73,7 @@ function ClockCell({ clock }: { clock: LaneClock }) {
   if (clock.kind === "you") {
     return (
       <span className={cx(classes.clock, classes.clockYou)}>
-        <span>Your turn</span>
+        <span>{t("Your turn")}</span>
       </span>
     );
   }
@@ -104,7 +105,7 @@ function LaneRow({ game }: { game: LaneGame }) {
     <Link
       to={game.href}
       className={cx(classes.row, game.needsYou && classes.you)}
-      aria-label={`Open ${game.id}`}
+      aria-label={t("Open {id}", { id: game.id })}
     >
       <span className={classes.name}>
         <b>{game.id}</b>
@@ -128,7 +129,7 @@ function LaneRow({ game }: { game: LaneGame }) {
 function LaneHead({ columns }: { columns: Columns }) {
   return (
     <div className={cx(classes.row, classes.head)} aria-hidden="true">
-      <span className={classes.label}>Game</span>
+      <span className={classes.label}>{t("Game")}</span>
       <span className={classes.label}>{columns.seats}</span>
       <span className={classes.label}>{columns.round}</span>
       <span className={classes.label}>{columns.clock}</span>
@@ -161,7 +162,7 @@ type Props = {
 
 /** The games lane table: game, seats with VP, round, who is on the clock, last activity. */
 export function GameLaneTable({ games, columns, loading, empty, label }: Props) {
-  const cols = { ...DEFAULT_COLUMNS, ...columns };
+  const cols = { ...getDefaultColumns(), ...columns };
   const showEmpty = !loading && games.length === 0 && empty;
 
   return (

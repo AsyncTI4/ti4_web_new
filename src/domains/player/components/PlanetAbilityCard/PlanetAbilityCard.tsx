@@ -3,6 +3,7 @@ import cx from "clsx";
 import { useDisclosure } from "@/hooks/useDisclosure";
 import { SmoothPopover } from "@/shared/ui/SmoothPopover";
 import { PlanetAbilityDetailsCard } from "@/domains/cards/components/PlanetAbilityDetailsCard/PlanetAbilityDetailsCard";
+import { t } from "@/i18n";
 import styles from "./PlanetAbilityCard.module.css";
 import { cdnImage } from "@/entities/data/cdnImage";
 
@@ -43,7 +44,7 @@ export function PlanetAbilityCard({
               className={styles.legendaryIcon}
             />
             <div style={{ flex: 1 }} />
-            <Text className={styles.planetName}>Ability</Text>
+            <Text className={styles.planetName}>{t("Ability")}</Text>
           </Stack>
         </Stack>
       </SmoothPopover.Target>

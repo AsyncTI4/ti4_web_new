@@ -1,3 +1,4 @@
+import { msg, t } from "@/i18n";
 import type { CastPlayer, CastTile, MusicVideoCast } from "../../cast";
 
 export type Pt = { x: number; y: number };
@@ -121,5 +122,8 @@ export function duskOf(hex: string): [string, string] {
   return [`hsl(${Math.round(h)}, ${sat}%, 13%)`, `hsl(${Math.round(h)}, ${sat}%, 4%)`];
 }
 
-const WORDS = ["ZERO", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN", "ELEVEN", "TWELVE"];
-export const roundWord = (n: number) => WORDS[n] ?? String(n);
+const WORDS = [
+  msg("ZERO"), msg("ONE"), msg("TWO"), msg("THREE"), msg("FOUR"), msg("FIVE"), msg("SIX"),
+  msg("SEVEN"), msg("EIGHT"), msg("NINE"), msg("TEN"), msg("ELEVEN"), msg("TWELVE"),
+];
+export const roundWord = (n: number) => (WORDS[n] ? t(WORDS[n]) : String(n));

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 type CardDataItem = {
   name: string;
   text: string;
@@ -79,8 +80,8 @@ export function createCardSections(
   discardData: ProcessedCardData[],
   deckIds: string[],
   discardIds: string[],
-  deckLabel = "Deck",
-  discardLabel = "Discard"
+  deckLabel = t("Deck"),
+  discardLabel = t("Discard")
 ): CardSection[] {
   return [
     {

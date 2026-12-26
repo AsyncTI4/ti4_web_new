@@ -5,6 +5,7 @@ import { FactionIcon } from "@/shared/ui/FactionIcon";
 import { SmoothPopover } from "@/shared/ui/SmoothPopover";
 import { ObjectiveDetailsCard } from "@/domains/cards/components/ObjectiveDetailsCard/ObjectiveDetailsCard";
 import { getSeatOrder } from "@/domains/objectives/hooks/useOrderedFactions";
+import { t } from "@/i18n";
 import styles from "./ObjectiveSeatMatrix.module.css";
 
 type Stage = "orange" | "blue" | "gray";
@@ -22,8 +23,8 @@ function dotState(objective: Objective, faction: string) {
 }
 
 function dotTitle(state: string | undefined, faction: string) {
-  if (state === "y") return `${faction}: scored`;
-  if (state === "q") return `${faction}: qualifies`;
+  if (state === "y") return t("{faction}: scored", { faction });
+  if (state === "q") return t("{faction}: qualifies", { faction });
   return faction;
 }
 
@@ -128,7 +129,7 @@ export function ObjectiveSeatMatrix({ objectives, playerData }: Props) {
         />
       ))}
       {unrevealedCount > 0 && (
-        <Box className={styles.unrevealed}>Unrevealed ×{unrevealedCount}</Box>
+        <Box className={styles.unrevealed}>{t("Unrevealed ×{unrevealedCount}", { unrevealedCount })}</Box>
       )}
     </Box>
   );

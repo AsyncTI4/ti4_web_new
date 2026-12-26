@@ -1,4 +1,5 @@
 import type { OneWayDirection } from "@/entities/lookup/tokens";
+import { t } from "@/i18n";
 
 /*
  * Mirrors the bot's OneWayWormholeIcon: on an 80px canvas the 64px base token
@@ -60,7 +61,7 @@ type Props = { direction: OneWayDirection };
 export function OneWayWormholeRing({ direction }: Props) {
   const counterClockwise = direction === "in";
   const { fill, badge } = COLORS[direction];
-  const label = direction === "in" ? "IN" : "OUT";
+  const label = direction === "in" ? t("IN") : t("OUT");
   const badgeWidth = direction === "in" ? 20 : 31;
   const badgeHeight = 14;
   const badgeX = SIZE - badgeWidth - 1;

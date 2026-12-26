@@ -5,6 +5,7 @@ import {
   buildBasicDebugReport,
   copyToClipboard,
 } from "@/shared/debug/environmentReport";
+import { t } from "@/i18n";
 import classes from "./VersionBadge.module.css";
 
 type Props = {
@@ -40,9 +41,9 @@ export function VersionBadge({ getReport, floating = false, className }: Props) 
 
   const label =
     copyState === "copied"
-      ? "Debug info copied"
+      ? t("Debug info copied")
       : copyState === "failed"
-        ? "Copy failed"
+        ? t("Copy failed")
         : `v${APP_VERSION}`;
 
   return (
@@ -50,8 +51,8 @@ export function VersionBadge({ getReport, floating = false, className }: Props) 
       type="button"
       className={cx(classes.badge, floating && classes.floating, className)}
       onClick={() => void handleClick()}
-      title="Copy debug info to clipboard"
-      aria-label={`Version ${APP_VERSION}. Copy debug info to clipboard`}
+      title={t("Copy debug info to clipboard")}
+      aria-label={t("Version {APP_VERSION}. Copy debug info to clipboard", { APP_VERSION })}
       data-state={copyState}
     >
       {label}

@@ -10,6 +10,7 @@ import {
   ObjectLabel,
   ObjectShell,
 } from "@/domains/player/components/silhouettes/ObjectShell";
+import { t } from "@/i18n";
 import classes from "./Ability.module.css";
 
 type Props = {
@@ -35,7 +36,7 @@ export function Ability({ id }: Props) {
         <ObjectShell
           className={classes.abl}
           state={kind}
-          label={`${abilityData.name} (${ABILITY_KIND_LABEL[kind].toLowerCase()} ability)`}
+          label={`${abilityData.name} (${t(ABILITY_KIND_LABEL[kind]).toLowerCase()})`}
           onClick={toggle}
         >
           <AbilityMark kind={kind} className={classes.mark} />

@@ -1,6 +1,7 @@
 import { Group, GroupProps } from "@/ds";
 import { cdnImage } from "@/entities/data/cdnImage";
 import { getTokenImagePath } from "@/entities/lookup/tokens";
+import { t } from "@/i18n";
 import { GhostWormholeTokens } from "./GhostWormholeTokens";
 import {
   StackedTokenStrip,
@@ -39,27 +40,27 @@ export function ReinforcementTokensGroup({
       <CountTokenStrip
         count={hasSeverTokenReinf ? 1 : 0}
         src={cdnImage("/tokens/token_severed.png")}
-        alt="Sever Token"
+        alt={t("Sever Token")}
         horizontalSpacing={32}
         tokenWidth={32}
       />
       <CountTokenStrip
         count={breachTokensReinf}
         src={cdnImage("/tokens/token_breachActive.webp")}
-        alt="Breach Token"
+        alt={t("Breach Token")}
       />
       {sleeperPath && (
         <CountTokenStrip
           count={sleeperTokensReinf}
           src={cdnImage(sleeperPath)}
-          alt="Sleeper Token"
+          alt={t("Sleeper Token")}
         />
       )}
       <GhostWormholeTokens wormholeIds={ghostWormholesReinf} />
       <CountTokenStrip
         count={galvanizeTokensReinf}
         src={cdnImage("/extra/marker_galvanize.png")}
-        alt="Galvanize Token"
+        alt={t("Galvanize Token")}
         horizontalSpacing={18}
         verticalOffset={10}
         tokenWidth={24}

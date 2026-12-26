@@ -1,5 +1,6 @@
 import cx from "clsx";
 import type { ReactNode } from "react";
+import { t } from "@/i18n";
 import { Box, type BoxProps } from "./Box";
 import { color, radius, type SizeKey } from "./styleProps";
 import { Loader } from "./surfaces";
@@ -118,7 +119,7 @@ export function UnstyledButton({ className, component = "button", ...props }: Bo
 export function CloseButton({ size = "md", className, ...props }: ActionIconProps & { iconSize?: number }) {
   const { iconSize, ...rest } = props as ActionIconProps & { iconSize?: number };
   return (
-    <ActionIcon aria-label="Close" variant="subtle" size={size} {...rest} className={cx(classes.close, className)}>
+    <ActionIcon aria-label={t("Close")} variant="subtle" size={size} {...rest} className={cx(classes.close, className)}>
       <svg viewBox="0 0 16 16" width={iconSize ?? 14} height={iconSize ?? 14} aria-hidden="true">
         <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
       </svg>

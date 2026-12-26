@@ -1,4 +1,5 @@
 import { cdnImage } from "@/entities/data/cdnImage";
+import { t } from "@/i18n";
 
 /**
  * Renders the dimensional tear (gravity rift) token underneath Cabal space docks.
@@ -8,7 +9,7 @@ export function DimensionalTearToken() {
   return (
     <img
       src={cdnImage("/tokens/token_gravityrift.png")}
-      alt="Dimensional Tear"
+      alt={t("Dimensional Tear")}
       style={{
         position: "absolute",
         left: "50%",

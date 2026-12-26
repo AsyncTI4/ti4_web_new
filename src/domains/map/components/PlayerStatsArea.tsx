@@ -16,6 +16,7 @@ import {
   SC_COLORS,
   SC_NUMBER_COLORS,
 } from "@/entities/data/strategyCardColors";
+import { t } from "@/i18n";
 import { CommandTokenStack } from "./CommandTokenStack";
 import { PlayerStatsHex, buildStatHexagons } from "./PlayerStatsHex";
 import styles from "./PlayerStatsArea.module.css";
@@ -58,7 +59,7 @@ function StrategyCardNumber({
       c={isExhausted ? "gray.5" : SC_NUMBER_COLORS[SC_COLORS[initiative]]}
       style={style}
       aria-expanded={opened}
-      aria-label={`Strategy card ${initiative}`}
+      aria-label={t("Strategy card {initiative}", { initiative })}
       onClick={toggle}
     >
       {initiative}
@@ -175,7 +176,7 @@ export const PlayerStatsArea = memo(function PlayerStatsArea({
               {playerData.hasZeroToken && (
                 <img
                   src={cdnImage("/player_area/pa_foresight.webp")}
-                  alt="Zero Token"
+                  alt={t("Zero Token")}
                   className={styles.zeroTokenImage}
                 />
               )}
@@ -202,7 +203,7 @@ export const PlayerStatsArea = memo(function PlayerStatsArea({
                   <img
                     key={`scored-${index}`}
                     src={cdnImage("/player_area/pa_so-icon_scored.png")}
-                    alt="Scored Secret"
+                    alt={t("Scored Secret")}
                   />
                 ))}
 
@@ -214,7 +215,7 @@ export const PlayerStatsArea = memo(function PlayerStatsArea({
                     <img
                       key={`unscored-${index}`}
                       src={cdnImage("/player_area/pa_so-icon_hand.png")}
-                      alt="Secret in Hand"
+                      alt={t("Secret in Hand")}
                     />
                   ),
                 )}
@@ -232,7 +233,7 @@ export const PlayerStatsArea = memo(function PlayerStatsArea({
                     <img
                       key={`empty-${index}`}
                       src={cdnImage("/player_area/pa_so-icon_hand.png")}
-                      alt="Empty Secret Slot"
+                      alt={t("Empty Secret Slot")}
                       style={{ opacity: 0.2 }}
                     />
                   ),
@@ -242,7 +243,7 @@ export const PlayerStatsArea = memo(function PlayerStatsArea({
 
             {playerData.totalVps !== undefined && (
               <div className={styles.victoryPoints}>
-                {playerData.totalVps} / {vpsToWin} VP
+                {t("{totalVps} / {vpsToWin} VP", { totalVps: playerData.totalVps, vpsToWin })}
               </div>
             )}
           </div>
@@ -303,7 +304,7 @@ export const PlayerStatsArea = memo(function PlayerStatsArea({
                   : styles.playerStatusPassed
               }`}
             >
-              {playerData.active ? "ACTIVE" : "PASSED"}
+              {playerData.active ? t("ACTIVE") : t("PASSED")}
             </div>
           )}
 
@@ -336,11 +337,11 @@ export const PlayerStatsArea = memo(function PlayerStatsArea({
 
             <div
               className={styles.actionCardsContainer}
-              title={`${playerData.acCount || 0} action cards`}
+              title={t("{value} action cards", { value: playerData.acCount || 0 })}
             >
               <span
                 role="img"
-                aria-label="Action Cards"
+                aria-label={t("Action Cards")}
                 className={styles.actionCardsImage}
               />
               <Text size="24px" fw={600} c="white" ff="heading">
@@ -351,13 +352,13 @@ export const PlayerStatsArea = memo(function PlayerStatsArea({
           {playerData.isSpeaker && (
             <img
               src={cdnImage("/tokens/token_speaker.png")}
-              alt="Speaker Token"
+              alt={t("Speaker Token")}
             />
           )}
           {playerData.isTyrant && (
             <img
               src={cdnImage("/tokens/token_tyrant.png")}
-              alt="Tyrant Token"
+              alt={t("Tyrant Token")}
             />
           )}
         </div>

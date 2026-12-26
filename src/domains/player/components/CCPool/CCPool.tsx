@@ -1,4 +1,5 @@
 import { StatGroup } from "@/shared/ui/primitives/StatGroup";
+import { t } from "@/i18n";
 import styles from "./CCPool.module.css";
 
 type Props = {
@@ -20,9 +21,9 @@ export function CCPool({
   const fleetValue = fleetCC + mahactEdict.length;
   const fleetSuffix = mahactEdict.length > 0 ? "*" : "";
   const items = [
-    { value: tacticalCC, label: "TAC", suffix: "" },
-    { value: fleetValue, label: "FLT", suffix: fleetSuffix },
-    { value: strategicCC, label: "STR", suffix: "" },
+    { value: tacticalCC, label: t("TAC"), suffix: "" },
+    { value: fleetValue, label: t("FLT"), suffix: fleetSuffix },
+    { value: strategicCC, label: t("STR"), suffix: "" },
   ];
 
   if (layout === "vertical") {

@@ -9,6 +9,7 @@ import zoomClasses from "@/shared/ui/map/ZoomControls.module.css";
 import { castImageUrls } from "@/music-video/castAssets";
 import type { MusicVideoCast } from "@/music-video/cast";
 import { DECOR_COLORS } from "@/music-video/palette";
+import { t } from "@/i18n";
 import { buildMusicVideoCast, musicVideoEligible } from "./buildCast";
 import { getMusicVideoState, prefetchMusicVideoCast, subscribeMusicVideo } from "./musicVideoPrefetch";
 import { MusicVideoOverlay, type Point } from "./MusicVideoOverlay";
@@ -58,8 +59,8 @@ export function MusicVideoButton({ gameId }: { gameId: string }) {
       <button
         type="button"
         className={cx(zoomClasses.zoomButton, classes.button, open && zoomClasses.zoomButtonActive)}
-        aria-label="It's your turn: play the music video"
-        title="It's your turn ♪"
+        aria-label={t("It's your turn: play the music video")}
+        title={t("It's your turn ♪")}
         ref={buttonRef}
         onClick={start}
       >

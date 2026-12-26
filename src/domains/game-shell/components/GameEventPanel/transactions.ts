@@ -1,10 +1,11 @@
+import { countFragments } from "@/i18n/fragmentNames";
 import {
   prettifyId,
   resolveCardName,
   resolvePlanetName,
   resolveTechName,
 } from "./eventFormatting";
-import { pluralize } from "./eventPayload";
+import { t, tn } from "@/i18n";
 
 type TransactionItem = {
   sender: string;
@@ -82,29 +83,41 @@ function formatTransactionItem({
 }: TransactionItem): string | null {
   switch (type) {
     case "TGs":
-      return pluralize(Number(detail), "trade good");
+      return tn(Number(detail), "{count} trade good", "{count} trade goods");
     case "Comms":
-      return pluralize(Number(detail), "commodity", "commodities");
+      return tn(Number(detail), "{count} commodity", "{count} commodities");
     case "ACs": {
       const { label, count } = genericCount(detail);
       return label === "generic"
-        ? pluralize(count, "action card")
+        ? tn(count, "{count} action card", "{count} action cards")
         : resolveCardName("CARD_PLAY_ACTION_CARD", detail);
     }
     case "PNs": {
       const { label, count } = genericCount(detail);
-      return pluralize(label === "generic" ? count : 1, "promissory note");
+      return tn(
+        label === "generic" ? count : 1,
+        "{count} promissory note",
+        "{count} promissory notes",
+      );
     }
     case "SOs":
-      return pluralize(genericCount(detail).count, "secret objective");
+      return tn(
+        genericCount(detail).count,
+        "{count} secret objective",
+        "{count} secret objectives",
+      );
     case "Frags": {
       const { label, count } = genericCount(detail);
-      return pluralize(count, `${prettifyId(label)} fragment`);
+      return countFragments(count, label);
     }
     case "SendDebt":
-      return pluralize(Number(detail), "debt token");
+      return tn(Number(detail), "{count} debt token", "{count} debt tokens");
     case "ClearDebt":
-      return `cleared ${pluralize(Number(detail), "debt token")}`;
+      return tn(
+        Number(detail),
+        "cleared {count} debt token",
+        "cleared {count} debt tokens",
+      );
     case "Planets":
     case "AlliancePlanets":
     case "dmz":
@@ -115,7 +128,7 @@ function formatTransactionItem({
     case "starCharts":
       return resolveCardName("CARD_PLAY_RELIC", detail);
     case "action":
-      return `${prettifyId(detail)} action`;
+      return t("{action} action", { action: prettifyId(detail) });
     case "details":
       return null;
     default:

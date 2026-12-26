@@ -4,6 +4,7 @@ import { IconBrandDiscordFilled } from "@tabler/icons-react";
 import { config } from "@/config";
 import cx from "clsx";
 import hud from "@/shared/ui/hudChrome.module.css";
+import { t } from "@/i18n";
 
 const DISCORD_CLIENT_ID = "1428383113158856724";
 
@@ -25,7 +26,7 @@ export function DiscordLogin() {
         className={cx(hud.hudButton, hud.hudButtonDiscord)}
         leftSection={<IconBrandDiscordFilled size={14} />}
       >
-        Discord Login
+        {t("Discord Login")}
       </DiscordAuthButton>
     );
   }
@@ -39,7 +40,7 @@ export function DiscordLogin() {
         className={hud.hudButton}
         onClick={resetUser}
       >
-        Logout
+        {t("Logout")}
       </Button>
     </Group>
   );

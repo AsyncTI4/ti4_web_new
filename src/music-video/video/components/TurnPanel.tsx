@@ -1,4 +1,5 @@
 import React from "react";
+import { t as tr } from "@/i18n";
 import { Img } from "../lib/Img";
 import { G, glowOf } from "../lib/game";
 import { FONT } from "../lib/fonts";
@@ -11,11 +12,11 @@ export const TurnPanel: React.FC<{ t: number; timer: string; actingPulse?: numbe
   <div style={{ width: 300, background: "color-mix(in oklab, #121214 94%, transparent)", border: "1px solid rgba(190,190,196,.12)", borderRadius: 4, boxShadow: "0 8px 24px rgb(0 0 0 / .5)", color: "#adb5bd", overflow: "hidden", fontFamily: FONT.text }}>
     <div style={{ display: "flex", alignItems: "center", gap: 8, height: 30, padding: "0 8px 0 10px", background: "linear-gradient(180deg, rgb(190 190 196 / .035), transparent), linear-gradient(180deg, rgb(255 255 255 / .025), transparent 40%)", boxShadow: "inset 0 1px 0 rgb(190 190 196 / .385)", borderBottom: "1px solid rgba(190,190,196,.12)" }}>
       <div style={{ width: 7, height: 7, borderRadius: "50%", background: "rgb(34,197,94)", opacity: 0.45 + 0.4 * (0.5 + 0.5 * Math.cos(t * 2)) }} />
-      <span style={{ ...label, fontSize: 10, color: "#adb5bd" }}>Action Phase</span>
+      <span style={{ ...label, fontSize: 10, color: "#adb5bd" }}>{tr("Action Phase")}</span>
       <span style={{ fontFamily: FONT.mono, fontSize: 11, color: "#868e96" }}>R{G.round}</span>
     </div>
     <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 2, padding: "8px 10px 6px" }}>
-      {["Strategy", "Action", "Status", "Agenda"].map((s, i) => (
+      {[tr("Strategy"), tr("Action"), tr("Status"), tr("Agenda")].map((s, i) => (
         <div key={s} style={{ display: "grid", gap: 4, textAlign: "center" }}>
           <div style={{ height: 3, borderRadius: 1, background: i === 0 ? "rgba(190,190,196,.2)" : i === 1 ? "rgb(34 197 94 / .42)" : "rgba(190,190,196,.12)" }} />
           <span style={{ ...label, fontSize: 9, color: i === 1 ? "#adb5bd" : "#868e96" }}>{s}</span>
@@ -26,7 +27,7 @@ export const TurnPanel: React.FC<{ t: number; timer: string; actingPulse?: numbe
       <Img src={G.afk.icon} style={{ width: 26, height: 26, objectFit: "contain" }} />
       <div style={{ minWidth: 0 }}>
         <div style={{ fontFamily: FONT.display, fontSize: 13, fontWeight: 600, color: "#f1f3f5", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{G.afk.name}</div>
-        <div style={{ fontSize: 11, color: "#adb5bd" }}>Taking a turn · <span style={{ fontFamily: FONT.mono }}>{timer}</span></div>
+        <div style={{ fontSize: 11, color: "#adb5bd" }}>{tr("Taking a turn ·")}{" "}<span style={{ fontFamily: FONT.mono }}>{timer}</span></div>
       </div>
     </div>
     <div style={{ display: "grid", gap: 1, padding: "0 10px 8px" }}>
@@ -44,7 +45,7 @@ export const TurnPanel: React.FC<{ t: number; timer: string; actingPulse?: numbe
       })}
     </div>
     <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 12px", borderTop: "1px solid rgba(190,190,196,.09)", ...label, fontSize: 9 }}>
-      <span>Following 4 · Construction</span><span style={{ fontFamily: FONT.mono, letterSpacing: 0, textTransform: "none" }}>5 left</span>
+      <span>{tr("Following 4 · Construction")}</span><span style={{ fontFamily: FONT.mono, letterSpacing: 0, textTransform: "none" }}>{tr("5 left")}</span>
     </div>
   </div>
 );

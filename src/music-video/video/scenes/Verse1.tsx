@@ -1,4 +1,5 @@
 import React from "react";
+import { msg, t as tr } from "@/i18n";
 import { Fill } from "../lib/stage";
 import { Img } from "../lib/Img";
 import { SceneProps } from "./types";
@@ -67,7 +68,7 @@ export const V1Destroyer: React.FC<SceneProps> = ({ t }) => {
 
 const ColdOpen: React.FC<{ t: number }> = ({ t }) => {
   if (t > 1.2) return null;
-  const text = `${G.tag} · ROUND ${G.round} · ${G.cast.phase}`;
+  const text = tr("{tag} · ROUND {round} · {phase}", { tag: G.tag, round: G.round, phase: G.cast.phase });
   const n = Math.floor(clamp(t / 0.55) * text.length);
   const out = clamp((t - 0.95) / 0.2);
   const flick = t < 0.7 && Math.floor(t * 40) % 7 === 0 ? 0.4 : 1;
@@ -81,7 +82,7 @@ const ColdOpen: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+const DAYS = [msg("MON"), msg("TUE"), msg("WED"), msg("THU"), msg("FRI"), msg("SAT"), msg("SUN")];
 const WeekCalendar: React.FC<{ t: number }> = ({ t }) => {
   const start = W(0, 4) - 0.02; // "been"
   if (t < start - 0.3 || t > 4.6) return null;
@@ -93,9 +94,9 @@ const WeekCalendar: React.FC<{ t: number }> = ({ t }) => {
   const y = 170;
   const page = (i: number, extra: React.CSSProperties = {}) => (
     <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,#f8f6ef,#e4e0d6)", borderRadius: 14, boxShadow: "0 10px 30px rgba(0,0,0,.45)", overflow: "hidden", ...extra }}>
-      <div style={{ height: 64, background: i === 6 ? "#e2364a" : "#1d2333", color: "white", fontFamily: FONT.display, fontSize: 40, display: "flex", alignItems: "center", justifyContent: "center", letterSpacing: "0.12em" }}>{DAYS[i]}</div>
+      <div style={{ height: 64, background: i === 6 ? "#e2364a" : "#1d2333", color: "white", fontFamily: FONT.display, fontSize: 40, display: "flex", alignItems: "center", justifyContent: "center", letterSpacing: "0.12em" }}>{tr(DAYS[i])}</div>
       <div style={{ fontFamily: FONT.display, fontSize: 130, lineHeight: "150px", textAlign: "center", color: "#1b1b22" }}>{i + 1}</div>
-      <div style={{ position: "absolute", bottom: 12, width: "100%", textAlign: "center", fontFamily: FONT.mono, fontSize: 18, color: "#6a6a75" }}>still waiting…</div>
+      <div style={{ position: "absolute", bottom: 12, width: "100%", textAlign: "center", fontFamily: FONT.mono, fontSize: 18, color: "#6a6a75" }}>{tr("still waiting…")}</div>
     </div>
   );
   return (
@@ -116,9 +117,9 @@ export const V1Afk: React.FC<SceneProps> = ({ t }) => {
   const { hero, afk } = G;
   const me = { author: hero.name, avatar: unitSrc(hero.color, "dd_eyes"), color: nameColorOf(hero.hex) };
   const msgs: Msg[] = [
-    { at: W(1, 1), ...me, text: "hey", time: "Monday at 9:12 PM", h: 70 },
-    { at: W(1, 2), ...me, text: "u there?", cont: true, h: 34 },
-    { at: W(1, 3), ...me, text: <>it's your turn <span style={{ fontFamily: "Noto Emoji" }}>👀</span></>, cont: true, h: 34 },
+    { at: W(1, 1), ...me, text: tr("hey"), time: tr("Monday at 9:12 PM"), h: 70 },
+    { at: W(1, 2), ...me, text: tr("u there?"), cont: true, h: 34 },
+    { at: W(1, 3), ...me, text: <>{tr("it's your turn")}{" "}<span style={{ fontFamily: "Noto Emoji" }}>👀</span></>, cont: true, h: 34 },
     { at: W(1, 5), ...me, text: <>{"<"}3 <Mention>{G.mention}</Mention></>, cont: true, h: 34 },
   ];
   const [dusk, night] = duskOf(afk.hex);
@@ -137,8 +138,8 @@ export const V1Afk: React.FC<SceneProps> = ({ t }) => {
           typing={typingOn ? { from: 0, to: 999, name: afk.name } : null}
           style={{ left: 80, top: 190, transform: `translateY(${(1 - ease.outCubic(clamp(lt / 0.35))) * 80}px) rotate(-1.5deg)` }}
         />
-        <Stamp t={t} at={W(1, 2)} text="AFK" x={1360} y={600} size={170} rot={-14} />
-        {t > W(1, 7) - 0.05 && <Stamp t={t} at={W(1, 7) - 0.05} text="NO REPLY" x={560} y={250} size={70} rot={6} color="#ffb020" />}
+        <Stamp t={t} at={W(1, 2)} text={tr("AFK")} x={1360} y={600} size={170} rot={-14} />
+        {t > W(1, 7) - 0.05 && <Stamp t={t} at={W(1, 7) - 0.05} text={tr("NO REPLY")} x={560} y={250} size={70} rot={6} color="#ffb020" />}
       </Fill>
     </Whip>
   );
@@ -207,14 +208,14 @@ const Spotlight: React.FC<{ t: number; a: number }> = ({ t, a }) => (
 const UnitDossier: React.FC<{ t: number; at: number }> = ({ t, at }) => {
   const p = ease.outCubic(clamp((t - at) / 0.35));
   if (p <= 0) return null;
-  const rows: [string, string][] = [["COST", "2"], ["COMBAT", "7"], ["MOVE", "2"], ["CAPACITY", "0"]];
+  const rows: [string, string][] = [[tr("COST"), "2"], [tr("COMBAT"), "7"], [tr("MOVE"), "2"], [tr("CAPACITY"), "0"]];
   return (
     <div style={{ position: "absolute", right: 90, top: 210, width: 470, transform: `translateX(${(1 - p) * 520}px)`, background: "linear-gradient(180deg,#151517,#101012)", border: "1px solid rgba(190,190,196,.2)", borderRadius: 6, boxShadow: `0 30px 80px rgba(0,0,0,.6), 0 0 0 1px ${glowOf(G.afk.hex, 0.25)}`, overflow: "hidden", fontFamily: FONT.display }}>
       <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "18px 22px", background: `linear-gradient(90deg, ${glowOf(G.afk.hex, 0.16)}, transparent)`, borderBottom: "1px solid rgba(190,190,196,.14)" }}>
         <Img src={G.afk.icon} style={{ width: 56, height: 56 }} />
         <div>
-          <div style={{ color: "#f1f3f5", fontSize: 34, letterSpacing: "0.06em" }}>CRUISER</div>
-          <div style={{ color: "#868e96", fontSize: 16, letterSpacing: "0.12em" }}>{G.afk.factionName.toUpperCase()} · SYSTEM {G.crushPos}</div>
+          <div style={{ color: "#f1f3f5", fontSize: 34, letterSpacing: "0.06em" }}>{tr("CRUISER")}</div>
+          <div style={{ color: "#868e96", fontSize: 16, letterSpacing: "0.12em" }}>{tr("{factionName} · SYSTEM {crushPos}", { factionName: G.afk.factionName.toUpperCase(), crushPos: G.crushPos })}</div>
         </div>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", padding: "14px 18px", gap: 8 }}>
@@ -226,8 +227,8 @@ const UnitDossier: React.FC<{ t: number; at: number }> = ({ t, at }) => {
         ))}
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 22px 18px", borderTop: "1px solid rgba(190,190,196,.12)" }}>
-        <span style={{ color: "#868e96", fontSize: 18, letterSpacing: "0.12em" }}>LOOKIN'</span>
-        <span style={{ color: neonOf(G.afk.hex), fontSize: 40, textShadow: `0 0 18px ${neonOf(G.afk.hex)}`, transform: `scale(${1 + Math.max(0, Math.sin(t * 12)) * 0.05})` }}>SO FINE ✦</span>
+        <span style={{ color: "#868e96", fontSize: 18, letterSpacing: "0.12em" }}>{tr("LOOKIN'")}</span>
+        <span style={{ color: neonOf(G.afk.hex), fontSize: 40, textShadow: `0 0 18px ${neonOf(G.afk.hex)}`, transform: `scale(${1 + Math.max(0, Math.sin(t * 12)) * 0.05})` }}>{tr("SO FINE ✦")}</span>
       </div>
     </div>
   );
@@ -306,9 +307,9 @@ export const V1Activate: React.FC<SceneProps> = ({ t }) => {
       </World>
       <div style={{ position: "absolute", left: btn.x - 230, top: btn.y - 10, opacity: (t > W(3, 0) ? clamp((t - W(3, 0)) / 0.2) : 0) * (1 - uiOut), transform: `scale(${1 + (t > W(3, 3) ? Math.sin(t * 30) * 0.01 : 0)})` }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "16px 26px", background: "linear-gradient(180deg,#1b2436,#121a2c)", border: "1px solid rgba(103,232,249,.55)", borderRadius: 6, boxShadow: glowOn ? "0 0 30px rgba(103,232,249,.55)" : "0 10px 30px rgba(0,0,0,.5)", fontFamily: FONT.display, color: "#e6f7ff", fontSize: 28, letterSpacing: "0.1em" }}>
-          <span style={{ color: NEON.cyan }}>▶</span> TACTICAL ACTION · ACTIVATE {G.heroPos}
+          <span style={{ color: NEON.cyan }}>▶</span>{" "}{tr("TACTICAL ACTION · ACTIVATE {heroPos}", { heroPos: G.heroPos })}
         </div>
-        <div style={{ marginTop: 10, fontFamily: FONT.mono, fontSize: 18, color: "#93c5fd", textShadow: "0 1px 2px #000, 0 0 8px #000, 0 0 14px #000" }}>awaiting {afk.name}…</div>
+        <div style={{ marginTop: 10, fontFamily: FONT.mono, fontSize: 18, color: "#93c5fd", textShadow: "0 1px 2px #000, 0 0 8px #000, 0 0 14px #000" }}>{tr("awaiting {name}…", { name: afk.name })}</div>
       </div>
       {uiOut < 1 && t > W(3, 0) && <Cursor x={cur.x} y={cur.y} scale={1.3} />}
     </Fill>

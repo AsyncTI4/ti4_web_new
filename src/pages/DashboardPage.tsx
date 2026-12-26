@@ -27,6 +27,7 @@ import { GameDeck } from "@/domains/dashboard/GameDeck";
 import { TitlesCard } from "@/domains/dashboard/TitlesCard";
 import { TopTechsPanel } from "@/domains/dashboard/TopTechsPanel";
 import classes from "@/domains/dashboard/DashboardPage.module.css";
+import { msg, t, tn } from "@/i18n";
 
 const SPARK_GAMES = 20;
 
@@ -47,24 +48,24 @@ function DashboardHeader({ data }: { data: DashboardResponse }) {
   return (
     <header className={classes.header}>
       <div className={classes.identity}>
-        <span className={classes.label}>Player dashboard</span>
-        <h1 className={classes.playerName}>{profile.userName ?? "Unknown player"}</h1>
+        <span className={classes.label}>{t("Player dashboard")}</span>
+        <h1 className={classes.playerName}>{profile.userName ?? t("Unknown player")}</h1>
         <div className={classes.tags}>
           {profile.tiglLatestRankAtGameStart && (
             <span className={`${classes.tag} ${classes.tagLaw}`}>
               <IconShield size={12} /> TIGL {profile.tiglLatestRankAtGameStart}
             </span>
           )}
-          <span className={classes.tag} title="Actual hits / expected hits">
-            <IconDice5 size={12} /> Dice {formatRatio(profile.diceLuck.ratio)}
+          <span className={classes.tag} title={t("Actual hits / expected hits")}>
+            <IconDice5 size={12} /> {t("Dice")} {formatRatio(profile.diceLuck.ratio)}
           </span>
         </div>
       </div>
       <div className={classes.stats}>
-        <Stat label="Played" value={summary.gamesPlayed} />
-        <Stat label="Active" value={summary.activeGames} />
-        <Stat label="Wins" value={summary.wins} />
-        <Stat label="Win rate" value={formatPercent(summary.winPercent)} />
+        <Stat label={t("Played")} value={summary.gamesPlayed} />
+        <Stat label={t("Active")} value={summary.activeGames} />
+        <Stat label={t("Wins")} value={summary.wins} />
+        <Stat label={t("Win rate")} value={formatPercent(summary.winPercent)} />
       </div>
     </header>
   );
@@ -74,15 +75,20 @@ function NeedsYou({ games }: { games: DashboardGame[] }) {
   const active = games.filter((game) => game.isActive && !isFogOfWarGame(game));
   const waiting = active.filter(needsYou);
   return (
-    <section className={classes.section} aria-label="Needs you">
+    <section className={classes.section} aria-label={t("Needs you")}>
       <SectionHead
-        title="Needs you"
-        meta={`${waiting.length} of ${active.length} active game${active.length === 1 ? "" : "s"}`}
+        title={t("Needs you")}
+        meta={tn(
+          active.length,
+          "{waiting} of {count} active game",
+          "{waiting} of {count} active games",
+          { waiting: waiting.length },
+        )}
       />
       {waiting.length === 0 ? (
         <div className={classes.calm}>
           <IconCircleCheck size={16} />
-          Nothing is waiting on you. The bot will ping you in Discord when it is your turn.
+          {t("Nothing is waiting on you. The bot will ping you in Discord when it is your turn.")}
         </div>
       ) : (
         <div className={classes.needs}>
@@ -106,10 +112,21 @@ function FinishSpark({ games }: { games: DashboardGame[] }) {
   const wins = finished.filter((game) => game.yourSeat.isWinner).length;
   return (
     <DashBox
-      label={`Last ${finished.length} games · VP at finish`}
-      meta={`${wins} win${wins === 1 ? "" : "s"}`}
+      label={tn(
+        finished.length,
+        "Last game · VP at finish",
+        "Last {count} games · VP at finish",
+      )}
+      meta={tn(wins, "{count} win", "{count} wins")}
     >
-      <div className={classes.spark} role="img" aria-label={`VP at finish for your last ${finished.length} games, ${wins} wins`}>
+      <div className={classes.spark} role="img" aria-label={t("{games}, {wins}", {
+          games: tn(
+            finished.length,
+            "Last game · VP at finish",
+            "Last {count} games · VP at finish",
+          ),
+          wins: tn(wins, "{count} win", "{count} wins"),
+        })}>
         {finished.map((game) => {
           const ratio = game.vpTarget > 0 ? game.yourSeat.score / game.vpTarget : 0;
           return (
@@ -117,14 +134,18 @@ function FinishSpark({ games }: { games: DashboardGame[] }) {
               key={game.gameId}
               data-w={game.yourSeat.isWinner || undefined}
               style={{ height: `${Math.max(4, Math.min(100, ratio * 100))}%` }}
-              title={`${game.gameId}: ${game.yourSeat.score}/${game.vpTarget} VP`}
+              title={t("{gameId}: {score}/{target} VP", {
+                gameId: game.gameId,
+                score: game.yourSeat.score,
+                target: game.vpTarget,
+              })}
             />
           );
         })}
       </div>
       <div className={classes.sparkKey}>
-        <span><i data-w /> Win</span>
-        <span><i /> VP reached, as a share of the target</span>
+        <span><i data-w /> {t("Win||result")}</span>
+        <span><i /> {t("VP reached, as a share of the target")}</span>
       </div>
     </DashBox>
   );
@@ -135,10 +156,14 @@ function Analytics({ profile }: { profile: DashboardResponse["profile"] }) {
   if (!agg.ready) return null;
 
   return (
-    <section className={classes.section} aria-label="Analytics">
+    <section className={classes.section} aria-label={t("Analytics")}>
       <SectionHead
-        title="Analytics"
-        meta={`From ${agg.completedGameCount} completed games`}
+        title={t("Analytics")}
+        meta={tn(
+          agg.completedGameCount,
+          "From {count} completed game",
+          "From {count} completed games",
+        )}
       />
       <div className={classes.analyticsGrid}>
         <FavoredFactionsSection factions={profile.insights.favoredFactions} />
@@ -152,34 +177,34 @@ function Analytics({ profile }: { profile: DashboardResponse["profile"] }) {
 }
 
 const LOGGED_OUT_ITEMS = [
-  { icon: <IconTarget size={14} />, label: "Games waiting on your turn" },
-  { icon: <IconCards size={14} />, label: "Every game you sit in, active and finished" },
-  { icon: <IconMedal size={14} />, label: "Titles, badges and your most researched tech" },
+  { icon: <IconTarget size={14} />, label: msg("Games waiting on your turn") },
+  { icon: <IconCards size={14} />, label: msg("Every game you sit in, active and finished") },
+  { icon: <IconMedal size={14} />, label: msg("Titles, badges and your most researched tech") },
 ];
 
 function DashboardError({ unauthorized }: { unauthorized: boolean }) {
   if (unauthorized) {
     return (
       <AuthPrompt
-        kicker="Player dashboard"
-        title="Log in to see your dashboard"
-        body="The dashboard is built from the games you play in. Log in with Discord so we know which seats are yours."
+        kicker={t("Player dashboard")}
+        title={t("Log in to see your dashboard")}
+        body={t("The dashboard is built from the games you play in. Log in with Discord so we know which seats are yours.")}
         items={LOGGED_OUT_ITEMS}
       />
     );
   }
   return (
     <AuthPrompt
-      kicker="Player dashboard"
-      title="The dashboard didn't load"
-      body="The game server didn't answer. Try again in a moment, or log in again if it keeps failing."
-      buttonLabel="Log in again"
+      kicker={t("Player dashboard")}
+      title={t("The dashboard didn't load")}
+      body={t("The game server didn't answer. Try again in a moment, or log in again if it keeps failing.")}
+      buttonLabel={t("Log in again")}
     />
   );
 }
 
 export default function DashboardPage() {
-  useDocumentTitle("Player Dashboard");
+  useDocumentTitle(t("Player Dashboard"));
   const dashboardQuery = useDashboard();
 
   if (dashboardQuery.isLoading) {
@@ -187,7 +212,7 @@ export default function DashboardPage() {
       <PageShell footer mainClassName={classes.main}>
         <div className={classes.loadingWrap}>
           <Loader size="md" />
-          Reading your games…
+          {t("Reading your games…")}
         </div>
       </PageShell>
     );

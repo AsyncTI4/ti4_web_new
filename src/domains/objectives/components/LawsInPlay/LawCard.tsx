@@ -5,6 +5,8 @@ import type { LawInPlay, PlayerData } from "@/entities/data/types";
 import { FactionIcon } from "@/shared/ui/FactionIcon";
 import { SmoothPopover } from "@/shared/ui/SmoothPopover";
 import { LawDetailsCard } from "@/domains/cards/components/LawDetailsCard";
+import { t } from "@/i18n";
+import { getElectedName } from "@/i18n/serverTexts";
 import { searchKey, searchTarget } from "@/domains/search/searchKeys";
 import styles from "./LawCard.module.css";
 
@@ -18,7 +20,7 @@ function Elected({ law, playerData }: Props) {
   if (law.displaysElectedFaction && law.electedFaction) {
     const player = playerData?.find((p) => p.faction === law.electedFaction);
     return (
-      <span className={styles.elected} title={`Elected: ${player?.userName ?? law.electedFaction}`}>
+      <span className={styles.elected} title={t("Elected: {value}", { value: player?.userName ?? law.electedFaction })}>
         <FactionIcon
           faction={law.electedFaction}
           factionImageOverride={player?.factionImage}
@@ -31,10 +33,11 @@ function Elected({ law, playerData }: Props) {
       </span>
     );
   }
-  if (!law.electedInfo) return null;
+  const elected = getElectedName(law);
+  if (!elected) return null;
   return (
-    <span className={styles.elected} title={`Elected: ${law.electedInfo}`}>
-      <span>{law.electedInfo}</span>
+    <span className={styles.elected} title={t("Elected: {name}", { name: elected })}>
+      <span>{elected}</span>
     </span>
   );
 }

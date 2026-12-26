@@ -2,6 +2,8 @@ import { IconGavel } from "@tabler/icons-react";
 import { CircularFactionIcon } from "@/shared/ui/CircularFactionIcon";
 import { agendas } from "@/entities/data/agendas";
 import type { GamePhase, GameStateAgenda } from "@/entities/data/types";
+import { t, tn } from "@/i18n";
+import { resolveOutcomeName } from "./GameEventPanel/eventFormatting";
 import {
   getPlayerDisplayName,
   isVoteTablePlayer,
@@ -28,10 +30,12 @@ function AgendaHeading({
         <span className={styles.seal} aria-hidden="true">
           <IconGavel size={12} />
         </span>
-        <b>{displayName ?? "Agenda not revealed"}</b>
+        <b>{displayName ?? t("Agenda not revealed")}</b>
       </span>
       {(target || agendaData?.text1) && (
-        <span className={styles.agendaText}>{target ?? agendaData?.text1}</span>
+        <span className={styles.agendaText}>
+          {target ? t(target) : agendaData?.text1}
+        </span>
       )}
     </div>
   );
@@ -56,7 +60,7 @@ function OutcomeBars({ agenda }: { agenda: GameStateAgenda | null }) {
             index === 0 || outcome.toLowerCase() === resolved || undefined
           }
         >
-          <span className={styles.voteName}>{titleCaseWords(outcome)}</span>
+          <span className={styles.voteName}>{resolveOutcomeName(titleCaseWords(outcome))}</span>
           <span className={styles.voteBar}>
             <i style={{ width: `${(votes / max) * 100}%` }} />
           </span>
@@ -92,12 +96,12 @@ function VoteLedger({
   voters: GameStatePlayer[];
 }) {
   return (
-    <div className={styles.ledger} role="table" aria-label="Votes by seat">
+    <div className={styles.ledger} role="table" aria-label={t("Votes by seat")}>
       <div className={styles.ledgerHead} role="row">
         <span role="columnheader" />
         <span role="columnheader" />
-        <span role="columnheader">Cast</span>
-        <span role="columnheader">Of</span>
+        <span role="columnheader">{t("Cast")}</span>
+        <span role="columnheader">{t("Of")}</span>
       </div>
       {voters.map((player) => (
         <div
@@ -148,7 +152,9 @@ export function AgendaRow({
       {resolved && (
         <div className={styles.section}>
           <span className={styles.agendaText}>
-            Resolved: {titleCaseWords(resolved)}
+            {t("Resolved: {outcome}", {
+              outcome: resolveOutcomeName(titleCaseWords(resolved)),
+            })}
           </span>
         </div>
       )}
@@ -161,7 +167,7 @@ export function AgendaRow({
           />
           {stillToVote.length > 0 && (
             <div className={styles.toVote}>
-              <span className={styles.label}>To vote</span>
+              <span className={styles.label}>{t("To vote")}</span>
               {stillToVote.map((player) => (
                 <VoterIcon key={player.color} player={player} />
               ))}
@@ -169,8 +175,12 @@ export function AgendaRow({
           )}
           {activePlayer !== null && activeStartVotes !== undefined && (
             <span className={styles.agendaText}>
-              {playerNameForColor(playerData, activePlayer)} has{" "}
-              {activeStartVotes} vote{activeStartVotes !== 1 ? "s" : ""} to cast
+              {tn(
+                activeStartVotes,
+                "{player} has {count} vote to cast",
+                "{player} has {count} votes to cast",
+                { player: playerNameForColor(playerData, activePlayer) },
+              )}
             </span>
           )}
         </div>

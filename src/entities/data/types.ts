@@ -351,7 +351,13 @@ export type ScoreBreakdownEntry = {
   pointValue: number;
   tombInPlay?: boolean;
   canDrawSecret?: boolean;
+  /** Ways the player could still score this. */
+  scoringOpportunities?: ScoringOpportunity[] | null;
+  /** Whose Support for the Throne this is. */
+  supportColor?: string | null;
 };
+
+export type ScoringOpportunity = "STATUS_PHASE" | "IMPERIAL" | "WINNU_HERO";
 
 export type WebScoreBreakdown = {
   entries: ScoreBreakdownEntry[];
@@ -390,6 +396,8 @@ export type PlayerDataResponse = {
   objectives: Objectives;
   cardPool: CardPoolData;
   versionSchema?: number;
+  /** Language the game is played in, e.g. "en" or "ru". */
+  language?: string;
   gameRound: number;
   gameName: string;
   gameCustomName?: string;
@@ -872,6 +880,17 @@ export type Agenda = {
   againstEmoji?: string;
   mapText?: string;
   notes?: string;
+};
+
+/** Translated fields by component id. */
+export type ComponentTranslations = Record<string, Record<string, string>>;
+
+/** One language's names and rules texts, generated from the bot's data. */
+export type GameTranslations = {
+  /** Keyed by the bot's data folder, e.g. "technologies". */
+  components: Record<string, ComponentTranslations>;
+  /** File names, without extension, of tiles drawn with translated names. */
+  tileImages: string[];
 };
 
 export type Ability = {

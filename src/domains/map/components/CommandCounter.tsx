@@ -1,6 +1,7 @@
 import React from "react";
 import { cdnImage } from "@/entities/data/cdnImage";
 import { useFactionTokenImage } from "@/hooks/useFactionTokenImage";
+import { t } from "@/i18n";
 
 type CommandCounterProps = {
   colorAlias: string;
@@ -21,12 +22,12 @@ export const CommandCounter = ({
       <div style={{ position: "relative" }}>
         <img
           src={cdnImage(`/command_token/${type}_${colorAlias}.png`)}
-          alt={`${faction || type} ${type} token`}
+          alt={t("{faction} {type} token", { faction: faction || type, type })}
         />
         {faction && type === "command" && factionUrl && (
           <img
             src={factionUrl}
-            alt={`${faction} faction`}
+            alt={t("{faction} faction", { faction })}
             style={{
               position: "absolute",
               top: "50%",

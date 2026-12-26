@@ -14,6 +14,7 @@ import { cdnImage } from "@/entities/data/cdnImage";
 import { resolvePromissoryNoteText } from "@/entities/game/playerUtils";
 import { useGameData } from "@/state/useGameContext";
 import { PlayerHandData } from "@/shared/types/playerHand";
+import { type Message, msg, t } from "@/i18n";
 import { actionCardTiming } from "../actionCardTiming";
 import classes from "./SecretHand.module.css";
 
@@ -30,10 +31,10 @@ type Props = {
 
 type HandTab = "actions" | "secrets" | "notes";
 
-const TABS: { key: HandTab; label: string; tone: string }[] = [
-  { key: "actions", label: "Actions", tone: "var(--gd-red)" },
-  { key: "secrets", label: "Secrets", tone: "var(--gd-red)" },
-  { key: "notes", label: "Notes", tone: "var(--gd-cyan)" },
+const TABS: { key: HandTab; label: Message; tone: string }[] = [
+  { key: "actions", label: msg("Actions"), tone: "var(--gd-red)" },
+  { key: "secrets", label: msg("Secrets"), tone: "var(--gd-red)" },
+  { key: "notes", label: msg("Notes"), tone: "var(--gd-cyan)" },
 ];
 
 function idsFor(hand: PlayerHandData, tab: HandTab): string[] {
@@ -113,7 +114,7 @@ function SecretRow({ id }: { id: string }) {
       tone="var(--gd-red)"
       back={SECRET_BACK}
       name={secret.name}
-      tag={`${secret.phase} · ${secret.points} VP`}
+      tag={t("{phase} · {points} VP", { phase: secret.phase, points: secret.points })}
       text={secret.text}
     />
   );
@@ -173,10 +174,10 @@ const RENDERERS: Record<
   },
 };
 
-const EMPTY_COPY: Record<HandTab, string> = {
-  actions: "No action cards in hand",
-  secrets: "No unscored secret objectives",
-  notes: "No promissory notes",
+const EMPTY_COPY: Record<HandTab, Message> = {
+  actions: msg("No action cards in hand"),
+  secrets: msg("No unscored secret objectives"),
+  notes: msg("No promissory notes"),
 };
 
 /** The hand drawer: actions, secrets and notes on three tabs. */
@@ -189,35 +190,35 @@ export function SecretHand({
   const [tab, setTab] = useState<HandTab>("actions");
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
 
-  if (isLoading) return <p className={classes.state}>Loading hand…</p>;
-  if (error) return <p className={classes.state}>Failed to load hand data</p>;
-  if (!handData) return <p className={classes.state}>No cards in hand</p>;
+  if (isLoading) return <p className={classes.state}>{t("Loading hand…")}</p>;
+  if (error) return <p className={classes.state}>{t("Failed to load hand data")}</p>;
+  if (!handData) return <p className={classes.state}>{t("No cards in hand")}</p>;
 
   const ids = idsFor(handData, tab);
 
   return (
     <div className={classes.container}>
-      <div className={classes.tabs} role="tablist" aria-label="Your cards">
-        {TABS.map((t) => (
+      <div className={classes.tabs} role="tablist" aria-label={t("Your cards")}>
+        {TABS.map(({ key, label, tone }) => (
           <button
-            key={t.key}
+            key={key}
             type="button"
             role="tab"
-            aria-selected={tab === t.key}
+            aria-selected={tab === key}
             className={classes.tab}
-            style={{ "--hk": t.tone } as CSSProperties}
+            style={{ "--hk": tone } as CSSProperties}
             onClick={() => {
-              setTab(t.key);
+              setTab(key);
               setSelectedCard(null);
             }}
           >
-            {t.label}
-            <b>{idsFor(handData, t.key).length}</b>
+            {t(label)}
+            <b>{idsFor(handData, key).length}</b>
           </button>
         ))}
       </div>
       <div className={classes.content} role="tabpanel">
-        {ids.length === 0 && <p className={classes.state}>{EMPTY_COPY[tab]}</p>}
+        {ids.length === 0 && <p className={classes.state}>{t(EMPTY_COPY[tab])}</p>}
         <HandList
           tab={tab}
           ids={ids}

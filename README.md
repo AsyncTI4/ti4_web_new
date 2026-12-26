@@ -41,6 +41,7 @@ yarn tsc -p tsconfig.node.json --noEmit
 
 # Lint, build, and preview the production output
 yarn lint
+yarn check:i18n
 yarn build
 yarn preview
 ```
@@ -86,6 +87,23 @@ hand-maintained helpers such as `catalogs.ts`, `leaderPortraits.ts`, or `uiImage
 `src/entities/data/catalogs.ts` merges the generated system, planet, and leader
 catalogs with local supplements. Generated entries take precedence; supplements
 only fill IDs absent from the base catalogs.
+
+## Languages
+
+The site shows in English or Russian. It follows the `language` the bot sends for the
+open game, or the browser's language outside a game, unless the viewer picks one in the
+settings or the footer.
+
+- Wrap every text people read in `t("…")` from `@/i18n`; the English text is its own key.
+  Use `tn` for counted phrases and `tx` for sentences with elements inside. `t` runs while
+  rendering, so mark constants outside components with `msg("…")` and pass them to `t`
+  where they show. TypeScript rejects a `msg` that skips `t`.
+- Add the Russian to `src/i18n/messagesRu.ts`. A text without one shows in English.
+- `yarn check:i18n` lists texts without a translation and fails on mistakes such as a
+  lost placeholder or an unused entry.
+- Card texts and the list of tiles with Russian art come from the bot's generated
+  `src/entities/data/translationsRu.ts`. Don't edit it; change the bot's resources.
+- The music video calls the function `tr`, because `t` is the song's time there.
 
 ## Images and Icons
 

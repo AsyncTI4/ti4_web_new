@@ -3,6 +3,7 @@ import { cdnImage } from "@/entities/data/cdnImage";
 import { ACTION_CARD_BACK } from "@/entities/data/uiImages";
 import { FragmentsPool } from "@/domains/player/components/FragmentsPool";
 import { DebtTokens } from "@/domains/player/components/DebtTokens";
+import { t, tn } from "@/i18n";
 import styles from "./StoresStrip.module.css";
 
 type Props = {
@@ -38,36 +39,40 @@ export function StoresStrip({
 
   return (
     <div className={styles.strip}>
-      <span className={`${styles.sx} ${styles.tg}`} title={`${tradeGoods} trade goods`}>
+      <span className={`${styles.sx} ${styles.tg}`} title={tn(tradeGoods, "{count} trade good", "{count} trade goods")}>
         <img src="/tg.png" alt="" />
         <b className={tradeGoods === 0 ? styles.zero : undefined}>{tradeGoods}</b>
       </span>
-      <span className={styles.sx} title={`${comms} of ${commoditiesTotal ?? 0} commodities`}>
+      <span className={styles.sx} title={t("{comms} of {commoditiesTotal} commodities", { comms, commoditiesTotal: commoditiesTotal ?? 0 })}>
         <img src="/comms.png" alt="" />
         <b className={comms === 0 ? styles.zero : undefined}>
           {comms}
           <i>/{commoditiesTotal ?? 0}</i>
         </b>
       </span>
-      <span className={`${styles.sx} ${styles.card}`} title={`${acCount} action cards`}>
+      <span className={`${styles.sx} ${styles.card}`} title={tn(acCount, "{count} action card", "{count} action cards")}>
         <img src={ACTION_CARD_BACK} alt="" />
         <b>{acCount}</b>
       </span>
-      <span className={`${styles.sx} ${styles.card}`} title={`${pnCount} promissory notes`}>
+      <span className={`${styles.sx} ${styles.card}`} title={tn(pnCount, "{count} promissory note", "{count} promissory notes")}>
         <img src={cdnImage("/player_area/pa_cardbacks_pn.png")} alt="" />
         <b>{pnCount}</b>
       </span>
       {showCommandTokens && (
         <span
           className={`${styles.sx} ${styles.cc}`}
-          title={`${tacticalCC} tactic · ${fleetCC} fleet · ${strategicCC} strategy`}
+          title={t("{tactic} tactic · {fleet} fleet · {strategy} strategy", {
+            tactic: tacticalCC,
+            fleet: fleetCC,
+            strategy: strategicCC,
+          })}
         >
           {tacticalCC}
-          <em>T</em>
+          <em>{t("T")}</em>
           {fleetCC}
-          <em>F</em>
+          <em>{t("F")}</em>
           {strategicCC}
-          <em>S</em>
+          <em>{t("S")}</em>
         </span>
       )}
       <FragmentsPool fragments={fragments} />

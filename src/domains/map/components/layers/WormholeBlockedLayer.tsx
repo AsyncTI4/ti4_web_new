@@ -1,6 +1,7 @@
 import { useGameData } from "@/state/useGameContext";
 import { cdnImage } from "@/entities/data/cdnImage";
 import { getTileById } from "@/entities/lookup/systems";
+import { t } from "@/i18n";
 
 type Props = {
   systemId: string;
@@ -42,7 +43,7 @@ export function WormholeBlockedLayer({ systemId }: Props) {
         <img
           key={`${systemId}-wh-blocked-${index}`}
           src={cdnImage(`/tokens/${imageName}`)}
-          alt="Wormhole Blocked"
+          alt={t("Wormhole Blocked")}
           style={{
             position: "absolute",
             left: `${coord.x}px`,

@@ -41,6 +41,7 @@ import { MobileHandSheet } from "@/domains/game-shell/components/SecretHand";
 import { MobileEventsSheet } from "@/domains/game-shell/components/GameEventPanel";
 import { useSecretHandAccess } from "@/domains/game-shell/components/SecretHand/useSecretHandAccess";
 import { GameVersionBadge } from "@/domains/game-shell/components/GameVersionBadge";
+import { t } from "@/i18n";
 
 const REQUIRED_VERSION_SCHEMA = 5;
 
@@ -64,7 +65,7 @@ type TabContentProps = {
 function TabContent({ gameId, ready, isError, children }: TabContentProps) {
   if (ready) return <>{children}</>;
   if (isError) return <PlayerDataErrorAlert gameId={gameId} />;
-  return <MapViewportLoader label="Acquiring game state" />;
+  return <MapViewportLoader label={t("Acquiring game state")} />;
 }
 
 function GameMapContent({ pannable, onShowOldUI }: ContentProps) {
@@ -152,7 +153,7 @@ function GameMapContent({ pannable, onShowOldUI }: ContentProps) {
     <AppShell header={{ height: APP_HEADER_HEIGHT }}>
       <MapHeaderSwitch
         gameId={gameId}
-        buttonLabel="OLD UI"
+        buttonLabel={t("OLD UI")}
         onButtonClick={onShowOldUI}
         hideOnMobile
       >
@@ -185,7 +186,7 @@ function GameMapContent({ pannable, onShowOldUI }: ContentProps) {
                     leftSection={<Icon size={16} />}
                     visibleFrom={tab.visibleFrom}
                   >
-                    {tab.label}
+                    {t(tab.label)}
                   </Tabs.Tab>
                 );
               })}
@@ -262,10 +263,8 @@ function GameMapContent({ pannable, onShowOldUI }: ContentProps) {
       </AppShell.Main>
 
       {!!data?.unsupportedPositions.length && (
-        <Alert color="yellow" title="Map incomplete" className={classes.positionWarning}>
-          Some tiles or player areas cannot be drawn because their positions are
-          not supported yet: {data.unsupportedPositions.join(", ")}. Their game
-          data is preserved.
+        <Alert color="yellow" title={t("Map incomplete")} className={classes.positionWarning}>
+          {t("Some tiles or player areas cannot be drawn because their positions are not supported yet: {unsupportedPositions}. Their game data is preserved.", { unsupportedPositions: data.unsupportedPositions.join(", ") })}
         </Alert>
       )}
 

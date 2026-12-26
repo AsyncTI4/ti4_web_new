@@ -13,6 +13,7 @@ import { cdnImage } from "@/entities/data/cdnImage";
 import { ACTION_CARD_BACK } from "@/entities/data/uiImages";
 import type { PlayerHandData } from "@/shared/types/playerHand";
 import zoomClasses from "@/shared/ui/map/ZoomControls.module.css";
+import { t, tn } from "@/i18n";
 import classes from "./FloatingMapToolbar.module.css";
 
 type FloatingPanel = "events" | "cards";
@@ -50,7 +51,7 @@ function EventsButton({
   onClick: () => void;
 }) {
   const unread = useUnreadEventCount(gameId);
-  const label = unread > 0 ? `Events, ${unread} new` : "Events";
+  const label = unread > 0 ? t("Events, {unread} new", { unread }) : t("Events");
   return (
     <button
       type="button"
@@ -79,11 +80,11 @@ const FAN_BACKS = [
 ];
 
 function handSummary(hand: PlayerHandData | undefined): string {
-  if (!hand) return "Your hand";
+  if (!hand) return t("Your hand");
   const parts = [
-    `${hand.actionCards.length} actions`,
-    `${hand.secretObjectives.length} secrets`,
-    `${hand.promissoryNotes.length} notes`,
+    tn(hand.actionCards.length, "{count} action", "{count} actions"),
+    tn(hand.secretObjectives.length, "{count} secret", "{count} secrets"),
+    tn(hand.promissoryNotes.length, "{count} note", "{count} notes"),
   ];
   return parts.join(" · ");
 }
@@ -107,7 +108,7 @@ function HandButton({
       type="button"
       className={cx(classes.hand, open && classes.handOpen)}
       style={style}
-      aria-label="Your cards"
+      aria-label={t("Your cards")}
       aria-controls={panelId}
       aria-expanded={open}
       onClick={onClick}
@@ -122,7 +123,7 @@ function HandButton({
         ))}
       </span>
       <span className={classes.handText}>
-        <b>Your cards</b>
+        <b>{t("Your cards")}</b>
         <small>{handSummary(hand)}</small>
       </span>
     </button>
@@ -144,7 +145,7 @@ function PanelHeader({
       <div className={classes.panelHeaderEnd}>
         {children}
         <CloseButton
-          aria-label="Close panel"
+          aria-label={t("Close panel")}
           size="sm"
           className={classes.close}
           onClick={onClose}
@@ -267,7 +268,7 @@ export function FloatingMapToolbar({
             {renderedPanel === "cards" ? (
               <>
                 <PanelHeader
-                  title="Your cards"
+                  title={t("Your cards")}
                   onClose={() => setOpenPanel(null)}
                 />
                 <SecretHand
@@ -278,10 +279,10 @@ export function FloatingMapToolbar({
               </>
             ) : (
               <>
-                <PanelHeader title="Events" onClose={() => setOpenPanel(null)}>
+                <PanelHeader title={t("Events")} onClose={() => setOpenPanel(null)}>
                   <Switch
                     size="xs"
-                    label="Animated"
+                    label={t("Animated")}
                     checked={animateEventPreviews}
                     onChange={(event) =>
                       updateSettings({

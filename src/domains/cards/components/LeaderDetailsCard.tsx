@@ -1,8 +1,10 @@
 import { LeaderPortraitImage } from "@/shared/ui/LeaderPortraitImage";
 import { getLeaderById } from "@/entities/lookup/leaders";
+import { getLeaderTypeName } from "@/i18n/leaderTypes";
 import { DetailsCard } from "@/shared/ui/DetailsCard";
 import { getLeaderPortraitUrl } from "@/entities/lookup/leaderPortraits";
 import { useIsTwilightsFallMode } from "@/hooks/useIsTwilightsFallMode";
+import { t } from "@/i18n";
 
 type Props = {
   leaderId: string;
@@ -35,13 +37,13 @@ export function LeaderDetailsCard({ leaderId }: Props) {
     <DetailsCard width={340} color="green">
       <DetailsCard.Title
         title={displayName}
-        type={leaderData.type}
+        type={getLeaderTypeName(leaderData.type)}
         meta={[displayTitle]}
         icon={portrait}
       />
       {leaderData.unlockCondition && (
         <DetailsCard.Section
-          title="Unlocks"
+          title={t("Unlocks")}
           content={leaderData.unlockCondition}
         />
       )}
