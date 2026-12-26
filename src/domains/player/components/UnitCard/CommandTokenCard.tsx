@@ -1,4 +1,5 @@
 import { Image } from "@/ds";
+import { t } from "@/i18n";
 import styles from "./UnitCard.module.css";
 import { cdnImage } from "@/entities/data/cdnImage";
 import { BaseCard } from "./BaseCard";
@@ -25,7 +26,7 @@ export function CommandTokenCard({
   const colorAlias = getColorAlias(color);
   const factionUrl = useFactionTokenImage(faction);
   const tokenSrc = cdnImage(`/command_token/command_${colorAlias}.png`);
-  const tokenAlt = `${faction || "command"} command token`;
+  const tokenAlt = t("{faction} command token", { faction: faction || "command" });
 
   if (condensed) {
     return (
@@ -41,7 +42,7 @@ export function CommandTokenCard({
               <Image
                 {...lowPriorityImageProps}
                 src={factionUrl}
-                alt={`${faction} faction`}
+                alt={t("{faction} faction", { faction })}
                 style={{
                   position: "absolute",
                   top: "50%",
@@ -79,7 +80,7 @@ export function CommandTokenCard({
             <Image
               {...lowPriorityImageProps}
               src={factionUrl}
-              alt={`${faction} faction`}
+              alt={t("{faction} faction", { faction })}
               style={{
                 position: "absolute",
                 top: "50%",

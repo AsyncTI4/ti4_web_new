@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { IconPlus } from "@tabler/icons-react";
 import { ActionIcon, Button, Group, Popover, TextInput } from "@/ds";
+import { t } from "@/i18n";
 import classes from "./HeaderMenu.module.css";
 
 /**
@@ -47,8 +48,8 @@ export function OpenGameForm({
         <TextInput
           size="xs"
           autoFocus={autoFocus}
-          placeholder="Game id, e.g. fow696"
-          aria-label="Game id"
+          placeholder={t("Game id, e.g. fow696")}
+          aria-label={t("Game id")}
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
@@ -60,7 +61,7 @@ export function OpenGameForm({
           flex={fill ? 1 : undefined}
         />
         <Button type="submit" size="xs" disabled={!gameId}>
-          Open
+          {t("Open")}
         </Button>
       </Group>
     </form>
@@ -83,8 +84,8 @@ export function OpenGameButton() {
         <ActionIcon
           variant="subtle"
           size="md"
-          aria-label="Open a game by id"
-          title="Open a game by id"
+          aria-label={t("Open a game by id")}
+          title={t("Open a game by id")}
           className={classes.openGameButton}
           onClick={() => setOpened((o) => !o)}
         >

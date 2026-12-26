@@ -1,4 +1,5 @@
 import React from "react";
+import { t as tr } from "@/i18n";
 import { Fill } from "../lib/stage";
 import { Img } from "../lib/Img";
 import { SceneProps } from "./types";
@@ -82,8 +83,8 @@ export const V2Carrier: React.FC<SceneProps> = ({ t, from }) => {
   const fighters = [0, 1, 2, 3];
   return (
     <Panel t={t} from={from} accent="#5aa9ff" bg="radial-gradient(120% 100% at 30% 40%, #0f2350, #040817 70%)" tile="48_Void.png" tileFilter="hue-rotate(10deg) brightness(.8)"
-      card={<UnitCard t={t} title="CARRIER II" sub={`${G.hero.factionName.toUpperCase()} · HOME FLEET`} icon={G.hero.icon} accent="#5aa9ff" stats={[["COST", "3"], ["COMBAT", "9"], ["MOVE", "2"], ["CAPACITY", "6"]]}
-        rows={[{ label: "FIGHTERS", value: "4 / 4", at: W(8, 1) }, { label: "AWAKE", value: <Meter v={1 - sleep} color="#5aa9ff" />, at: W(8, 3) }, { label: "STATUS", value: sleep > 0.5 ? "ZZZ…" : "DROWSY", at: W(8, 5) }]} />}>
+      card={<UnitCard t={t} title={tr("CARRIER II")} sub={tr("{factionName} · HOME FLEET", { factionName: G.hero.factionName.toUpperCase() })} icon={G.hero.icon} accent="#5aa9ff" stats={[[tr("COST"), "3"], [tr("COMBAT"), "9"], [tr("MOVE"), "2"], [tr("CAPACITY"), "6"]]}
+        rows={[{ label: tr("FIGHTERS"), value: "4 / 4", at: W(8, 1) }, { label: tr("AWAKE"), value: <Meter v={1 - sleep} color="#5aa9ff" />, at: W(8, 3) }, { label: tr("STATUS"), value: sleep > 0.5 ? tr("ZZZ…") : tr("DROWSY"), at: W(8, 5) }]} />}>
       <div style={{ position: "absolute", left: 520, top: 450 }}>
         <Ship color={G.hero.color} unit="cv" scale={5} x={0} y={0} transform={`translateY(${Math.sin(t * 2) * 10}px) rotate(${Math.sin(t * 1.1) * 4 + sleep * 8}deg)`} glow="rgba(90,169,255,.6)" glowSize={20} />
         {fighters.map((i) => {
@@ -112,8 +113,8 @@ export const V2Dread: React.FC<SceneProps> = ({ t, from }) => {
   const days = t >= W(9, 7) ? 3 : t >= W(9, 6) ? 2 : t >= W(9, 2) ? 1 : 0;
   return (
     <Panel t={t} from={from} accent="#d6a35c" bg="radial-gradient(120% 100% at 30% 40%, #3a2a16, #0e0904 70%)" tile="50_Void.png" tileFilter={`sepia(${0.4 + dust * 0.5}) brightness(.85)`}
-      card={<UnitCard t={t} title="DREADNOUGHT" sub={`${G.hero.factionName.toUpperCase()} · SUSTAIN DAMAGE`} icon={G.hero.icon} accent="#d6a35c" stats={[["COST", "4"], ["COMBAT", "5"], ["MOVE", "1"], ["CAPACITY", "1"]]}
-        rows={[{ label: "DUST LEVEL", value: <Meter v={0.3 + dust * 0.67} color="#d6a35c" />, at: W(9, 2) }, { label: "DAYS IDLE", value: <span style={{ fontSize: 52 }}>{days}</span>, at: W(9, 4) }, { label: "LAST MOVED", value: "R1 · TUESDAY", at: W(9, 7) }]} />}>
+      card={<UnitCard t={t} title={tr("DREADNOUGHT")} sub={tr("{factionName} · SUSTAIN DAMAGE", { factionName: G.hero.factionName.toUpperCase() })} icon={G.hero.icon} accent="#d6a35c" stats={[[tr("COST"), "4"], [tr("COMBAT"), "5"], [tr("MOVE"), "1"], [tr("CAPACITY"), "1"]]}
+        rows={[{ label: tr("DUST LEVEL"), value: <Meter v={0.3 + dust * 0.67} color="#d6a35c" />, at: W(9, 2) }, { label: tr("DAYS IDLE"), value: <span style={{ fontSize: 52 }}>{days}</span>, at: W(9, 4) }, { label: tr("LAST MOVED"), value: tr("R1 · TUESDAY"), at: W(9, 7) }]} />}>
       <div style={{ position: "absolute", left: 520, top: 450 }}>
         <Ship color={G.hero.color} unit="dn" scale={5.2} x={0} y={0} transform={`rotate(${Math.sin(t * 0.8) * 2}deg)`} filter={`sepia(${dust * 0.85}) saturate(${1 - dust * 0.6}) brightness(${1 - dust * 0.15})`} />
         <svg style={{ position: "absolute", left: -230, top: -230, width: 200, height: 200, overflow: "visible", opacity: dust }} viewBox="0 0 200 200">
@@ -125,7 +126,7 @@ export const V2Dread: React.FC<SceneProps> = ({ t, from }) => {
           return <div key={i} style={{ position: "absolute", left: m.x, top: y, width: m.s, height: m.s, borderRadius: "50%", background: "rgba(230,210,170,.7)", opacity: dust * (0.4 + 0.6 * Math.sin(t * 3 + m.ph * 6) ** 2) }} />;
         })}
       </div>
-      <Stamp t={t} at={W(9, 6) - 0.04} text="3 DAYS" x={1010} y={190} size={110} rot={-8} color="#ffb347" />
+      <Stamp t={t} at={W(9, 6) - 0.04} text={tr("3 DAYS")} x={1010} y={190} size={110} rot={-8} color="#ffb347" />
     </Panel>
   );
 };
@@ -143,12 +144,12 @@ export const V2WarSun: React.FC<SceneProps> = ({ t, from }) => {
         <Ship color={G.hero.color} unit="ws" scale={4.2} x={0} y={0} heading={-135 + 180} transform={`translateY(${Math.sin(t * 7) * 3}px)`} glow="rgba(255,120,60,.8)" glowSize={24} />
         <svg style={{ position: "absolute", left: -10, top: -260, width: 120, height: 140, overflow: "visible", transform: `rotate(${-20 + Math.sin(t * 3) * 4}deg)` }} viewBox="0 0 120 140">
           <polygon points="60,0 115,130 5,130" fill="#f2f2f2" stroke="#333" strokeWidth={3} />
-          <text x={60} y={110} textAnchor="middle" fontFamily="Slider" fontSize={34} fill="#c0392b">R1</text>
+          <text x={60} y={110} textAnchor="middle" fontFamily={FONT.display} fontSize={34} fill="#c0392b">R1</text>
         </svg>
       </div>
-      <div style={{ position: "absolute", left: 330, top: 330, fontFamily: FONT.mono, fontSize: 30, color: "#ffb4a0", opacity: clamp((t - W(10, 3)) / 0.2), transform: "rotate(-8deg)" }}>↖ the corner</div>
+      <div style={{ position: "absolute", left: 330, top: 330, fontFamily: FONT.mono, fontSize: 30, color: "#ffb4a0", opacity: clamp((t - W(10, 3)) / 0.2), transform: "rotate(-8deg)" }}>{tr("↖ the corner")}</div>
       <div style={{ position: "absolute", right: 90, top: 300, display: "flex", gap: 22, alignItems: "center" }}>
-        {["ROUND 1", "ROUND 2", "ROUND 3"].map((r, i) => {
+        {[tr("ROUND 1"), tr("ROUND 2"), tr("ROUND 3")].map((r, i) => {
           const on = t >= rounds[i] - 0.02;
           const p = ease.outBack(clamp((t - rounds[i]) / 0.2), 2.5);
           return (
@@ -157,10 +158,10 @@ export const V2WarSun: React.FC<SceneProps> = ({ t, from }) => {
         })}
       </div>
       <div style={{ position: "absolute", right: 90, top: 460, width: 900, fontFamily: FONT.display, color: "#fff", fontSize: 92, lineHeight: 1, textAlign: "right", textShadow: "0 0 30px rgba(255,90,40,.6)", opacity: slide }}>
-        WAR SUN<div style={{ fontSize: 30, letterSpacing: "0.16em", color: "#ff9f80", marginTop: 14 }}>LOCATION: CORNER · SINCE: ROUND 1</div>
+        {tr("WAR SUN")}<div style={{ fontSize: 30, letterSpacing: "0.16em", color: "#ff9f80", marginTop: 14 }}>{tr("LOCATION: CORNER · SINCE: ROUND 1")}</div>
       </div>
       <div style={{ position: "absolute", right: 90, top: 680, display: "flex", alignItems: "center", gap: 16, fontFamily: FONT.mono, fontSize: 26, color: "#ffcfbf", opacity: clamp((t - W(10, 5)) / 0.2) }}>
-        <Img src={G.hero.icon} style={{ width: 48, height: 48 }} /> moves remaining this game: <b style={{ color: NEON.yellow }}>∞</b>
+        <Img src={G.hero.icon} style={{ width: 48, height: 48 }} />{" "}{tr("moves remaining this game:")}{" "}<b style={{ color: NEON.yellow }}>∞</b>
       </div>
     </Fill>
   );
@@ -187,7 +188,7 @@ export const V2EndTurn: React.FC<SceneProps> = ({ t, from }) => {
       <SparkleField t={t} seed={3} count={30} w={1800} h={1000} x={960} y={540} color="#bfffd8" size={14} intensity={after} />
       <div style={{ position: "absolute", left: 960, top: 470, transform: `translate(-50%,-50%) scale(${btnScale * (1 - clamp((t - danceAt + 0.2) / 0.3) * 0.45)}) translateY(${-clamp((t - danceAt + 0.2) / 0.3) * 380}px)` }}>
         <div style={{ fontFamily: FONT.discord, fontWeight: 700, fontSize: 130, color: "white", background: pressed ? "#1a6334" : "#248046", padding: "34px 110px", borderRadius: 26, letterSpacing: "0.02em", boxShadow: `0 ${pressed ? 4 : 18}px 0 #13482a, 0 0 ${60 + after * 120}px rgba(61,255,143,${0.35 + after * 0.4})`, whiteSpace: "nowrap" }}>
-          End Turn
+          {tr("End Turn")}
         </div>
       </div>
       <Shockwave t={t} at={hitAt} x={960} y={470} color={NEON.green} size={4} dur={0.7} width={18} />

@@ -1,4 +1,5 @@
 import React from "react";
+import { t as tr } from "@/i18n";
 import { Img } from "../lib/Img";
 import { DISCORD, botSrc } from "../lib/assets";
 import { G } from "../lib/game";
@@ -86,8 +87,8 @@ export const MessageView = React.memo(({ m, t, scale }: MessageProps) => {
         {!m.cont && (
           <div style={{ display: "flex", alignItems: "center", gap: 6 * scale, fontFamily: FONT.discord }}>
             <span style={{ color: m.color ?? DISCORD.header, fontWeight: 600, fontSize: 16 * scale }}>{m.author}</span>
-            {m.bot && <span style={{ background: DISCORD.blurple, color: "white", fontSize: 10 * scale, fontWeight: 700, padding: `${1 * scale}px ${5 * scale}px`, borderRadius: 3 * scale, lineHeight: 1.3 }}>APP</span>}
-            <span style={{ color: DISCORD.muted, fontSize: 12 * scale, marginLeft: 2 * scale }}>{m.time ?? "Today at 9:41 PM"}</span>
+            {m.bot && <span style={{ background: DISCORD.blurple, color: "white", fontSize: 10 * scale, fontWeight: 700, padding: `${1 * scale}px ${5 * scale}px`, borderRadius: 3 * scale, lineHeight: 1.3 }}>{tr("APP")}</span>}
+            <span style={{ color: DISCORD.muted, fontSize: 12 * scale, marginLeft: 2 * scale }}>{m.time ?? tr("Today at 9:41 PM")}</span>
           </div>
         )}
         <div style={{ color: DISCORD.text, fontFamily: FONT.discord, fontSize: 16 * scale, lineHeight: 1.375, marginTop: 2 * scale }}>{m.text}</div>
@@ -108,7 +109,7 @@ export const TypingIndicator: React.FC<{ t: number; name: string; scale: number 
         <div key={i} style={{ width: 6 * scale, height: 6 * scale, borderRadius: "50%", background: DISCORD.text, opacity: 0.4 + 0.6 * Math.max(0, Math.sin(t * 9 - i * 0.9)), transform: `translateY(${-Math.max(0, Math.sin(t * 9 - i * 0.9)) * 3 * scale}px)` }} />
       ))}
     </div>
-    <span><b>{name}</b> is typing…</span>
+    <span><b>{name}</b>{" "}{tr("is typing…")}</span>
   </div>
 );
 
@@ -172,7 +173,7 @@ export const DiscordWindow: React.FC<WindowProps> = ({ t, scale = 1.6, width, he
               <div style={{ padding: `${16 * scale}px ${16 * scale}px ${10 * scale}px` }}>
                 <Avatar src={dmIntro.avatar} size={80 * scale} bg="#2b2d31" />
                 <div style={{ color: DISCORD.header, fontWeight: 700, fontSize: 28 * scale, marginTop: 8 * scale }}>{title}</div>
-                <div style={{ color: DISCORD.muted, fontSize: 14 * scale, marginTop: 4 * scale }}>This is the beginning of your direct message history with <b style={{ color: DISCORD.text }}>{title}</b>.</div>
+                <div style={{ color: DISCORD.muted, fontSize: 14 * scale, marginTop: 4 * scale }}>{tr("This is the beginning of your direct message history with")}{" "}<b style={{ color: DISCORD.text }}>{title}</b>.</div>
                 <div style={{ height: 1, background: "#3f4147", margin: `${14 * scale}px 0 ${4 * scale}px` }} />
               </div>
             )}
@@ -182,14 +183,14 @@ export const DiscordWindow: React.FC<WindowProps> = ({ t, scale = 1.6, width, he
         <div style={{ padding: `0 ${16 * scale}px ${8 * scale}px`, flex: "none" }}>
           <div style={{ height: 44 * scale, borderRadius: 8 * scale, background: DISCORD.input, display: "flex", alignItems: "center", padding: `0 ${16 * scale}px`, color: "#6d6f78", fontSize: 15 * scale }}>
             <span style={{ width: 24 * scale, height: 24 * scale, borderRadius: "50%", background: "#b5bac1", color: DISCORD.input, display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 800, marginRight: 14 * scale, fontSize: 18 * scale }}>+</span>
-            {inputPlaceholder ?? `Message ${variant === "dm" ? "@" : "#"}${title}`}
+            {inputPlaceholder ?? tr("Message {mention}", { mention: `${variant === "dm" ? "@" : "#"}${title}` })}
           </div>
           <div style={{ height: 24 * scale, paddingTop: 2 * scale }}>{typing && t >= typing.from && t < typing.to && <TypingIndicator t={t} name={typing.name} scale={scale} />}</div>
         </div>
       </div>
       {members && (
         <div style={{ width: memberW, background: DISCORD.sidebar, flex: "none", padding: `${18 * scale}px ${8 * scale}px` }}>
-          <div style={{ color: DISCORD.muted, fontSize: 11 * scale, fontWeight: 700, padding: `0 ${8 * scale}px ${8 * scale}px` }}>PLAYERS — {members.length}</div>
+          <div style={{ color: DISCORD.muted, fontSize: 11 * scale, fontWeight: 700, padding: `0 ${8 * scale}px ${8 * scale}px` }}>{tr("PLAYERS — {count}", { count: members.length })}</div>
           {members.map((mb) => (
             <div key={mb.name} style={{ display: "flex", alignItems: "center", gap: 12 * scale, padding: `${5 * scale}px ${8 * scale}px`, opacity: mb.status === "offline" ? 0.4 : 1 }}>
               <Avatar src={mb.avatar} size={32 * scale} status={mb.status} ring={DISCORD.sidebar} bg="#111" />
@@ -209,7 +210,7 @@ export const DiscordWindow: React.FC<WindowProps> = ({ t, scale = 1.6, width, he
 export const BannerEmbed: React.FC<{ art: string; title: string; sub: string; scale: number }> = ({ art, title, sub, scale }) => (
   <div style={{ position: "relative", width: 420 * scale, height: 272 * scale, borderRadius: 8 * scale, overflow: "hidden", marginTop: 6 * scale }}>
     <Img src={botSrc(art)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-    <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18 * scale, fontFamily: "Slider", color: "white", WebkitTextStroke: `${3 * scale}px #000`, paintOrder: "stroke fill", textShadow: `0 ${3 * scale}px ${8 * scale}px rgba(0,0,0,.8)` }}>
+    <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18 * scale, fontFamily: FONT.display, color: "white", WebkitTextStroke: `${3 * scale}px #000`, paintOrder: "stroke fill", textShadow: `0 ${3 * scale}px ${8 * scale}px rgba(0,0,0,.8)` }}>
       <div style={{ fontSize: 44 * scale, letterSpacing: "0.04em" }}>{title}</div>
       <div style={{ fontSize: 26 * scale, letterSpacing: "0.04em" }}>{sub}</div>
     </div>

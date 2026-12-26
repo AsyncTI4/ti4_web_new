@@ -7,18 +7,20 @@ import "./styles/overlays.css";
 import "./styles/mobile.css";
 import "./styles/zIndexVariables.css";
 
-import React from "react";
+import React, { useSyncExternalStore } from "react";
 import ReactDOM from "react-dom/client";
 import {
   createBrowserRouter,
   RouterProvider,
   Navigate,
+  matchPath,
   useParams,
 } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import LoginPage, { loginLoader } from "./pages/LoginPage";
 import LandingPage from "./pages/LandingPage/LandingPage";
 import MapTogglePage from "./pages/MapTogglePage";
+import { LanguageRoot } from "./i18n/LanguageRoot";
 import { isMobileDevice } from "./utils/isTouchDevice";
 import { getPortalRoot } from "./ds";
 import { scheduleMusicVideoPrefetch } from "./domains/music-video";
@@ -115,13 +117,32 @@ function printConsoleSignature() {
 
 printConsoleSignature();
 
+const gameIdOnScreen = () => {
+  const { pathname } = router.state.location;
+  return (
+    matchPath("/game/:mapid", pathname) ??
+    matchPath("/embed/:mapid/map-only", pathname)
+  )?.params.mapid;
+};
+
+const subscribeToRouter = (onChange: () => void) => router.subscribe(onChange);
+
+function App() {
+  const gameId = useSyncExternalStore(subscribeToRouter, gameIdOnScreen);
+  return (
+    <LanguageRoot gameId={gameId}>
+      <RouterProvider router={router} />
+    </LanguageRoot>
+  );
+}
+
 const root = ReactDOM.createRoot(
   document.getElementById("root") as HTMLElement,
 );
 root.render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <App />
     </QueryClientProvider>
   </React.StrictMode>,
 );

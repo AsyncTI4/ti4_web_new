@@ -2,6 +2,7 @@ import { Image } from "@/ds";
 import { cdnImage } from "@/entities/data/cdnImage";
 import { getActionCard } from "@/entities/lookup/actionCards";
 import { DetailsCard } from "@/shared/ui/DetailsCard";
+import { t } from "@/i18n";
 import classes from "./PlanetAbilityDetailsCard.module.css";
 
 type Props = {
@@ -19,7 +20,7 @@ export function PlanetActionCardsSection({ actionCards = [] }: Props) {
 
   return (
     <DetailsCard.Section
-      title="Action cards"
+      title={t("Action cards")}
       content={
         <div className={classes.cards}>
           {[...counts].map(([alias, count]) => {
@@ -28,7 +29,7 @@ export function PlanetActionCardsSection({ actionCards = [] }: Props) {
               <span key={alias} className={classes.cardRow}>
                 <Image
                   src={cdnImage("/player_area/cardback_action.jpg")}
-                  alt={`Action card ${cardLabel}`}
+                  alt={t("Action card {cardLabel}", { cardLabel })}
                   w={18}
                   h={12}
                 />

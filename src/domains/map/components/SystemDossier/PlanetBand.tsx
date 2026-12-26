@@ -15,6 +15,8 @@ import { getAttachmentData } from "@/entities/lookup/attachments";
 import { getAttachmentModifiers } from "@/entities/game/planets";
 import type { Tile, TilePlanet } from "@/entities/game/types";
 import { useGameData } from "@/state/useGameContext";
+import { t } from "@/i18n";
+import { getSpecialtyName, getTraitsLabel } from "@/i18n/planetTerms";
 import { buildGroundBattleUrl } from "./battleCalcLink";
 import { summarizeZone } from "./fleetMath";
 import { anomaliesInOrNextTo } from "@/entities/game/anomalies";
@@ -61,16 +63,10 @@ function planetTraits(planet: PlanetData): PlanetTrait[] {
   return mergePlanetTraits(planet.planetType ? [planet.planetType] : null);
 }
 
-const TRAIT_LABEL: Record<PlanetTrait, string> = {
-  cultural: "Cultural",
-  hazardous: "Hazardous",
-  industrial: "Industrial",
-};
-
 /** The trait icon names the planet type when clicked or tapped. */
 function TraitBadge({ traits }: { traits: PlanetTrait[] }) {
   const [opened, setOpened] = useState(false);
-  const label = `${traits.map((trait) => TRAIT_LABEL[trait]).join(" / ")} planet`;
+  const label = getTraitsLabel(traits);
   return (
     <Popover opened={opened} onChange={setOpened} position="top" withArrow>
       <Popover.Target>
@@ -95,10 +91,10 @@ function attachmentEffects(
   data: NonNullable<ReturnType<typeof getAttachmentData>>,
 ): string {
   return [
-    data.resourcesModifier ? `+${data.resourcesModifier}R` : null,
-    data.influenceModifier ? `+${data.influenceModifier}I` : null,
+    data.resourcesModifier ? t("+{count}R", { count: data.resourcesModifier }) : null,
+    data.influenceModifier ? t("+{count}I", { count: data.influenceModifier }) : null,
     data.techSpeciality?.length
-      ? data.techSpeciality.join("/").toLowerCase()
+      ? data.techSpeciality.map(getSpecialtyName).join("/")
       : null,
   ]
     .filter(Boolean)
@@ -133,7 +129,7 @@ function LegendaryAbility({ planet }: { planet: PlanetData }) {
         <span className={styles.legendCore}>
           <img src={cdnImage("/planet_cards/pc_legendary_rdy.png")} alt="" />
         </span>
-        {planet.legendaryAbilityName ?? "Legendary ability"}
+        {planet.legendaryAbilityName ?? t("Legendary ability")}
       </span>
       <p>{planet.legendaryAbilityText}</p>
     </div>
@@ -222,10 +218,10 @@ export function PlanetBand({
           ))}
         </span>
         {planetTile.planetaryShield && (
-          <span className={styles.tag}>Shield</span>
+          <span className={styles.tag}>{t("Shield")}</span>
         )}
         {planetTile.exhausted && (
-          <span className={cx(styles.tag, styles.tagWarn)}>Exhausted</span>
+          <span className={cx(styles.tag, styles.tagWarn)}>{t("Exhausted")}</span>
         )}
         <span className={styles.headEnd}>
           <Balance sides={sides} helpers={helpers} />
@@ -237,7 +233,9 @@ export function PlanetBand({
           )}
           <CalcLink
             url={calcUrl}
-            title={`Ground combat on ${planet.name} in the battle calculator`}
+            title={t("Ground combat on {planet} in the battle calculator", {
+              planet: planet.name,
+            })}
           />
         </span>
       </header>

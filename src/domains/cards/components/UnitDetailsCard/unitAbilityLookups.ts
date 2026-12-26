@@ -2,20 +2,21 @@ import { getUnitData } from "@/entities/lookup/units";
 import { getTechData } from "@/entities/lookup/tech";
 import type { PlayerData, Unit } from "@/entities/data/types";
 import { isPlayAreaUnitUpgrade } from "@/entities/game/unitModifiers";
+import { msg } from "@/i18n";
 
 export const DICE_ABILITIES = [
   {
-    label: "Anti-Fighter Barrage",
+    label: msg("Anti-Fighter Barrage"),
     hitsOn: "afbHitsOn",
     dieCount: "afbDieCount",
   },
   {
-    label: "Bombardment",
+    label: msg("Bombardment"),
     hitsOn: "bombardHitsOn",
     dieCount: "bombardDieCount",
   },
   {
-    label: "Space Cannon",
+    label: msg("Space Cannon"),
     hitsOn: "spaceCannonHitsOn",
     dieCount: "spaceCannonDieCount",
   },

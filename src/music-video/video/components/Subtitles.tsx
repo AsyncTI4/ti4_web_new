@@ -3,6 +3,7 @@ import { LINES, Line, kick } from "../lib/timing";
 import { clamp, ease, hash } from "../lib/math";
 import { FONT } from "../lib/fonts";
 import { NEON } from "../lib/assets";
+import { translatedLyric } from "../lib/lyrics";
 
 /** Visible window for each line: from just before its first word until the next line takes over. */
 const WINDOWS = LINES.map((ln, i) => {
@@ -20,9 +21,20 @@ export const Subtitles: React.FC<{ t: number }> = ({ t }) => {
   const exitP = clamp((t - win.end) / 0.16);
   const bandIn = clamp((t - win.start) / 0.2) * (1 - exitP);
   const band = <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 300, background: "linear-gradient(180deg, transparent, rgba(2,3,10,0.62) 70%, rgba(2,3,10,0.78))", opacity: bandIn, zIndex: 49, pointerEvents: "none" }} />;
-  if (line.section.startsWith("verse")) return <>{band}<RapLine line={line} t={t} exitP={exitP} index={idx} /></>;
-  if (line.section.startsWith("chorus")) return <>{band}<SungLine line={line} t={t} exitP={exitP} enterAt={win.start} /></>;
-  return <>{band}<SpokenLine line={line} t={t} exitP={exitP} /></>;
+  const translation = <Translation text={translatedLyric(idx)} opacity={bandIn} />;
+  if (line.section.startsWith("verse")) return <>{band}<RapLine line={line} t={t} exitP={exitP} index={idx} />{translation}</>;
+  if (line.section.startsWith("chorus")) return <>{band}<SungLine line={line} t={t} exitP={exitP} enterAt={win.start} />{translation}</>;
+  return <>{band}<SpokenLine line={line} t={t} exitP={exitP} />{translation}</>;
+};
+
+/** What the line means, under the English that is sung. */
+const Translation: React.FC<{ text: string | null; opacity: number }> = ({ text, opacity }) => {
+  if (!text) return null;
+  return (
+    <div style={{ position: "absolute", left: 120, right: 120, bottom: 20, zIndex: 50, textAlign: "center", fontFamily: FONT.text, fontWeight: 600, fontSize: 34, lineHeight: 1.2, color: "#e8ecff", textShadow: "0 2px 0 #000, 0 0 12px #000", opacity, pointerEvents: "none" }}>
+      {text}
+    </div>
+  );
 };
 
 const wrap: React.CSSProperties = {

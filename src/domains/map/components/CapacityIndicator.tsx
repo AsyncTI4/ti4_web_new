@@ -4,6 +4,7 @@ import {
   CAPACITY_INDICATOR_HEIGHT,
   CAPACITY_INDICATOR_WIDTH,
 } from "@/entities/positioning/constants";
+import { t } from "@/i18n";
 import classes from "./CapacityIndicator.module.css";
 
 type Props = {
@@ -14,8 +15,8 @@ type Props = {
 
 export function CapacityIndicator({ x, y, capacity }: Props) {
   const ignoredLabel =
-    capacity.ignored > 0 ? `; ${capacity.ignored} units ignored` : "";
-  const label = `${capacity.used} of ${capacity.total} capacity used${ignoredLabel}`;
+    capacity.ignored > 0 ? t("; {ignored} units ignored", { ignored: capacity.ignored }) : "";
+  const label = t("{used} of {total} capacity used{ignoredLabel}", { used: capacity.used, total: capacity.total, ignoredLabel });
   const valueLength = `${capacity.used}/${capacity.total}`.length;
   let valueSizeClass = "";
   if (valueLength >= 5) valueSizeClass = classes.denseValue;

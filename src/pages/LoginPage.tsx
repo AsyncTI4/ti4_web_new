@@ -4,6 +4,7 @@ import { getBotApiUrl, toLocalUser, type LoginResponse } from "@/api/auth";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { PageShell } from "@/layout/PageShell";
 import { AuthPrompt } from "@/domains/auth/AuthPrompt";
+import { t } from "@/i18n";
 
 type LoginLoaderData = {
   error: string;
@@ -40,22 +41,22 @@ export async function loginLoader(
     setLocalUser(toLocalUser(data));
     return redirect("/");
   } catch {
-    return { error: "Login failed. Please try again." };
+    return { error: t("Login failed. Please try again.") };
   }
 }
 
 function LoginPage() {
-  useDocumentTitle("Log in · AsyncTI4");
+  useDocumentTitle(t("Log in · AsyncTI4"));
   const loaderData = useLoaderData() as LoginLoaderData | null;
 
   return (
     <PageShell footer>
       <AuthPrompt
         withBrand
-        title="Log in to see your games"
-        body="Your dashboard, settings and seat highlights need your Discord account."
+        title={t("Log in to see your games")}
+        body={t("Your dashboard, settings and seat highlights need your Discord account.")}
         error={loaderData?.error}
-        buttonLabel={loaderData?.error ? "Try again with Discord" : undefined}
+        buttonLabel={loaderData?.error ? t("Try again with Discord") : undefined}
       />
     </PageShell>
   );

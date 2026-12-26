@@ -3,6 +3,7 @@ import type { TilePlanet } from "@/entities/game/types";
 import type { Planet } from "@/entities/data/types";
 import { getPlanetTraitIconSrc, type PlanetTrait } from "@/entities/game/planetTraits";
 import type { AttachmentModifiers } from "@/entities/game/planets";
+import { inEnglish } from "@/i18n/englishGameData";
 import { TECH_SKIP_IMAGES, type TechType } from "@/shared/ui/TechSkipIcon";
 
 const VALID_CSS_TYPES = new Set([
@@ -19,10 +20,8 @@ const STACKED_ICON_GAP = 1;
 const STACKED_ICON_PADDING = 1;
 
 export function isOceanicPlanet(planetId: string, planetData: Planet): boolean {
-  return (
-    planetId.startsWith("ocean") ||
-    (planetData.shortName ?? planetData.name) === "Deep Abyss"
-  );
+  const { name, shortName } = inEnglish(planetData);
+  return planetId.startsWith("ocean") || (shortName ?? name) === "Deep Abyss";
 }
 
 export function planetCssType(

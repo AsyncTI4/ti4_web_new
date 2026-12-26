@@ -2,6 +2,7 @@ import cx from "clsx";
 import { Box } from "@/ds";
 import type { PlayerData, LawInPlay } from "@/entities/data/types";
 import { LawCard } from "@/domains/objectives/components/LawsInPlay";
+import { t } from "@/i18n";
 import styles from "./PublicObjectives.module.css";
 
 type Props = {
@@ -20,7 +21,7 @@ export function LawsPanel({ laws, playerData, standalone = false, className }: P
   return (
     <Box className={cx(standalone && styles.board, styles.laws, className)}>
       <span className={styles.lawsTitle}>
-        Laws in play
+        {t("Laws in play")}
         <small className={styles.lawsCount}>{laws.length}</small>
       </span>
       {laws.length > 0 ? (
@@ -30,7 +31,7 @@ export function LawsPanel({ laws, playerData, standalone = false, className }: P
           ))}
         </Box>
       ) : (
-        <span className={styles.noLaws}>No laws in play</span>
+        <span className={styles.noLaws}>{t("No laws in play")}</span>
       )}
     </Box>
   );

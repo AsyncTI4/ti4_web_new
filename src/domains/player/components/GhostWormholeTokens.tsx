@@ -1,5 +1,6 @@
 import { cdnImage } from "@/entities/data/cdnImage";
 import { getTokenImagePath } from "@/entities/lookup/tokens";
+import { t } from "@/i18n";
 import {
   type TokenDescriptor,
   StackedTokenStrip,
@@ -16,7 +17,7 @@ export function GhostWormholeTokens({ wormholeIds }: Props) {
     acc.push({
       key: `${wormholeId}-${index}`,
       src: cdnImage(tokenPath),
-      alt: `${wormholeId} Token`,
+      alt: t("{wormholeId} Token", { wormholeId }),
     });
     return acc;
   }, []);

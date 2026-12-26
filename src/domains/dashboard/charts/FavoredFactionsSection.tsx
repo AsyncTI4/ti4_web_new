@@ -7,6 +7,7 @@ import {
   TooltipComponent,
 } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
+import { t, tn } from "@/i18n";
 import type { FavoredFaction } from "../types";
 import { CircularFactionIcon } from "@/shared/ui/CircularFactionIcon/CircularFactionIcon";
 import { DashBox } from "../DashboardParts";
@@ -48,7 +49,7 @@ export function FavoredFactionsSection({ factions }: Props) {
     },
     series: [
       {
-        name: "Games",
+        name: t("Games"),
         type: "bar",
         data: gamesData,
         itemStyle: {
@@ -59,7 +60,7 @@ export function FavoredFactionsSection({ factions }: Props) {
         barGap: "10%",
       },
       {
-        name: "Wins",
+        name: t("Wins"),
         type: "bar",
         data: winsData,
         itemStyle: {
@@ -72,7 +73,7 @@ export function FavoredFactionsSection({ factions }: Props) {
   };
 
   return (
-    <DashBox label="Most played factions" meta={`${factions.length} factions`}>
+    <DashBox label={t("Most played factions")} meta={tn(factions.length, "{count} faction", "{count} factions")}>
       <div className={classes.chartWrap}>
         <ReactEChartsCore
           echarts={echarts}
@@ -85,10 +86,10 @@ export function FavoredFactionsSection({ factions }: Props) {
         <table className={classes.dataTable}>
           <thead>
             <tr>
-              <th>Faction</th>
-              <th className={classes.alignRight}>Games</th>
-              <th className={classes.alignRight}>Wins</th>
-              <th className={classes.alignRight}>Win %</th>
+              <th>{t("Faction")}</th>
+              <th className={classes.alignRight}>{t("Games")}</th>
+              <th className={classes.alignRight}>{t("Wins")}</th>
+              <th className={classes.alignRight}>{t("Win %")}</th>
             </tr>
           </thead>
           <tbody>

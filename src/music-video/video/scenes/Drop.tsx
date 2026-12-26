@@ -1,4 +1,5 @@
 import React from "react";
+import { t as tr } from "@/i18n";
 import { Fill, useBleed } from "../lib/stage";
 import { Img } from "../lib/Img";
 import { SceneProps } from "./types";
@@ -235,7 +236,7 @@ export const Breakdown: React.FC<SceneProps> = ({ t, from }) => {
       {PINGS.map((p, i) => (
         <React.Fragment key={i}>
           {t >= p && <PingChip t={t} at={p} text={G.mention} x={[1340, 1420, 1250][i]} y={[260, 470, 720][i]} count={[47, 48, 49][i]} size={[0.55, 0.75, 1.0][i] * (1 - zoomIn)} rot={[6, -5, 3][i]} />}
-          {t >= p && <div style={{ position: "absolute", left: [1340, 1420, 1250][i], top: [180, 390, 620][i] - 60, transform: `translateX(-50%) scale(${ease.outBack(clamp((t - p) / 0.2), 3)})`, fontFamily: FONT.mono, fontSize: [34, 46, 64][i], color: "#ffd0d4", opacity: Math.exp(-(t - p) * 1.5) * (1 - zoomIn), letterSpacing: "0.2em" }}>{i === 2 ? "PING" : "ping"}</div>}
+          {t >= p && <div style={{ position: "absolute", left: [1340, 1420, 1250][i], top: [180, 390, 620][i] - 60, transform: `translateX(-50%) scale(${ease.outBack(clamp((t - p) / 0.2), 3)})`, fontFamily: FONT.mono, fontSize: [34, 46, 64][i], color: "#ffd0d4", opacity: Math.exp(-(t - p) * 1.5) * (1 - zoomIn), letterSpacing: "0.2em" }}>{i === 2 ? tr("PING") : "ping"}</div>}
         </React.Fragment>
       ))}
       <Fill style={{ background: "radial-gradient(ellipse at 50% 50%, transparent 30%, rgba(0,0,0,.85))", opacity: dim }} />

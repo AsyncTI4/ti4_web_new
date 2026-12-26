@@ -8,6 +8,7 @@ import {
   ObjectShell,
 } from "@/domains/player/components/silhouettes/ObjectShell";
 import { searchKey } from "@/domains/search/searchKeys";
+import { t } from "@/i18n";
 import styles from "./ScoredSecret.module.css";
 
 type Props = {
@@ -35,8 +36,8 @@ export function ScoredSecret({
   const shell = (
     <ObjectShell
       className={styles.secret}
-      state={variant === "scored" ? undefined : "unscored"}
-      label={variant === "scored" ? secretName : `${secretName} (not scored)`}
+      state={variant === "scored" ? undefined : t("unscored")}
+      label={variant === "scored" ? secretName : t("{secretName} (not scored)", { secretName })}
       onClick={handleClick}
       searchKey={searchKey("secret", secretId)}
     >

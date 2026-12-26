@@ -8,6 +8,7 @@ import { UnitDetailsCard } from "@/domains/cards/components/UnitDetailsCard";
 import { SmoothPopover } from "@/shared/ui/SmoothPopover";
 import InfluenceIcon from "@/shared/ui/InfluenceIcon";
 import { lookupUnit } from "@/entities/lookup/units";
+import { t, tn } from "@/i18n";
 import { MapTile } from "../MapTile";
 import { FactionIcon } from "@/shared/ui/FactionIcon";
 import { cdnImage } from "@/entities/data/cdnImage";
@@ -120,8 +121,8 @@ function NavigationBand({ features }: { features: SystemFeature[] }) {
   return (
     <section className={styles.zone} data-z="nav">
       <header className={styles.zoneHead}>
-        <span className={styles.alt}>Navigation</span>
-        <span className={styles.lbl}>Rules in force</span>
+        <span className={styles.alt}>{t("Navigation")}</span>
+        <span className={styles.lbl}>{t("Rules in force")}</span>
       </header>
       {features.map((feature) => (
         <div key={feature.id} className={styles.feature}>
@@ -143,7 +144,7 @@ function ActivatedBy({ factions }: { factions: string[] }) {
   if (factions.length === 0) return null;
   return (
     <span className={styles.activated}>
-      Activated
+      {t("Activated")}
       {factions.map((faction) => (
         <FactionIcon key={faction} faction={faction} w={13} h={13} />
       ))}
@@ -195,20 +196,20 @@ function SpaceBand({
   return (
     <section className={styles.zone} data-z="space">
       <header className={styles.zoneHead}>
-        <span className={styles.alt}>Orbit</span>
+        <span className={styles.alt}>{t("Orbit")}</span>
         <span className={styles.lbl}>
-          {sides ? "Space combat" : "Space area"}
+          {sides ? t("Space combat") : t("Space area")}
         </span>
         <ActivatedBy factions={tile.commandCounters} />
         <span className={styles.headEnd}>
           <Balance sides={sides} helpers={helpers} />
           <CalcLink
             url={calcUrl}
-            title="Space combat here in the battle calculator"
+            title={t("Space combat here in the battle calculator")}
           />
         </span>
       </header>
-      {empty && <div className={styles.empty}>No ships in the system</div>}
+      {empty && <div className={styles.empty}>{t("No ships in the system")}</div>}
       {ordered.map((summary) => (
         <ForceRow
           key={summary.faction}
@@ -347,7 +348,7 @@ function SystemFacts({
   return (
     <dl className={styles.facts}>
       <div>
-        <dt>Resources</dt>
+        <dt>{t("Resources")}</dt>
         <dd>
           <EconomicFigure
             icon={<Image src={RESOURCE_IMAGE} w={14} h={14} />}
@@ -357,7 +358,7 @@ function SystemFacts({
         </dd>
       </div>
       <div>
-        <dt>Influence</dt>
+        <dt>{t("Influence")}</dt>
         <dd>
           <EconomicFigure
             icon={<InfluenceIcon size={14} />}
@@ -367,17 +368,17 @@ function SystemFacts({
         </dd>
       </div>
       <div>
-        <dt>Anomaly</dt>
+        <dt>{t("Anomaly")}</dt>
         <dd
           className={cx(anomalies.length === 0 && styles.nil, styles.textFact)}
         >
-          {anomalies.length > 0 ? anomalies.join(", ") : "none"}
+          {anomalies.length > 0 ? anomalies.join(", ") : t("none")}
         </dd>
       </div>
       <div>
-        <dt>Wormhole</dt>
+        <dt>{t("Wormhole")}</dt>
         <dd className={cx(wormholes.length === 0 && styles.nil)}>
-          {wormholes.length > 0 ? wormholes.join(" ") : "none"}
+          {wormholes.length > 0 ? wormholes.join(" ") : t("none")}
         </dd>
       </div>
     </dl>
@@ -457,14 +458,23 @@ function SystemBattleLinks({
         rel="noopener noreferrer"
         title={
           versus
-            ? `Open ti4calc.leviatas.com with ${helpers.displayName(attacker)} attacking ${helpers.displayName(faction)}, ships and ground forces`
-            : `Open ti4calc.leviatas.com with all of ${helpers.displayName(faction)}'s ships and ground forces here set as the defender`
+            ? t(
+                "Open ti4calc.leviatas.com with {attacker} attacking {defender}, ships and ground forces",
+                {
+                  attacker: helpers.displayName(attacker),
+                  defender: helpers.displayName(faction),
+                },
+              )
+            : t(
+                "Open ti4calc.leviatas.com with all of {faction}'s ships and ground forces here set as the defender",
+                { faction: helpers.displayName(faction) },
+              )
         }
       >
         <IconSwords size={13} aria-hidden />
-        Battle calc
+        {t("Battle calc")}
         {versus && <FactionIcon faction={attacker} w={14} h={14} />}
-        {versus && <span className={styles.versus}>vs</span>}
+        {versus && <span className={styles.versus}>{t("vs")}</span>}
         <FactionIcon faction={faction} w={14} h={14} />
       </a>
     );
@@ -526,19 +536,20 @@ export function SystemDossier({
   const attacker = findAttacker(tile, gameState, gameData?.playerData ?? []);
   const [sheetUnit, setSheetUnit] = useState<SheetUnit | null>(null);
   const systemName =
-    getTileById(tile.systemId)?.name || `System ${tile.systemId}`;
+    getTileById(tile.systemId)?.name ||
+    t("System {id}", { id: tile.systemId });
   const planetIds = orderedPlanetIds(tile);
   const pdsInRange = gameData?.pdsByTile?.[tile.position];
   const pdsCount = (pdsInRange ?? []).reduce((n, pds) => n + pds.count, 0);
   const features = getSystemFeatures(tile, gameData?.tiles ?? {});
   const contested = contestedZones(tile, helpers);
   const subline = [
-    `System ${tile.systemId}`,
-    `position ${tile.position}`,
+    t("System {id}", { id: tile.systemId }),
+    t("position {position}", { position: tile.position }),
     planetIds.length > 0
-      ? `${planetIds.length} planet${planetIds.length === 1 ? "" : "s"}`
+      ? tn(planetIds.length, "{count} planet", "{count} planets")
       : null,
-    pdsCount > 0 ? `${pdsCount} PDS in range` : null,
+    pdsCount > 0 ? t("{count} PDS in range", { count: pdsCount }) : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -566,7 +577,7 @@ export function SystemDossier({
             {contested.length > 0 && (
               <span className={cx(styles.pill, styles.contest)}>
                 <IconSwords size={13} aria-hidden />
-                Contested · {contested.join(" + ")}
+                {t("Contested · {sides}", { sides: contested.join(" + ") })}
               </span>
             )}
             <ControlPill
@@ -578,7 +589,7 @@ export function SystemDossier({
             <CloseButton
               className={styles.closeButton}
               onClick={onClose}
-              aria-label="Close system view"
+              aria-label={t("Close system view")}
             />
           )}
         </header>
@@ -593,10 +604,10 @@ export function SystemDossier({
           <div className={styles.zones}>
             <div className={styles.cols} aria-hidden>
               <span />
-              <span className={styles.lbl}>Forces</span>
-              <span className={styles.lbl}>Hits</span>
-              <span className={styles.lbl}>HP</span>
-              <span className={styles.lbl}>Cap</span>
+              <span className={styles.lbl}>{t("Forces")}</span>
+              <span className={styles.lbl}>{t("Hits||column")}</span>
+              <span className={styles.lbl}>{t("HP")}</span>
+              <span className={styles.lbl}>{t("Cap")}</span>
             </div>
             <SpaceBand
               tile={tile}
@@ -620,8 +631,7 @@ export function SystemDossier({
 
         <footer className={styles.foot}>
           <span className={styles.note}>
-            Expected hits per combat round. Space cannon resolves before the
-            first round.
+            {t("Expected hits per combat round. Space cannon resolves before the first round.")}
           </span>
           <PickedAttackerNote helpers={helpers} />
           <SystemBattleLinks

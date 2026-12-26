@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { getFactionName } from "@/entities/lookup/factions";
+import { tn } from "@/i18n";
 import { CircularFactionIcon } from "@/shared/ui/CircularFactionIcon";
 import { SmoothPopover } from "@/shared/ui/SmoothPopover";
-import { prettifyId, resolveUnitName } from "./eventFormatting";
-import { pluralize } from "./eventPayload";
+import { resolveUnitName } from "./eventFormatting";
 import classes from "./GameEventPanel.module.css";
 
 export function EventPopover({
@@ -37,7 +38,7 @@ export function SubFaction({ faction }: { faction: string }) {
   return (
     <span className={classes.subFaction}>
       <CircularFactionIcon faction={faction} size={13} />
-      {prettifyId(faction)}
+      {getFactionName(faction)}
     </span>
   );
 }
@@ -61,7 +62,7 @@ export function ProductionSummary({
       {typeof cost === "number" && (
         <span className={classes.subMuted}>
           {breakdown ? "· " : ""}
-          {pluralize(cost, "resource")}
+          {tn(cost, "{count} resource", "{count} resources")}
         </span>
       )}
     </>

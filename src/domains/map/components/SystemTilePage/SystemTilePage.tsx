@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { Tile } from "../Tile";
 import {
   HEX_SQUARE_WIDTH,
@@ -80,7 +81,7 @@ function SystemTileDisplay({ systemId, tileUnitData }: SystemTileDisplayProps) {
 
   return (
     <div className={classes.tileContainer}>
-      <h3>System {systemId}</h3>
+      <h3>{t("System {systemId}", { systemId })}</h3>
       <div className={classes.systemTileDisplay}>
         <Tile systemId={systemId} className={classes.tile} />
         {costSquares}

@@ -5,6 +5,7 @@ import { FactionTabBar } from "@/domains/game-shell/components/navigation/Factio
 import { useGameData, useDecalOverrides, useColorOverrides } from "@/state/useGameContext";
 import { useTabsAndTooltips } from "@/hooks/useTabsAndTooltips";
 import { getColorAlias, findColorData } from "@/entities/lookup/colors";
+import { t } from "@/i18n";
 import { DiscordCommands } from "./parts/DiscordCommands";
 import { DecalGrid } from "./parts/DecalGrid";
 import { ColorGrid } from "./parts/ColorGrid";
@@ -80,7 +81,7 @@ export function TryUnitDecalsSidebar({ opened, onClose }: Props) {
         p="md"
       >
         <Text size="lg" fw={600} c="gray.0">
-          Try Unit Decals & Colors
+          {t("Try Unit Decals & Colors")}
         </Text>
         <ActionIcon variant="subtle" size="lg" onClick={onClose} c="gray.4">
           <IconX size={20} />
@@ -109,8 +110,8 @@ export function TryUnitDecalsSidebar({ opened, onClose }: Props) {
           value={mode}
           onChange={(value) => setMode(value as "decals" | "colors")}
           data={[
-            { label: "Decals", value: "decals" },
-            { label: "Colors", value: "colors" },
+            { label: t("Decals"), value: "decals" },
+            { label: t("Colors"), value: "colors" },
           ]}
           fullWidth
         />
@@ -136,7 +137,9 @@ export function TryUnitDecalsSidebar({ opened, onClose }: Props) {
             h={200}
           >
             <Text c="dimmed">
-              Select a faction to preview {mode}
+              {mode === "decals"
+                ? t("Select a faction to preview decals")
+                : t("Select a faction to preview colors")}
             </Text>
           </Box>
         )}

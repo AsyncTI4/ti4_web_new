@@ -9,6 +9,7 @@ import { APP_HEADER_HEIGHT } from "@/shared/ui/AppHeader";
 import { DashboardLinks } from "@/layout/DashboardLinks";
 import { useUser } from "@/api/auth/useUser";
 import "@/domains/image-map/styles/MapScreen.css";
+import { t } from "@/i18n";
 
 type MapUIProps = {
   gameId: string;
@@ -25,7 +26,7 @@ function MapUI({ gameId, imageUrl, isError, error, onShowNewUI }: MapUIProps) {
     <AppShell header={{ height: APP_HEADER_HEIGHT }}>
       <MapHeaderSwitch
         gameId={gameId}
-        buttonLabel="NEW UI"
+        buttonLabel={t("NEW UI")}
         onButtonClick={onShowNewUI}
       />
 

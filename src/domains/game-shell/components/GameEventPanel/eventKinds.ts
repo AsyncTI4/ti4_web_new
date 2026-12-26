@@ -20,6 +20,7 @@ import {
   IconUser,
 } from "@tabler/icons-react";
 import type { GameEvent } from "@/entities/data/types";
+import { type Message, msg } from "@/i18n";
 import { parseSubEvents, str } from "./eventPayload";
 
 export type EventFilter =
@@ -33,15 +34,15 @@ export type EventFilter =
 /** Filter chips, each keyed to the signal its events carry. */
 export const EVENT_FILTERS: {
   key: EventFilter;
-  label: string;
+  label: Message;
   tone?: string;
 }[] = [
-  { key: "all", label: "All" },
-  { key: "moves", label: "Moves", tone: "var(--gd-blue)" },
-  { key: "combat", label: "Combat", tone: "var(--gd-red)" },
-  { key: "trades", label: "Trades", tone: "var(--gd-cyan)" },
-  { key: "scoring", label: "Scoring", tone: "var(--gd-green)" },
-  { key: "agenda", label: "Agenda", tone: "var(--gd-purple)" },
+  { key: "all", label: msg("All") },
+  { key: "moves", label: msg("Moves"), tone: "var(--gd-blue)" },
+  { key: "combat", label: msg("Combat"), tone: "var(--gd-red)" },
+  { key: "trades", label: msg("Trades"), tone: "var(--gd-cyan)" },
+  { key: "scoring", label: msg("Scoring"), tone: "var(--gd-green)" },
+  { key: "agenda", label: msg("Agenda"), tone: "var(--gd-purple)" },
 ];
 
 type Glyph = ComponentType<{ size?: number; stroke?: number }>;

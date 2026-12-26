@@ -1,4 +1,5 @@
 import React from "react";
+import { t as tr } from "@/i18n";
 import { Fill } from "../lib/stage";
 import { Img } from "../lib/Img";
 import { SceneProps } from "./types";
@@ -7,6 +8,7 @@ import { World } from "../components/World";
 import { Board } from "../components/Board";
 import { Starfield, Stars } from "../components/Backdrop";
 import { DiscordButton } from "../components/Discord";
+import { formatTurn } from "../components/TurnTimer";
 import { PhoneMock } from "../components/Phone";
 import { SleepingFlagship } from "../components/SleepingFlagship";
 import { Stamp } from "../fx/Effects";
@@ -40,9 +42,9 @@ export const V3Fleet: React.FC<SceneProps> = ({ t, from }) => {
         </World>
         <div style={{ position: "absolute", left: "50%", top: 120, transform: "translateX(-50%)", textAlign: "center" }}>
           <div style={{ fontFamily: FONT.neon, fontSize: 104, color: signOn ? "#ffe9fb" : "rgba(255,120,220,.12)", textShadow: signOn ? "0 0 12px #ff2bd6, 0 0 36px #ff2bd6, 0 0 90px #ff2bd6" : "none", letterSpacing: "0.04em", whiteSpace: "nowrap" }}>
-            WAITING FOR A SIGN
+            {tr("WAITING FOR A SIGN")}
           </div>
-          <div style={{ fontFamily: FONT.mono, fontSize: 24, color: signOn ? "#9ff3ff" : "transparent", textShadow: "0 0 12px #22e6ff", marginTop: 6, letterSpacing: "0.3em" }}>open 24/7 · round {G.round} · day 7</div>
+          <div style={{ fontFamily: FONT.mono, fontSize: 24, color: signOn ? "#9ff3ff" : "transparent", textShadow: "0 0 12px #22e6ff", marginTop: 6, letterSpacing: "0.3em" }}>{tr("open 24/7 · round {round} · day 7", { round: G.round })}</div>
         </div>
       </Fill>
     </Whip>
@@ -75,10 +77,10 @@ export const V3NoSabo: React.FC<SceneProps> = ({ t, from }) => {
               <div style={{ fontFamily: FONT.discord, fontWeight: 700, fontSize: 28, color: nameColorOf(p.hex), maxWidth: 330, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</div>
               {stalling ? (
                 <div style={{ display: "flex", alignItems: "center", gap: 10, height: 57.6, fontFamily: FONT.mono, fontSize: 26, color: afkNeon, opacity: t >= clicks[i] ? 0.6 + 0.4 * Math.sin(t * 9) : 0.35 }}>
-                  ⧗ thinking…
+                  {tr("⧗ thinking…")}
                 </div>
               ) : (
-                <DiscordButton btn={{ label: "No Sabo", style: "green", pressedAt: clicks[i] }} t={t} scale={1.8} />
+                <DiscordButton btn={{ label: tr("No Sabo"), style: "green", pressedAt: clicks[i] }} t={t} scale={1.8} />
               )}
             </div>
           );
@@ -93,25 +95,19 @@ export const V3NoSabo: React.FC<SceneProps> = ({ t, from }) => {
         <Fill style={{ background: "linear-gradient(180deg, rgba(12,10,6,.85), transparent 40%, rgba(12,10,6,.9))" }} />
         <div style={{ position: "absolute", top: 30, width: "100%", textAlign: "center" }}>
           <div style={{ fontFamily: FONT.discord, fontWeight: 700, fontSize: afk.name.length > 18 ? 28 : 36, color: nameColorOf(afk.hex), padding: "0 20px", overflowWrap: "anywhere" }}>{afk.name}</div>
-          <div style={{ fontFamily: FONT.display, fontSize: 22, color: "#c9b88a", letterSpacing: "0.16em", marginTop: 4 }}>DECIDING… </div>
+          <div style={{ fontFamily: FONT.display, fontSize: 22, color: "#c9b88a", letterSpacing: "0.16em", marginTop: 4 }}>{tr("DECIDING…")}{" "}</div>
         </div>
         <div style={{ position: "absolute", bottom: 40, width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
           <svg width={110} height={110} viewBox="0 0 120 120" style={{ transform: `rotate(${t * 300}deg)` }}>
             <circle cx={60} cy={60} r={46} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth={10} />
             <circle cx={60} cy={60} r={46} fill="none" stroke={afkNeon} strokeWidth={10} strokeDasharray="70 220" strokeLinecap="round" />
           </svg>
-          <div style={{ fontFamily: FONT.mono, fontSize: 40, color: "#fff2d0" }}>{fmt(lt * 3600 * 7 + 3 * 86400)}</div>
+          <div style={{ fontFamily: FONT.mono, fontSize: 40, color: "#fff2d0" }}>{formatTurn(lt * 3600 * 7 + 3 * 86400)}</div>
         </div>
       </div>
-      {t >= W(13, 8) - 0.05 && <Stamp t={t} at={W(13, 8) - 0.05} text="TAKIN' TIME" x={1450} y={470} size={70} rot={-10} color={NEON.yellow} />}
+      {t >= W(13, 8) - 0.05 && <Stamp t={t} at={W(13, 8) - 0.05} text={tr("TAKIN' TIME")} x={1450} y={470} size={70} rot={-10} color={NEON.yellow} />}
     </Fill>
   );
-};
-const fmt = (s: number) => {
-  const d = Math.floor(s / 86400);
-  const h = Math.floor((s % 86400) / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  return `${d}d ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 };
 
 /* Bot pinged at midnight, bot pinged again at four */
@@ -121,12 +117,13 @@ export const V3Phone: React.FC<SceneProps> = ({ t, from }) => {
   const fourAt = W(14, 8);
   const flipStart = W(14, 4);
   const flipP = clamp((t - flipStart) / (fourAt - flipStart));
-  const hour = flipP >= 1 ? "4:00" : flipP > 0 ? ["12:00", "1:00", "2:00", "3:00"][Math.min(3, Math.floor(flipP * 4))] : "12:00";
+  const midnightHour = tr("12:00");
+  const hour = flipP >= 1 ? "4:00" : flipP > 0 ? [midnightHour, "1:00", "2:00", "3:00"][Math.min(3, Math.floor(flipP * 4))] : midnightHour;
   const k = kick(t);
   const enter = ease.outExpo(clamp(lt / 0.35));
   const notifs = [
-    { at: midnight - 0.04, time: "12:00 AM" },
-    { at: fourAt - 0.04, time: "4:00 AM" },
+    { at: midnight - 0.04, time: tr("12:00 AM") },
+    { at: fourAt - 0.04, time: tr("4:00 AM") },
   ];
   const buzz = notifs.some((n) => t >= n.at && t < n.at + 0.35) ? Math.sin(t * 120) * 6 : 0;
   return (
@@ -140,7 +137,7 @@ export const V3Phone: React.FC<SceneProps> = ({ t, from }) => {
       </div>
       {[midnight, fourAt].map((at, i) => (
         <div key={i} style={{ position: "absolute", left: i === 0 ? 300 : 1460, top: i === 0 ? 330 : 520, fontFamily: FONT.display, fontSize: 120, color: NEON.magenta, opacity: t >= at ? Math.exp(-(t - at) * 1.2) : 0, transform: `scale(${t >= at ? ease.outBack(clamp((t - at) / 0.2), 3) : 0}) rotate(${i ? 10 : -10}deg)`, textShadow: `0 0 30px ${NEON.magenta}`, WebkitTextStroke: "6px #05070f", paintOrder: "stroke fill" }}>
-          PING!
+          {tr("PING!")}
         </div>
       ))}
     </Fill>
@@ -171,16 +168,16 @@ export const V3WhensAfters: React.FC<SceneProps> = ({ t, from }) => {
           );
         })}
       </div>
-      <Stamp t={t} at={whenAt - 0.03} text="WHEN…" x={760} y={420} size={110} rot={-14} color={NEON.cyan} />
-      <Stamp t={t} at={afterAt - 0.03} text="AFTER…" x={1180} y={470} size={110} rot={10} color={NEON.magenta} />
+      <Stamp t={t} at={whenAt - 0.03} text={tr("WHEN…")} x={760} y={420} size={110} rot={-14} color={NEON.cyan} />
+      <Stamp t={t} at={afterAt - 0.03} text={tr("AFTER…")} x={1180} y={470} size={110} rot={10} color={NEON.magenta} />
       <div style={{ position: "absolute", left: 360, right: 360, top: 90 }}>
         <div style={{ fontFamily: FONT.display, fontSize: 30, color: "#ffd2e4", letterSpacing: "0.14em", marginBottom: 12, display: "flex", justifyContent: "space-between" }}>
-          <span>RESOLVING WHENS &amp; AFTERS…</span><span>{t > whatAt ? "99%" : `${Math.min(99, Math.floor(lt * 70 + 40))}%`}</span>
+          <span>{tr("RESOLVING WHENS & AFTERS…")}</span><span>{t > whatAt ? "99%" : `${Math.min(99, Math.floor(lt * 70 + 40))}%`}</span>
         </div>
         <div style={{ height: 26, borderRadius: 13, background: "rgba(255,255,255,.08)", overflow: "hidden", border: "1px solid rgba(255,255,255,.15)" }}>
           <div style={{ height: "100%", width: `${Math.min(99, lt * 70 + 40) + Math.sin(t * 40) * 0.6}%`, background: `linear-gradient(90deg, ${NEON.magenta}, ${NEON.cyan})`, boxShadow: `0 0 20px ${NEON.magenta}` }} />
         </div>
-        <div style={{ fontFamily: FONT.mono, fontSize: 20, color: "#a78" , marginTop: 10, textAlign: "center" }}>waiting on: {G.afk.name}</div>
+        <div style={{ fontFamily: FONT.mono, fontSize: 20, color: "#a78" , marginTop: 10, textAlign: "center" }}>{tr("waiting on: {name}", { name: G.afk.name })}</div>
       </div>
       {t >= whatAt && [0, 1, 2].map((i) => (
         <div key={i} style={{ position: "absolute", left: 560 + i * 400, top: 250 + (i % 2) * 120, fontFamily: FONT.display, fontSize: 220, color: NEON.yellow, transform: `scale(${ease.outBack(clamp((t - whatAt - i * 0.07) / 0.2), 3)}) rotate(${(i - 1) * 16}deg)`, textShadow: `0 0 40px ${NEON.yellow}`, WebkitTextStroke: "8px #05070f", paintOrder: "stroke fill" }}>?</div>

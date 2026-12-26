@@ -10,6 +10,7 @@ import { SecretObjectiveCard } from "@/domains/cards/components/SecretObjectiveC
 import { TechCard } from "@/domains/cards/components/TechCard/TechCard";
 import {
   resolveCardName,
+  resolveSentCardName,
   resolveObjectiveName,
   resolvePlanetName,
   resolveTechName,
@@ -17,7 +18,13 @@ import {
 } from "./eventFormatting";
 import type { SystemNameResolver } from "./eventPayload";
 import { EventPopover, ProductionSummary, SubFaction } from "./EventParts";
+import { type Message, msg, t } from "@/i18n";
 import classes from "./GameEventPanel.module.css";
+
+const CATEGORY_LABELS: Partial<Record<string, Message>> = {
+  PUBLIC: msg("PUBLIC"),
+  SECRET: msg("SECRET"),
+};
 
 type SubOf<T extends GameSubEvent["type"]> = Extract<GameSubEvent, { type: T }>;
 
@@ -36,8 +43,8 @@ function combatLocation(
   sub: SubOf<"COMBAT">,
   systemName: SystemNameResolver,
 ): string {
-  if (sub.kind === "space") return sub.tile ? systemName(sub.tile) : "Combat";
-  return sub.planet ? resolvePlanetName(sub.planet) : "Combat";
+  if (sub.kind === "space") return sub.tile ? systemName(sub.tile) : t("Combat");
+  return sub.planet ? resolvePlanetName(sub.planet) : t("Combat");
 }
 
 function SubCardPlay({
@@ -64,7 +71,9 @@ function SubObjectiveScored({ sub }: { sub: SubOf<"OBJECTIVE_SCORED"> }) {
   const content = (
     <>
       <SubFaction faction={sub.faction} />
-      <span className={classes.subMuted}>{sub.category}</span>
+      <span className={classes.subMuted}>
+        {t(CATEGORY_LABELS[sub.category] ?? sub.category)}
+      </span>
       <span className={classes.subCardName}>
         {resolveObjectiveName(sub.objectiveId)}
       </span>
@@ -96,12 +105,12 @@ function SubEventContent({
         <>
           <span className={classes.combat}>
             <IconSwords size={11} stroke={2} />
-            {sub.kind === "space" ? "Space" : "Ground"} combat ·{" "}
+            {sub.kind === "space" ? t("Space combat") : t("Ground combat")} ·{" "}
             {combatLocation(sub, systemName)}
           </span>
           {sub.vsFaction && (
             <>
-              <span className={classes.subMuted}>vs</span>
+              <span className={classes.subMuted}>{t("vs")}</span>
               <SubFaction faction={sub.vsFaction} />
             </>
           )}
@@ -113,7 +122,7 @@ function SubEventContent({
       return (
         <>
           {controllingFaction && <SubFaction faction={controllingFaction} />}
-          <span className={classes.subMuted}>took control of</span>
+          <span className={classes.subMuted}>{t("took control of")}</span>
           <span className={classes.subCardName}>
             {resolvePlanetName(sub.planet)}
           </span>
@@ -125,11 +134,13 @@ function SubEventContent({
       return (
         <>
           <SubFaction faction={sub.canceledBy} />
-          <span className={classes.subMuted}>canceled</span>
-          <span className={classes.subCardName}>{sub.cardName}</span>
+          <span className={classes.subMuted}>{t("canceled")}</span>
+          <span className={classes.subCardName}>
+            {resolveSentCardName(sub.cardName)}
+          </span>
           {sub.faction && (
             <>
-              <span className={classes.subMuted}>from</span>
+              <span className={classes.subMuted}>{t("from||owner")}</span>
               <SubFaction faction={sub.faction} />
             </>
           )}
@@ -140,10 +151,12 @@ function SubEventContent({
       return (
         <SubCardPlay
           faction={sub.faction}
-          verb="played"
-          name={
-            sub.cardName || resolveCardName("CARD_PLAY_ACTION_CARD", sub.cardId)
-          }
+          verb={t("played")}
+          name={resolveCardName(
+            "CARD_PLAY_ACTION_CARD",
+            sub.cardId,
+            sub.cardName,
+          )}
           details={<ActionCardDetailsCard actionCardId={sub.cardId} />}
         />
       );
@@ -152,7 +165,7 @@ function SubEventContent({
       return (
         <SubCardPlay
           faction={sub.faction}
-          verb={sub.leaderType === "AGENT" ? "exhausted" : "played"}
+          verb={sub.leaderType === "AGENT" ? t("exhausted") : t("played")}
           name={resolveCardName(
             sub.leaderType === "HERO" ? "CARD_PLAY_HERO" : "CARD_PLAY_AGENT",
             sub.leaderId,
@@ -165,7 +178,7 @@ function SubEventContent({
       return (
         <SubCardPlay
           faction={sub.faction}
-          verb="exhausted"
+          verb={t("exhausted")}
           name={resolveTechName(sub.techId)}
           details={<TechCard techId={sub.techId} />}
         />
@@ -179,7 +192,7 @@ function SubEventContent({
         <>
           <span className={classes.productionPlace}>
             <IconBuildingFactory2 size={11} stroke={2} />
-            {sub.tile ? systemName(sub.tile) : "Production"}
+            {sub.tile ? systemName(sub.tile) : t("Production")}
           </span>
           <ProductionSummary units={sub.units} cost={sub.cost} />
         </>
@@ -191,13 +204,15 @@ function SubEventContent({
           <SubFaction faction={sub.faction} />
           <span className={classes.combat}>
             <IconArrowsLeftRight size={11} stroke={2} />
-            Retreated {retreatUnitBreakdown(sub.units)}
+            {t("Retreated {units}", { units: retreatUnitBreakdown(sub.units) })}
           </span>
           <span className={classes.subMuted}>
-            {sub.fromHolder !== "space" && (
-              <>from {resolvePlanetName(sub.fromHolder)} </>
-            )}
-            to {systemName(sub.toTile)}
+            {sub.fromHolder === "space"
+              ? t("to {system}", { system: systemName(sub.toTile) })
+              : t("from {planet} to {system}", {
+                  planet: resolvePlanetName(sub.fromHolder),
+                  system: systemName(sub.toTile),
+                })}
           </span>
         </>
       );

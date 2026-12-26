@@ -14,6 +14,7 @@ import {
   type UnitModifiers,
 } from "@/entities/game/unitModifiers";
 import type { TilePdsEntry } from "@/entities/game/types";
+import { type Message, msg, t } from "@/i18n";
 import {
   formatStat,
   type Capacity,
@@ -37,6 +38,13 @@ export type Role =
   | "controls"
   | undefined;
 
+const ROLE_LABEL: Record<NonNullable<Role>, Message> = {
+  attacking: msg("attacking"),
+  defending: msg("defending"),
+  landing: msg("landing"),
+  controls: msg("controls"),
+};
+
 /** The two sides of a zone's fight, when there are exactly two. */
 export type Sides = { attacker: ZoneSummary; defender: ZoneSummary } | null;
 
@@ -51,22 +59,30 @@ function unitStatLine(
       ? Math.max(0, unit.cost + (modifiers.costModifier ?? 0))
       : null;
   return [
-    cost != null ? `Cost ${formatStat(cost)}` : null,
+    cost != null ? t("Cost {value}", { value: formatStat(cost) }) : null,
     unit.combatHitsOn
-      ? `Combat ${modifiedCombatValue(unit.combatHitsOn, modifiers.combatValueModifier)}${combatDice > 1 ? ` ×${combatDice}` : ""}`
+      ? t("Combat {value}", {
+          value: `${modifiedCombatValue(unit.combatHitsOn, modifiers.combatValueModifier)}${combatDice > 1 ? ` ×${combatDice}` : ""}`,
+        })
       : null,
     unit.moveValue
-      ? `Move ${unit.moveValue + (modifiers.moveModifier ?? 0)}`
+      ? t("Move {value}", {
+          value: unit.moveValue + (modifiers.moveModifier ?? 0),
+        })
       : null,
     unit.capacityValue
-      ? `Capacity ${unit.capacityValue + (modifiers.capacityModifier ?? 0)}`
+      ? t("Capacity {value}", {
+          value: unit.capacityValue + (modifiers.capacityModifier ?? 0),
+        })
       : null,
-    unit.productionValue ? `Production ${unit.productionValue}` : null,
+    unit.productionValue ? t("Production {value}", { value: unit.productionValue }) : null,
     unit.spaceCannonHitsOn
-      ? `Space cannon ${unit.spaceCannonHitsOn}${(unit.spaceCannonDieCount ?? 1) > 1 ? ` ×${unit.spaceCannonDieCount}` : ""}`
+      ? t("Space cannon {value}", {
+          value: `${unit.spaceCannonHitsOn}${(unit.spaceCannonDieCount ?? 1) > 1 ? ` ×${unit.spaceCannonDieCount}` : ""}`,
+        })
       : null,
-    unit.sustainDamage ? "Sustain Damage" : null,
-    sustained > 0 ? `${sustained} damage sustained` : null,
+    unit.sustainDamage ? t("Sustain Damage") : null,
+    sustained > 0 ? t("{count} damage sustained", { count: sustained }) : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -188,7 +204,7 @@ export function ForceRow({
       <span className={styles.who} title={name}>
         <FactionIcon faction={faction} w={20} h={20} />
         <span className={styles.whoName}>{name}</span>
-        {role && <em>{role}</em>}
+        {role && <em>{t(ROLE_LABEL[role])}</em>}
       </span>
       <span className={styles.units}>
         {rows.map((row) => (
@@ -205,13 +221,13 @@ export function ForceRow({
         ))}
         {actions}
       </span>
-      <b className={styles.n} title="Expected hits per combat round">
+      <b className={styles.n} title={t("Expected hits per combat round")}>
         {math.expectedHits > 0 ? formatStat(math.expectedHits) : "–"}
       </b>
-      <b className={styles.n} title="Hits the force can absorb">
+      <b className={styles.n} title={t("Hits the force can absorb")}>
         {math.hitPoints > 0 ? formatStat(math.hitPoints) : "–"}
       </b>
-      <b className={styles.n} title="Capacity used of total">
+      <b className={styles.n} title={t("Capacity used of total")}>
         {capacity ? (
           <>
             {capacity.used}
@@ -236,11 +252,15 @@ export function FireRow({
     <div
       className={styles.fire}
       style={{ "--pc": colorTriplet(entry.color) } as CSSProperties}
-      aria-label={`${name}: ${entry.count} PDS in range, ${formatStat(entry.expected)} expected hits`}
+      aria-label={t("{name}: {count} PDS in range, {hits} expected hits", {
+        name,
+        count: entry.count,
+        hits: formatStat(entry.expected),
+      })}
     >
       <span className={styles.who}>
         <IconTarget size={16} aria-hidden />
-        <span className={styles.whoName}>Space cannon</span>
+        <span className={styles.whoName}>{t("Space cannon")}</span>
       </span>
       <span className={styles.units}>
         <span className={cx(styles.unit, styles.unitStatic)}>
@@ -252,10 +272,10 @@ export function FireRow({
         </span>
         <span className={styles.from}>
           <FactionIcon faction={entry.faction} w={13} h={13} />
-          {name} · in range, fires before combat
+          {t("{name} · in range, fires before combat", { name })}
         </span>
       </span>
-      <b className={styles.n} title="Expected space cannon hits">
+      <b className={styles.n} title={t("Expected space cannon hits")}>
         {formatStat(entry.expected)}
       </b>
       <b className={styles.n} />
@@ -283,8 +303,11 @@ export function Balance({
   const share = Math.round((a / (a + d)) * 100);
   const leader = a === d ? null : a > d ? sides.attacker : sides.defender;
   const odds = leader
-    ? `${helpers.displayName(leader.faction)} ahead · ${Math.max(share, 100 - share)}% of hits`
-    : "Even · 50% of hits";
+    ? t("{faction} ahead · {share}% of hits", {
+        faction: helpers.displayName(leader.faction),
+        share: Math.max(share, 100 - share),
+      })
+    : t("Even · 50% of hits");
 
   return (
     <>
@@ -298,7 +321,12 @@ export function Balance({
           } as CSSProperties
         }
         role="img"
-        aria-label={`Expected hits: ${helpers.displayName(sides.attacker.faction)} ${formatStat(a)}, ${helpers.displayName(sides.defender.faction)} ${formatStat(d)}`}
+        aria-label={t("Expected hits: {attacker} {attackerHits}, {defender} {defenderHits}", {
+          attacker: helpers.displayName(sides.attacker.faction),
+          attackerHits: formatStat(a),
+          defender: helpers.displayName(sides.defender.faction),
+          defenderHits: formatStat(d),
+        })}
       >
         <i />
         <b className={styles.balanceL}>{formatStat(a)}</b>
@@ -354,7 +382,7 @@ export function arrangeZone(
 export function ControlPill({
   faction,
   displayName,
-  label = "Holds",
+  label = t("Holds"),
 }: {
   faction: string | null | undefined;
   displayName: (faction: string) => string;
@@ -363,7 +391,7 @@ export function ControlPill({
   if (!faction) {
     return (
       <span className={styles.pill}>
-        <span className={styles.pillLabel}>Uncontrolled</span>
+        <span className={styles.pillLabel}>{t("Uncontrolled")}</span>
       </span>
     );
   }

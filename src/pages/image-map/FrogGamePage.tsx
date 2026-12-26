@@ -6,6 +6,7 @@ import { useFrogMap } from "@/domains/image-map/hooks/useFrogMap";
 import { useUser } from "@/api/auth/useUser";
 import { DiscordAuthButton } from "@/domains/auth/DiscordLogin";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { t } from "@/i18n";
 
 function FrogGamePage() {
   const params = useParams<{ discordid: string; mapid: string }>();
@@ -24,13 +25,13 @@ function FrogGamePage() {
       <Center h="100vh">
         <Container size="sm">
           <Stack align="center" gap="md">
-            <Text size="xl">You are not the owner of this map</Text>
-            <Text size="xl">Please log in with Discord to continue</Text>
+            <Text size="xl">{t("You are not the owner of this map")}</Text>
+            <Text size="xl">{t("Please log in with Discord to continue")}</Text>
             <DiscordAuthButton
               size="xl"
               leftSection={<IconBrandDiscordFilled />}
             >
-              Discord Login
+              {t("Discord Login")}
             </DiscordAuthButton>
           </Stack>
         </Container>

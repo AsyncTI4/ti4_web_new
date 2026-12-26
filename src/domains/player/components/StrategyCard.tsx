@@ -10,6 +10,7 @@ import { StrategyCardDetailsCard } from "@/domains/cards/components/StrategyCard
 import { StrategyCardSheet } from "@/domains/cards/components/StrategyCardSheet";
 import type { ColorKey } from "@/shared/ui/gradientClasses";
 import { searchKey, searchTarget } from "@/domains/search/searchKeys";
+import { t } from "@/i18n";
 import classes from "./StrategyCard.module.css";
 
 type StrategyCardColor = Extract<
@@ -73,7 +74,7 @@ export function StrategyCard({
     <div
       role="button"
       tabIndex={0}
-      title={isExhausted ? `${name} (played)` : name}
+      title={isExhausted ? t("{name} (played)", { name }) : name}
       className={cx(classes.plate, size === "sm" && classes.sm)}
       data-s={isExhausted ? "played" : undefined}
       {...searchTarget(searchKey("strategy", String(initiative)))}

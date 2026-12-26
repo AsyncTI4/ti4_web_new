@@ -4,6 +4,7 @@ import { getFactionImage } from "@/entities/lookup/factions";
 import { partitionGenericTechs } from "@/entities/lookup/tech";
 import { getGameObjectiveColumnCount } from "@/domains/player/components/PlayerCardShared/ObjectivesRack";
 import { getTechGridMobileColumnCount } from "@/domains/player/components/Tech/TechGridMobile";
+import { t } from "@/i18n";
 import { PlayerDeckRow } from "./PlayerDeckRow";
 import { LANES, getLaneLeader, type Lane } from "./deckLanes";
 import styles from "./PlayerDeck.module.css";
@@ -30,11 +31,15 @@ function LaneHeader({ lane, players }: { lane: Lane; players: PlayerData[] }) {
       className={lane.key === "seat" ? `${styles.lh} ${styles.lhSeat}` : styles.lh}
       style={{ gridColumn: lane.column }}
     >
-      <span className={styles.lhLabel}>{lane.name}</span>
+      <span className={styles.lhLabel}>{lane.name && t(lane.name)}</span>
       {leader && (
         <span
           className={styles.lhLead}
-          title={`${leader.player.userName} leads in ${lane.leadLabel?.toLowerCase()} · ${Math.floor(leader.value)}`}
+          title={t("{player} leads in {lane} · {value}", {
+            player: leader.player.userName,
+            lane: t(lane.leadLabel ?? "").toLowerCase(),
+            value: Math.floor(leader.value),
+          })}
         >
           {leaderIcon && <img src={leaderIcon} alt="" />}
           {Math.floor(leader.value)}
@@ -67,9 +72,9 @@ export function PlayerDeck({ players, vpsToWin }: Props) {
   );
 
   return (
-    <section className={styles.wrap} aria-label="Player areas">
+    <section className={styles.wrap} aria-label={t("Player areas")}>
       <div className={styles.deckbar}>
-        <span className={styles.deckTitle}>Player areas</span>
+        <span className={styles.deckTitle}>{t("Player areas")}</span>
       </div>
       <div className={styles.deck}>
         <div className={styles.ruler}>

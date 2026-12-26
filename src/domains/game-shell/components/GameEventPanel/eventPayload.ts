@@ -1,5 +1,7 @@
 import type { GameSubEvent } from "@/entities/data/types";
 import { getStrategyCardByInitiative } from "@/entities/lookup/strategyCards";
+import { t } from "@/i18n";
+import { isTranslated } from "@/i18n/englishGameData";
 
 export type EventPayload = Record<string, unknown>;
 export type SystemNameResolver = (position: string) => string;
@@ -28,23 +30,18 @@ export function eventDescription(payload: EventPayload): string | undefined {
   );
 }
 
-export function pluralize(
-  count: number,
-  singular: string,
-  plural = `${singular}s`,
-): string {
-  return `${count} ${count === 1 ? singular : plural}`;
-}
-
 export function strategyCardName(
   payload: EventPayload,
   initiative?: number,
 ): string {
   const explicitName =
     str(payload, "scName") ?? str(payload, "strategyCardName");
-  if (explicitName) return explicitName;
-  if (initiative === undefined) return "strategy card";
-  return getStrategyCardByInitiative(initiative)?.name ?? "strategy card";
+  const card =
+    initiative === undefined
+      ? undefined
+      : getStrategyCardByInitiative(initiative);
+  if (card && isTranslated(card)) return card.name;
+  return explicitName ?? card?.name ?? t("strategy card");
 }
 
 /**

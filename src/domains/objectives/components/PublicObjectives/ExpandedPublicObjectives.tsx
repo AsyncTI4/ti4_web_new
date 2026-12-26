@@ -3,6 +3,7 @@ import { Box } from "@/ds";
 import type { Objectives, PlayerData } from "@/entities/data/types";
 import { isMobileDevice } from "@/utils/isTouchDevice";
 import { getSeatOrder } from "@/domains/objectives/hooks/useOrderedFactions";
+import { t } from "@/i18n";
 import { ObjectiveTable } from "./ObjectiveTable";
 import styles from "./PublicObjectives.module.css";
 
@@ -35,14 +36,14 @@ function ExpandedPublicObjectives({
     <Box className={styles.board}>
       <Box className={styles.stageGrid}>
         {objectives.stage1Objectives.length > 0 && (
-          <ObjectiveTable title="Stage I" meta="1 point each" stage="orange" objectives={objectives.stage1Objectives} {...shared} />
+          <ObjectiveTable title={t("Stage I")} meta={t("1 point each")} stage="orange" objectives={objectives.stage1Objectives} {...shared} />
         )}
         <Box className={styles.column}>
           {objectives.stage2Objectives.length > 0 && (
-            <ObjectiveTable title="Stage II" meta="2 points each" stage="blue" objectives={objectives.stage2Objectives} {...shared} />
+            <ObjectiveTable title={t("Stage II")} meta={t("2 points each")} stage="blue" objectives={objectives.stage2Objectives} {...shared} />
           )}
           {objectives.customObjectives.length > 0 && (
-            <ObjectiveTable title="Other points" stage="gray" objectives={objectives.customObjectives} {...shared} />
+            <ObjectiveTable title={t("Other points")} stage="gray" objectives={objectives.customObjectives} {...shared} />
           )}
         </Box>
       </Box>

@@ -9,15 +9,17 @@ import { ScoreTracker } from "@/domains/objectives/components/ScoreTracker";
 import { ObjectiveSeatMatrix } from "@/domains/objectives/components/ObjectiveSeatMatrix";
 import { LawsInPlay } from "@/domains/objectives/components/LawsInPlay";
 import { RailLabel } from "@/domains/objectives/components/RailLabel";
+import { t, tx } from "@/i18n";
+import { getPhaseLabel } from "@/i18n/phaseNames";
 import styles from "./LeftSidebar.module.css";
 
 function phaseLabel(phase?: GamePhase): string | null {
   if (!phase || phase === "unknown") return null;
-  if (phase === "finished") return "Game over";
-  if (phase.startsWith("setup")) return "Setup";
-  if (phase.startsWith("status")) return "Status phase";
-  if (phase.startsWith("agenda")) return "Agenda phase";
-  return `${phase.charAt(0).toUpperCase()}${phase.slice(1)} phase`;
+  if (phase === "finished") return t("Game over");
+  if (phase.startsWith("setup")) return t("Setup");
+  if (phase.startsWith("status")) return t("Status phase");
+  if (phase.startsWith("agenda")) return t("Agenda phase");
+  return getPhaseLabel(phase.charAt(0).toUpperCase() + phase.slice(1));
 }
 
 /**
@@ -41,7 +43,7 @@ export function LeftSidebar() {
   return (
     <Box
       component="aside"
-      aria-label="Table"
+      aria-label={t("Table")}
       className={cx(styles.rail, collapsed && styles.collapsed)}
       aria-hidden={collapsed || undefined}
     >
@@ -52,22 +54,22 @@ export function LeftSidebar() {
         )}
         <span className={styles.meta}>
           <span>
-            Round <b>{gameData.gameRound}</b>
+            {tx("Round {round}", { round: <b>{gameData.gameRound}</b> })}
           </span>
           {phase && <span>{phase}</span>}
           <span>
-            to <b>{vpsToWin}</b> VP
+            {tx("to {points} VP", { points: <b>{vpsToWin}</b> })}
           </span>
         </span>
       </Box>
 
       <Box className={styles.section}>
-        <RailLabel meta={`${vpsToWin} to win`}>Points</RailLabel>
+        <RailLabel meta={t("{vpsToWin} to win", { vpsToWin })}>{t("Points")}</RailLabel>
         <ScoreTracker playerData={gameData.playerData} vpsToWin={vpsToWin} variant="mini" />
       </Box>
 
       <Box className={styles.section}>
-        <RailLabel meta="by seat">Objectives</RailLabel>
+        <RailLabel meta={t("by seat")}>{t("Objectives")}</RailLabel>
         <ObjectiveSeatMatrix
           objectives={gameData.objectives}
           playerData={gameData.playerData}
@@ -76,7 +78,7 @@ export function LeftSidebar() {
 
       {laws.length > 0 && (
         <Box className={styles.section}>
-          <RailLabel meta={laws.length}>Laws</RailLabel>
+          <RailLabel meta={laws.length}>{t("Laws")}</RailLabel>
           <LawsInPlay laws={laws} />
         </Box>
       )}

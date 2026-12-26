@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { cdnImage } from "@/entities/data/cdnImage";
 import { ACTION_CARD_BACK } from "@/entities/data/uiImages";
+import { t } from "@/i18n";
 import styles from "./PlayerCardCounts.module.css";
 
 type Props = {
@@ -41,13 +42,13 @@ export function PlayerCardCounts({ pnCount, acCount }: Props) {
       <HandBack
         src={ACTION_CARD_BACK}
         count={acCount}
-        label="action cards"
+        label={t("action cards")}
         className={styles.ac}
       />
       <HandBack
         src={cdnImage("/player_area/pa_cardbacks_pn.png")}
         count={pnCount}
-        label="promissory notes"
+        label={t("promissory notes")}
         className={styles.pn}
       />
     </span>

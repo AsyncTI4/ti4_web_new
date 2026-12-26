@@ -9,6 +9,7 @@ import { useGameData } from "@/state/useGameContext";
 import type { PlayerData } from "@/entities/data/types";
 import { anomaliesInOrNextTo } from "@/entities/game/anomalies";
 import { getUnitModifiers } from "@/entities/game/unitModifiers";
+import { t } from "@/i18n";
 import {
   getAssimilatedAbilitiesForNekroFlagship,
   getInheritedAbilitiesForPinktfFlagship,
@@ -88,7 +89,7 @@ export function UnitDetailsCard({
     <DetailsCard width={380}>
       <DetailsCard.Title
         title={unitData.name}
-        type={isUpgraded ? "Upgraded unit" : "Unit"}
+        type={isUpgraded ? t("Upgraded unit") : t("Unit")}
         meta={[owner ? <UnitOwner key="owner" owner={owner} /> : null]}
         icon={
           <DetailsCard.Icon
@@ -107,7 +108,7 @@ export function UnitDetailsCard({
                   src={cdnImage(
                     `/factions/${unitData.faction.toLowerCase()}.png`,
                   )}
-                  alt={`${unitData.faction} faction`}
+                  alt={t("{faction} faction", { faction: unitData.faction })}
                 />
               ) : undefined
             }

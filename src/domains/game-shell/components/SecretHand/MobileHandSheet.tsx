@@ -2,6 +2,7 @@ import cx from "clsx";
 import { AppModal } from "@/shared/ui/AppModal";
 import { visualViewportModalStyles } from "@/shared/ui/visualViewportModal";
 import { useVisualViewport } from "@/hooks/useVisualViewport";
+import { t } from "@/i18n";
 import { SecretHand } from "./SecretHand";
 import { usePlayerHand } from "./usePlayerHand";
 import sheetClasses from "../GameEventPanel/MobileEventsSheet.module.css";
@@ -28,7 +29,7 @@ export function MobileHandSheet({ gameId, opened, onClose }: Props) {
     <AppModal
       opened={opened}
       onClose={onClose}
-      title="Your Cards"
+      title={t("Your Cards")}
       padding={0}
       classNames={{
         header: sheetClasses.sheetHeader,

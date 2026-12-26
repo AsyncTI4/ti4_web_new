@@ -1,5 +1,6 @@
 import { Box, Stack, Text, Code, ActionIcon, Group } from "@/ds";
 import { IconCopy } from "@tabler/icons-react";
+import { t } from "@/i18n";
 import classes from "../TryUnitDecalsSidebar.module.css";
 
 type Props = {
@@ -28,7 +29,7 @@ export function DiscordCommands({ colorName, decalId }: Props) {
   return (
     <Box py="sm" px="md" className={classes.commands}>
       <Text size="sm" fw={600} mb="xs" c="gray.3">
-        Discord Commands
+        {t("Discord Commands")}
       </Text>
       <Stack gap="xs">
         {colorName && (
@@ -41,7 +42,7 @@ export function DiscordCommands({ colorName, decalId }: Props) {
         )}
         {!colorName && !decalId && (
           <Text size="xs" c="dimmed">
-            Select a color or decal to see commands
+            {t("Select a color or decal to see commands")}
           </Text>
         )}
       </Stack>

@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import cx from "clsx";
 import { IconBrandDiscordFilled } from "@tabler/icons-react";
+import { type Message, msg, t } from "@/i18n";
 import { DiscordAuthButton } from "./DiscordLogin";
 import classes from "./AuthPrompt.module.css";
 
-export type AuthPromptItem = { icon: ReactNode; label: string };
+export type AuthPromptItem = { icon: ReactNode; label: Message };
 
 type Props = {
   title: string;
@@ -18,7 +19,7 @@ type Props = {
 };
 
 export const AUTH_SCOPE_NOTE =
-  "Discord shares your username and user ID with us. We can't read or post messages.";
+  msg("Discord shares your username and user ID with us. We can't read or post messages.");
 
 /** Centred sign-in card used wherever a page needs a Discord account. */
 export function AuthPrompt({
@@ -27,7 +28,7 @@ export function AuthPrompt({
   kicker,
   items,
   error,
-  buttonLabel = "Continue with Discord",
+  buttonLabel = t("Continue with Discord"),
   withBrand = false,
   compact = false,
 }: Props) {
@@ -44,10 +45,10 @@ export function AuthPrompt({
         <p className={classes.body}>{body}</p>
         {items && items.length > 0 && (
           <ul className={classes.list}>
-            {items.map((item) => (
-              <li key={item.label}>
+            {items.map((item, index) => (
+              <li key={index}>
                 {item.icon}
-                <span>{item.label}</span>
+                <span>{t(item.label)}</span>
               </li>
             ))}
           </ul>
@@ -66,7 +67,7 @@ export function AuthPrompt({
         >
           {buttonLabel}
         </DiscordAuthButton>
-        {!compact && <small className={classes.note}>{AUTH_SCOPE_NOTE}</small>}
+        {!compact && <small className={classes.note}>{t(AUTH_SCOPE_NOTE)}</small>}
       </section>
     </div>
   );

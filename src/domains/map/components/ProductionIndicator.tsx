@@ -1,5 +1,6 @@
 import { cdnImage } from "@/entities/data/cdnImage";
 import { PRODUCTION_INDICATOR_SIZE } from "@/entities/positioning/constants";
+import { t } from "@/i18n";
 import classes from "./ProductionIndicator.module.css";
 
 type Props = {
@@ -21,7 +22,7 @@ export const ProductionIndicator = ({ x, y, productionValue }: Props) => {
     >
       <img
         src={cdnImage("/tiles/production_representation.png")}
-        alt="Production"
+        alt={t("Production")}
         className={classes.productionIcon}
       />
       <div className={classes.productionValue}>{productionValue}</div>

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { FragmentStack } from "./FragmentStack";
 import classes from "./FragmentsPool.module.css";
 
@@ -20,7 +21,7 @@ export function FragmentsPool({ fragments, reserveSpace = false }: Props) {
 
   if (fragmentCounts.every(({ count }) => count === 0)) {
     if (!reserveSpace) return null;
-    return <span className={classes.emptyLabel}>No fragments</span>;
+    return <span className={classes.emptyLabel}>{t("No fragments")}</span>;
   }
 
   return (

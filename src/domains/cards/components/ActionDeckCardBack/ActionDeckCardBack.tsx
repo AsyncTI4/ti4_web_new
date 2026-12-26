@@ -5,6 +5,7 @@ import { processCardData } from "@/domains/cards/model/cardDataProcessor";
 import { notDiscardedActionCards } from "@/domains/cards/model/actionCardDeck";
 import { CardDetailsModal } from "@/domains/cards/components/CardDetailsModal/CardDetailsModal";
 import { CardbackModal } from "@/shared/ui/CardbackModal";
+import { t } from "@/i18n";
 
 type Props = {
   count: number | string;
@@ -31,14 +32,14 @@ export function ActionDeckCardBack({ count, discard, fullDeckSize }: Props) {
     ...(notDiscarded
       ? [
           {
-            title: "Not discarded · deck or hands",
+            title: t("Not discarded · deck or hands"),
             count: notDiscarded.length,
             items: processCardData(notDiscarded, toActionCard, "alphanumeric"),
           },
         ]
       : []),
     {
-      title: "Discard",
+      title: t("Discard"),
       count: discard.length,
       items: processCardData(discard, toActionCard, "alphanumeric"),
     },
@@ -47,12 +48,12 @@ export function ActionDeckCardBack({ count, discard, fullDeckSize }: Props) {
   return (
     <CardbackModal
       imageSrc={cdnImage("/player_area/cardback_action.jpg")}
-      alt="action cards"
-      title="Action Cards"
+      alt={t("action cards")}
+      title={t("Action Cards")}
       count={count}
     >
       {!notDiscarded && discard.length === 0 ? (
-        <Text size="sm" style={{ color: "var(--ds-ink-lo)" }}>No action cards discarded yet.</Text>
+        <Text size="sm" style={{ color: "var(--ds-ink-lo)" }}>{t("No action cards discarded yet.")}</Text>
       ) : (
         <CardDetailsModal sections={sections} tone="var(--ds-sig-tg)" />
       )}

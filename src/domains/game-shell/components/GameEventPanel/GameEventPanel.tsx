@@ -13,6 +13,9 @@ import { useGameEvents } from "@/api/useGameEvents";
 import { useGameData, useMapStatePreview } from "@/state/useGameContext";
 import { usePlayerData } from "@/api/usePlayerData";
 import type { GameEvent, PlayerDataResponse } from "@/entities/data/types";
+import { getFactionName } from "@/entities/lookup/factions";
+import { getPhaseLabel } from "@/i18n/phaseNames";
+import { t, tn } from "@/i18n";
 import { getPlayerDisplayName } from "../gameStatePlayers";
 import {
   formatAbsoluteTime,
@@ -53,7 +56,7 @@ function isSectionDivider(event: GameEvent): boolean {
 function phaseDividerLabel(event: GameEvent): string | null {
   if (event.archetype !== "PHASE_STARTED") return null;
   const phase = str(event.payload ?? {}, "phase");
-  return phase ? `${prettifyId(phase)} phase` : null;
+  return phase ? getPhaseLabel(prettifyId(phase)) : null;
 }
 
 /** "statusScoring", "status.scoring" and "STATUS_SCORING" all read "Status scoring". */
@@ -63,7 +66,7 @@ function phaseName(phase: string): string {
     .replace(/[._-]+/g, " ")
     .trim()
     .toLowerCase();
-  return words ? words[0].toUpperCase() + words.slice(1) : "";
+  return words ? t(words[0].toUpperCase() + words.slice(1)) : "";
 }
 
 function toneStyle(tone: string): CSSProperties {
@@ -80,7 +83,7 @@ function ActorMark({ event }: { event: GameEvent }) {
   return (
     <span className={classes.mark}>
       {faction ? (
-        <Tooltip label={prettifyId(faction)} withArrow openDelay={300}>
+        <Tooltip label={getFactionName(faction)} withArrow openDelay={300}>
           <span className={classes.faction}>
             <CircularFactionIcon faction={faction} size={24} />
           </span>
@@ -156,10 +159,10 @@ function MapChangeIndicator({ animated }: { animated: boolean }) {
       className={classes.mapChange}
       title={
         animated
-          ? "Hover to replay this map change"
-          : "Hover to show the map after this event"
+          ? t("Hover to replay this map change")
+          : t("Hover to show the map after this event")
       }
-      aria-label={animated ? "Animated map replay" : "Map state change"}
+      aria-label={animated ? t("Animated map replay") : t("Map state change")}
     >
       {animated ? <IconPlayerPlayFilled size={8} /> : <IconMap2 size={9} />}
     </span>
@@ -186,7 +189,7 @@ function GameEndedRow({
       <span className={classes.gameEndedText}>
         {winners.length > 0
           ? `${winners.map(playerName).join(" & ")} ${verb}`
-          : "Game ended"}
+          : t("Game ended")}
       </span>
     </div>
   );
@@ -202,7 +205,7 @@ function FilterChips({
   onChange: (filter: EventFilter) => void;
 }) {
   return (
-    <div className={classes.filters} role="toolbar" aria-label="Filter events">
+    <div className={classes.filters} role="toolbar" aria-label={t("Filter events")}>
       {EVENT_FILTERS.map((f) => (
         <button
           key={f.key}
@@ -213,7 +216,7 @@ function FilterChips({
           onClick={() => onChange(f.key)}
         >
           {f.tone && <i aria-hidden="true" />}
-          {f.label}
+          {t(f.label)}
           <b>{counts[f.key]}</b>
         </button>
       ))}
@@ -276,7 +279,7 @@ function Scrubber({
       <button
         type="button"
         className={classes.play}
-        aria-label={playing ? "Pause replay" : "Replay"}
+        aria-label={playing ? t("Pause replay") : t("Replay")}
         onClick={onTogglePlay}
         disabled={total === 0}
       >
@@ -298,7 +301,7 @@ function Scrubber({
             className={classes.roundMark}
             style={{ left: `${pct(mark.index)}%` }}
           >
-            R{mark.round}
+            {t("R{round}", { round: mark.round })}
           </span>
         ))}
         <span className={classes.fill} style={{ width: `${pct(position)}%` }} />
@@ -310,15 +313,15 @@ function Scrubber({
           max={total}
           step={1}
           value={position}
-          aria-label="Replay position"
-          aria-valuetext={current ? `Round ${current.round}` : "Now"}
+          aria-label={t("Replay position")}
+          aria-valuetext={current ? t("Round {round}", { round: current.round }) : t("Now")}
           onChange={(e) => onScrub(Number(e.currentTarget.value))}
         />
       </div>
       <span className={classes.when}>
         {current
-          ? `R${current.round} · ${formatRelativeTime(current.timestamp, Date.now())}`
-          : "now"}
+          ? `${t("R{round}", { round: current.round })} · ${formatRelativeTime(current.timestamp, Date.now())}`
+          : t("now")}
       </span>
     </div>
   );
@@ -472,7 +475,7 @@ export function GameEventPanel({ animated = true }: { animated?: boolean }) {
     resolveSystemName(pos, positionToSystemId);
   const playerName: PlayerNameResolver = (faction) => {
     const player = gameData?.playerData?.find((p) => p.faction === faction);
-    return getPlayerDisplayName(player, prettifyId(faction));
+    return getPlayerDisplayName(player, getFactionName(faction));
   };
 
   if (isLoading) {
@@ -480,7 +483,7 @@ export function GameEventPanel({ animated = true }: { animated?: boolean }) {
       <div className={cx(classes.stateBox, classes.stateBoxLoading)}>
         <Loader size="xs" color="gray" />
         <Text size="sm" c="dimmed">
-          Loading events…
+          {t("Loading events…")}
         </Text>
       </div>
     );
@@ -489,7 +492,7 @@ export function GameEventPanel({ animated = true }: { animated?: boolean }) {
   if (isError) {
     return (
       <Text className={classes.stateBox} size="sm" c="dimmed">
-        Couldn't load the event log. It may not be available for this game yet.
+        {t("Couldn't load the event log. It may not be available for this game yet.")}
       </Text>
     );
   }
@@ -497,7 +500,7 @@ export function GameEventPanel({ animated = true }: { animated?: boolean }) {
   if (countable.length === 0) {
     return (
       <Text className={classes.stateBox} size="sm" c="dimmed">
-        No events recorded yet — events start appearing as the game is played.
+        {t("No events recorded yet — events start appearing as the game is played.")}
       </Text>
     );
   }
@@ -534,19 +537,23 @@ export function GameEventPanel({ animated = true }: { animated?: boolean }) {
       />
       <div className={classes.list}>
         {grouped.length === 0 && (
-          <p className={classes.empty}>No events match this filter.</p>
+          <p className={classes.empty}>{t("No events match this filter.")}</p>
         )}
         {grouped.map(({ round, events }) => {
           lastTime = null;
           return (
-          <section key={round} aria-label={`Round ${round}`}>
+          <section key={round} aria-label={t("Round {round}", { round })}>
             <div className={classes.band}>
-              <b>Round {round}</b>
+              <b>{t("Round {round}", { round })}</b>
               <span className={classes.bandLabel}>
                 {phaseName(events[0]?.phase ?? "")}
               </span>
               <span className={cx(classes.bandLabel, classes.bandEnd)}>
-                {events.filter((e) => !isSectionDivider(e)).length} events
+                {tn(
+                  events.filter((e) => !isSectionDivider(e)).length,
+                  "{count} event",
+                  "{count} events",
+                )}
               </span>
             </div>
             {events.map((event) => {
@@ -562,7 +569,9 @@ export function GameEventPanel({ animated = true }: { animated?: boolean }) {
                 <div key={event.seq}>
                   {showRule && (
                     <div ref={sinceRef} className={classes.since}>
-                      Since your last turn · {newCount} new
+                      {t("Since your last turn · {count} new", {
+                        count: newCount,
+                      })}
                     </div>
                   )}
                   <TimelineItem
@@ -592,7 +601,7 @@ export function GameEventPanel({ animated = true }: { animated?: boolean }) {
             className={classes.showEarlier}
             onClick={() => setShowAll(true)}
           >
-            Show earlier events
+            {t("Show earlier events")}
           </button>
         )}
       </div>

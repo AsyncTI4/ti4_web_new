@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AppModal } from "@/shared/ui/AppModal";
+import { type Message, msg, t } from "@/i18n";
 import classes from "./KeyboardShortcutsModal.module.css";
 
 type KeyboardShortcutsModalProps = {
@@ -8,7 +9,7 @@ type KeyboardShortcutsModalProps = {
 };
 
 type Shortcut = {
-  description: string;
+  description: Message;
   /** Each entry is one key; alternatives for the same action share an entry as "+ =". */
   keys: string[];
   /** A contiguous run, drawn with an ellipsis between its ends. */
@@ -16,21 +17,21 @@ type Shortcut = {
 };
 
 const NAVIGATION: Shortcut[] = [
-  { description: "Toggle both sidebars", keys: ["h"] },
-  { description: "Left / right sidebar", keys: ["l", "r"] },
-  { description: "Zoom in / out", keys: ["+", "=", "-"] },
-  { description: "Tech skip rendering", keys: ["t"] },
-  { description: "Attachments mode", keys: ["a"] },
-  { description: "Overlays", keys: ["o"] },
-  { description: "Search the board", keys: ["/", "Ctrl F"] },
-  { description: "Next / previous match", keys: ["Enter", "Shift Enter"] },
+  { description: msg("Toggle both sidebars"), keys: ["h"] },
+  { description: msg("Left / right sidebar"), keys: ["l", "r"] },
+  { description: msg("Zoom in / out"), keys: ["+", "=", "-"] },
+  { description: msg("Tech skip rendering"), keys: ["t"] },
+  { description: msg("Attachments mode"), keys: ["a"] },
+  { description: msg("Overlays"), keys: ["o"] },
+  { description: msg("Search the board"), keys: ["/", "Ctrl F"] },
+  { description: msg("Next / previous match"), keys: ["Enter", "Shift Enter"] },
 ];
 
 const RIGHT_SIDEBAR: Shortcut[] = [
-  { description: "Faction by seat", keys: ["1", "2", "3", "8"], range: true },
-  { description: "Tech tab", keys: ["T"] },
-  { description: "Hand tab", keys: ["H"] },
-  { description: "Strength tab", keys: ["S"] },
+  { description: msg("Faction by seat"), keys: ["1", "2", "3", "8"], range: true },
+  { description: msg("Tech tab"), keys: ["T"] },
+  { description: msg("Hand tab"), keys: ["H"] },
+  { description: msg("Strength tab"), keys: ["S"] },
 ];
 
 function Keycap({ children }: { children: ReactNode }) {
@@ -54,7 +55,7 @@ function KeySequence({ keys, range }: Pick<Shortcut, "keys" | "range">) {
       {head.map((key) => (
         <Keycap key={key}>{key}</Keycap>
       ))}
-      <span className={classes.ellipsis} aria-label="through">
+      <span className={classes.ellipsis} aria-label={t("through")}>
         …
       </span>
       <Keycap>{last}</Keycap>
@@ -66,9 +67,9 @@ function ShortcutColumn({ label, shortcuts }: { label: string; shortcuts: Shortc
   return (
     <section className={classes.column}>
       <div className={`overlay-modal-label ${classes.columnLabel}`}>{label}</div>
-      {shortcuts.map((shortcut) => (
-        <div key={shortcut.description} className={classes.krow}>
-          <span>{shortcut.description}</span>
+      {shortcuts.map((shortcut, index) => (
+        <div key={index} className={classes.krow}>
+          <span>{t(shortcut.description)}</span>
           <KeySequence keys={shortcut.keys} range={shortcut.range} />
         </div>
       ))}
@@ -84,19 +85,19 @@ export function KeyboardShortcutsModal({
     <AppModal
       opened={opened}
       onClose={onClose}
-      title="Keyboard shortcuts"
+      title={t("Keyboard shortcuts")}
       size={620}
       padding={0}
     >
       <div className="overlay-modal-content">
         <div className={classes.keys}>
-          <ShortcutColumn label="Navigation & display" shortcuts={NAVIGATION} />
-          <ShortcutColumn label="Right sidebar" shortcuts={RIGHT_SIDEBAR} />
+          <ShortcutColumn label={t("Navigation & display")} shortcuts={NAVIGATION} />
+          <ShortcutColumn label={t("Right sidebar")} shortcuts={RIGHT_SIDEBAR} />
         </div>
       </div>
       <footer className="overlay-modal-footer" data-align="start">
         <p className="overlay-modal-note">
-          Press a key again to deselect. Shortcuts pause while you type.
+          {t("Press a key again to deselect. Shortcuts pause while you type.")}
         </p>
       </footer>
     </AppModal>

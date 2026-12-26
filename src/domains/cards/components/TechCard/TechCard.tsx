@@ -1,6 +1,7 @@
 import { Image } from "@/ds";
 import { DetailsCard } from "@/shared/ui/DetailsCard";
 import { FactionIcon } from "@/shared/ui/FactionIcon";
+import { type Message, msg, t } from "@/i18n";
 import styles from "./TechCard.module.css";
 import {
   getTechData,
@@ -17,14 +18,14 @@ type Props = {
   techId: string;
 };
 
-const TECH_TYPE_LABEL: Record<string, string> = {
-  PROPULSION: "Propulsion",
-  BIOTIC: "Biotic",
-  WARFARE: "Warfare",
-  CYBERNETIC: "Cybernetic",
-  UNITUPGRADE: "Unit upgrade",
-  NONE: "Special",
-  GENERICTF: "Special",
+const TECH_TYPE_LABEL: Partial<Record<string, Message>> = {
+  PROPULSION: msg("Propulsion"),
+  BIOTIC: msg("Biotic"),
+  WARFARE: msg("Warfare"),
+  CYBERNETIC: msg("Cybernetic"),
+  UNITUPGRADE: msg("Unit upgrade"),
+  NONE: msg("Special"),
+  GENERICTF: msg("Special"),
 };
 
 type TechData = NonNullable<ReturnType<typeof getTechData>>;
@@ -43,7 +44,7 @@ function TileGlyph({ techId, techData }: { techId: string; techData: TechData })
   const unitImage = unitUpgradeImage(techId, techData);
   if (unitImage) return unitImage;
 
-  const letter = getTechLetter(techData.name);
+  const letter = getTechLetter(techData);
   if (letter) return <span className={styles.letter}>{letter}</span>;
 
   const color = TECH_TYPE_COLOR[techData.types[0]];
@@ -57,10 +58,10 @@ function Prerequisites({ requirements }: { requirements?: string }) {
     .map((c) => TECH_PREREQ_ICON[c])
     .filter((src): src is string => Boolean(src));
 
-  if (icons.length === 0) return <>No prerequisites</>;
+  if (icons.length === 0) return <>{t("No prerequisites")}</>;
 
   return (
-    <span className={styles.prereqs} aria-label={`Prerequisites ${requirements}`}>
+    <span className={styles.prereqs} aria-label={t("Prerequisites {requirements}", { requirements })}>
       {icons.map((src, i) => (
         <img key={`${src}-${i}`} src={src} alt="" />
       ))}
@@ -80,9 +81,9 @@ export function TechCard({ techId }: Props) {
     <DetailsCard width={340} color={color ?? "none"}>
       <DetailsCard.Title
         title={techData.name}
-        type={TECH_TYPE_LABEL[techType] ?? techType}
+        type={t(TECH_TYPE_LABEL[techType] ?? techType)}
         meta={[
-          techData.faction ? "Faction tech" : null,
+          techData.faction ? t("Faction tech") : null,
           <Prerequisites key="prereqs" requirements={techData.requirements} />,
         ]}
         icon={
@@ -99,7 +100,7 @@ export function TechCard({ techId }: Props) {
       />
       <DetailsCard.Section
         content={
-          techData.text?.replace(/\n/g, "\n\n") || "No description available."
+          techData.text?.replace(/\n/g, "\n\n") || t("No description available.")
         }
       />
     </DetailsCard>

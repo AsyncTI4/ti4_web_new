@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from "react";
 
+import { t } from "@/i18n";
 import { MapViewportCenter } from "../MapViewportCenter";
 import classes from "./MapViewportLoader.module.css";
 
@@ -8,7 +9,7 @@ type MapViewportLoaderProps = HTMLAttributes<HTMLDivElement> & {
 };
 
 export function MapViewportLoader({
-  label = "Loading",
+  label = t("Loading"),
   ...rest
 }: MapViewportLoaderProps) {
   return (

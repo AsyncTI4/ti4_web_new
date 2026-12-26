@@ -1,6 +1,7 @@
 import { Tile } from "@/entities/game/types";
 import { getAttachmentImagePath } from "@/entities/lookup/attachments";
 import { cdnImage } from "@/entities/data/cdnImage";
+import { t } from "@/i18n";
 import { PlanetMarkersLayer } from "./PlanetMarkersLayer";
 
 type Props = {
@@ -22,7 +23,7 @@ export function AttachmentsLayer({ systemId, mapTile }: Props) {
             <img
               key={`${systemId}-${planetId}-attachment-${attachmentId}-${index}`}
               src={cdnImage(imagePath)}
-              alt={`Attachment: ${attachmentId}`}
+              alt={t("Attachment: {attachmentId}", { attachmentId })}
               title={attachmentId}
               style={{
                 position: "absolute",

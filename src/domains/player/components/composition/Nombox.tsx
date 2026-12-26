@@ -2,8 +2,10 @@ import { Box, Text } from "@/ds";
 import { Surface } from "@/shared/ui/Surface";
 import { units } from "@/entities/data/units";
 import { CapturedUnitsData } from "@/entities/data/types";
+import { t } from "@/i18n";
 import styles from "./Nombox.module.css";
 import { getColorAlias } from "@/entities/lookup/colors";
+import { getFactionName } from "@/entities/lookup/factions";
 import { useFactionColors } from "@/hooks/useFactionColors";
 import { Unit } from "@/shared/ui/Unit";
 import { getUnitOverlayLabel } from "@/shared/ui/Unit/overlayLabels";
@@ -38,7 +40,7 @@ export function Nombox({ capturedUnits, orientation = "vertical" }: Props) {
 
   return (
     <Surface className={styles.compactNombox} data-orientation={orientation}>
-      <Text className={styles.compactTitle}>CAPTURED</Text>
+      <Text className={styles.compactTitle}>{t("CAPTURED")}</Text>
       <Box className={styles.compactGrid}>
         {Object.entries(capturedUnits).map(([factionName, unitStrings]) => {
           const colorAlias = getColorAlias(
@@ -54,7 +56,7 @@ export function Nombox({ capturedUnits, orientation = "vertical" }: Props) {
                   faction={factionName}
                   className={styles.compactFactionIcon}
                 />
-                <Text className={styles.compactFactionName}>{factionName}</Text>
+                <Text className={styles.compactFactionName}>{getFactionName(factionName)}</Text>
               </Box>
               <Box className={styles.compactUnitsRow}>
                 {unitStrings.map((unitString, index) => {

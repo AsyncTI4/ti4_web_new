@@ -3,6 +3,7 @@ import { Box } from "@/ds";
 import { useGameData } from "@/state/useGameContext";
 import { RailLabel } from "@/domains/objectives/components/RailLabel";
 import { LawsInPlay } from "@/domains/objectives/components/LawsInPlay";
+import { t } from "@/i18n";
 import { FactionsInGame } from "./FactionsInGame";
 import { UnpickedSCs } from "./UnpickedSCs";
 import { CardPool } from "./CardPool";
@@ -47,20 +48,20 @@ function GeneralArea() {
   return (
     <Box className={styles.general}>
       <Box className={styles.rail}>
-        <GenBox label="Seats · turn order" meta={`Round ${gameRound}`}>
+        <GenBox label={t("Seats · turn order")} meta={t("Round {gameRound}", { gameRound })}>
           <FactionsInGame playerData={playerData} />
         </GenBox>
-        <GenBox label="Unpicked strategy cards">
+        <GenBox label={t("Unpicked strategy cards")}>
           <UnpickedSCs strategyCards={strategyCards} />
         </GenBox>
-        <GenBox label="Card pool">
+        <GenBox label={t("Card pool")}>
           <CardPool
             cardPool={cardPool}
             actionCardsInHands={playerData?.reduce((sum, p) => sum + (p.acCount ?? 0), 0)}
             lawsInPlay={lawsInPlay.map((law) => law.id)}
           />
         </GenBox>
-        <GenBox label="Laws in play" meta={lawsInPlay.length}>
+        <GenBox label={t("Laws in play")} meta={lawsInPlay.length}>
           <LawsInPlay laws={lawsInPlay} />
         </GenBox>
       </Box>

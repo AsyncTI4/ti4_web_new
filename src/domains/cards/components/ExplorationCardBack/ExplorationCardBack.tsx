@@ -1,4 +1,5 @@
 import { cdnImage } from "@/entities/data/cdnImage";
+import { type Message, msg, t } from "@/i18n";
 import { ExplorationCardDetailsModal } from "../ExplorationCardDetailsModal";
 import { CardbackModal } from "@/shared/ui/CardbackModal";
 
@@ -7,6 +8,13 @@ const TRAIT_TONE: Record<string, string> = {
   CULTURAL: "var(--ds-sig-prop)",
   HAZARDOUS: "var(--ds-sig-war)",
   INDUSTRIAL: "var(--ds-sig-bio)",
+};
+
+const TITLES: Partial<Record<string, Message>> = {
+  cultural: msg("Cultural exploration"),
+  hazardous: msg("Hazardous exploration"),
+  industrial: msg("Industrial exploration"),
+  frontier: msg("Frontier exploration"),
 };
 
 type Props = {
@@ -20,8 +28,8 @@ export function ExplorationCardBack({ type, deck, discard }: Props) {
     <CardbackModal
       cardKey={type}
       imageSrc={cdnImage(`/player_area/cardback_${type.toLowerCase()}.jpg`)}
-      alt={`${type} explore`}
-      title={`${type.charAt(0).toUpperCase()}${type.slice(1).toLowerCase()} exploration`}
+      alt=""
+      title={t(TITLES[type.toLowerCase()] ?? type)}
       count={deck?.length ?? 0}
     >
       <ExplorationCardDetailsModal

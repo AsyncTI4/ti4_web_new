@@ -1,6 +1,7 @@
 import { getRelicData } from "@/entities/lookup/relics";
 import { processCardData, createCardSections } from "@/domains/cards/model/cardDataProcessor";
 import { CardDetailsModal } from "@/domains/cards/components/CardDetailsModal/CardDetailsModal";
+import { t } from "@/i18n";
 
 type Props = {
   deck: string[];
@@ -19,8 +20,8 @@ export function RelicDeckDetailsCard({ deck, discard }: Props) {
     processCardData(discard, toRelicCard, "alphanumeric"),
     deck,
     discard,
-    "Deck",
-    "Discard",
+    t("Deck"),
+    t("Discard"),
   );
 
   return <CardDetailsModal

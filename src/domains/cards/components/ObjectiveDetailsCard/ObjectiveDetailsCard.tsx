@@ -4,6 +4,8 @@ import { publicObjectives } from "@/entities/data/publicObjectives";
 import { PlayerData } from "@/entities/data/types";
 import { CircularFactionIcon } from "@/shared/ui/CircularFactionIcon";
 import { DetailsCard } from "@/shared/ui/DetailsCard";
+import { getPhaseLabel } from "@/i18n/phaseNames";
+import { msg, t } from "@/i18n";
 import classes from "./ObjectiveDetailsCard.module.css";
 import { getPlayerFactionDisplayName } from "@/entities/game/playerUtils";
 
@@ -11,6 +13,12 @@ type ObjectiveColor = "orange" | "blue" | "gray";
 
 const CARD_COLORS = { orange: "orange", blue: "sky", gray: "none" } as const;
 const STAGE_GLYPH = { orange: "I", blue: "II", gray: "" } as const;
+
+const STAGE_LABEL = {
+  orange: msg("Stage I objective"),
+  blue: msg("Stage II objective"),
+  gray: msg("Objective"),
+} as const;
 
 type Props = {
   objectiveKey: string;
@@ -48,7 +56,7 @@ function FactionProgress({
           <span className={classes.playerName}>{player.userName}</span>
           <span className={classes.value}>
             {isScored ? (
-              <IconCheck size={15} aria-label="Scored" />
+              <IconCheck size={15} aria-label={t("Scored")} />
             ) : (
               `${progress}/${threshold}`
             )}
@@ -101,17 +109,19 @@ export function ObjectiveDetailsCard({
       <DetailsCard.Title
         title={objectiveData.name}
         type={
-          color === "gray" ? "Objective" : `Stage ${STAGE_GLYPH[color]} objective`
+          t(STAGE_LABEL[color])
         }
-        meta={[`${objectiveData.phase} phase`, `${objectiveData.points} VP`]}
+        meta={[getPhaseLabel(objectiveData.phase),
+          t("{count} VP", { count: objectiveData.points }),
+        ]}
         icon={
           glyph ? <DetailsCard.Icon shape="round" icon={glyph} /> : undefined
         }
       />
-      <DetailsCard.Section title="Requirement" content={objectiveData.text} />
+      <DetailsCard.Section title={t("Requirement")} content={objectiveData.text} />
       {showFactionProgress && (
         <DetailsCard.Section
-          title="Progress"
+          title={t("Progress")}
           content={<FactionProgress rows={rows} threshold={progressThreshold} />}
         />
       )}

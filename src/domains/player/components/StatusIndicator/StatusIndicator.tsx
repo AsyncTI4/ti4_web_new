@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { Chip } from "@/shared/ui/primitives/Chip";
+import { t } from "@/i18n";
 import styles from "./StatusIndicator.module.css";
 
 type Props = {
@@ -16,7 +17,7 @@ export const StatusIndicator = memo(function StatusIndicator({
   return (
     <Chip
       accent={passed ? "red" : "green"}
-      title={passed ? "PASSED" : "ACTIVE"}
+      title={passed ? t("PASSED") : t("ACTIVE")}
       size="xs"
       className={styles.indicator}
     />

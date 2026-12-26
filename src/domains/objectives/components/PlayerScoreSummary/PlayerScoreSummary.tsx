@@ -7,6 +7,7 @@ import { PlayerColorSwatch } from "@/shared/ui/PlayerColor/PlayerColor";
 import { FactionIcon } from "@/shared/ui/FactionIcon";
 import { RailLabel } from "@/domains/objectives/components/RailLabel";
 import { useGameData } from "@/state/useGameContext";
+import { msg, t } from "@/i18n";
 import { VpToken } from "./VpToken";
 import styles from "./PlayerScoreSummary.module.css";
 
@@ -16,10 +17,10 @@ type Props = {
 };
 
 const LEGEND = [
-  { label: "Scored", className: styles.keyScored },
-  { label: "Ready to score", className: styles.keyReady },
-  { label: "Possible", className: styles.keyPossible },
-  { label: "Can be lost", className: styles.keyLosable },
+  { label: msg("Scored"), className: styles.keyScored },
+  { label: msg("Ready to score"), className: styles.keyReady },
+  { label: msg("Possible"), className: styles.keyPossible },
+  { label: msg("Can be lost"), className: styles.keyLosable },
 ];
 
 function sumPoints(entries: ScoreBreakdownEntry[]) {
@@ -30,9 +31,9 @@ function Legend() {
   return (
     <span className={styles.legend}>
       {LEGEND.map(({ label, className }) => (
-        <span key={label} className={styles.key}>
+        <span key={className} className={styles.key}>
           <i className={cx(styles.swatch, className)} aria-hidden="true" />
-          {label}
+          {t(label)}
         </span>
       ))}
     </span>
@@ -44,7 +45,7 @@ function InitiativeDisc({ initiative }: { initiative?: number }) {
   return (
     <span
       className={styles.init}
-      title={initiative ? `Initiative ${initiative}` : "No strategy card"}
+      title={initiative ? t("Initiative {initiative}", { initiative }) : t("No strategy card")}
       style={color ? ({ "--scc": `var(--gd-${color})` } as CSSProperties) : undefined}
     >
       {initiative || "–"}
@@ -80,7 +81,7 @@ export function PlayerScoreSummary({ playerData, objectives }: Props) {
   return (
     <div className={styles.vpBoard} style={trackStyle}>
       <RailLabel rule meta={<Legend />}>
-        Score breakdown
+        {t("Score breakdown")}
       </RailLabel>
 
       <div className={styles.table}>
@@ -116,7 +117,7 @@ export function PlayerScoreSummary({ playerData, objectives }: Props) {
                   <span className={styles.name}>{player.userName}</span>
                   <PlayerColorSwatch color={player.color} />
                 </span>
-                <span className={styles.vp} title={`${player.totalVps} scored, ${possible} more possible`}>
+                <span className={styles.vp} title={t("{totalVps} scored, {possible} more possible", { totalVps: player.totalVps, possible })}>
                   <b>{player.totalVps}</b>
                   {possible > 0 && <small>+{possible}</small>}
                 </span>
@@ -132,8 +133,7 @@ export function PlayerScoreSummary({ playerData, objectives }: Props) {
       </div>
 
       <Text className={styles.note}>
-        Possible points only count what is visible on the board. Action cards
-        such as Overrule or Impersonation can change them.
+        {t("Possible points only count what is visible on the board. Action cards such as Overrule or Impersonation can change them.")}
       </Text>
     </div>
   );

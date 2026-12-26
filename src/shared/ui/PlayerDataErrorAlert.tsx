@@ -1,5 +1,6 @@
 import { Alert, type AlertProps } from "@/ds";
 import { IconAlertCircle } from "@tabler/icons-react";
+import { t } from "@/i18n";
 
 type PlayerDataErrorAlertProps = Omit<
   AlertProps,
@@ -14,13 +15,13 @@ type PlayerDataErrorAlertProps = Omit<
 
 export function PlayerDataErrorAlert({
   gameId,
-  message = `Could not load player data for game ${gameId}. Please try again later.`,
+  message = t("Could not load player data for game {gameId}. Please try again later.", { gameId }),
   ...alertProps
 }: PlayerDataErrorAlertProps) {
   return (
     <Alert
       color="red"
-      title="Error loading player data"
+      title={t("Error loading player data")}
       icon={<IconAlertCircle />}
       {...alertProps}
     >

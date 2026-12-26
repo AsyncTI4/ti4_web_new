@@ -1,15 +1,17 @@
 import { cdnImage } from "@/entities/data/cdnImage";
+import { getTileImage } from "@/entities/lookup/tileImages";
 import { tileAdjacencies } from "@/entities/data/tileAdjacencies";
 import type { GameState, PlayerData } from "@/entities/data/types";
 import { getPlayerFactionDisplayName } from "@/entities/game/playerUtils";
 import type { GameData } from "@/entities/game/types";
 import { calculateStatTilePositions, TILE_HEIGHT, TILE_WIDTH } from "@/entities/geometry/tilePositioning";
 import { getColorAlias, resolvePrimaryRgb } from "@/entities/lookup/colors";
-import { getFactionImage } from "@/entities/lookup/factions";
+import { getFactionImage, getFactionName } from "@/entities/lookup/factions";
 import { getLeaderById } from "@/entities/lookup/leaders";
 import { getLeaderPortraitUrl } from "@/entities/lookup/leaderPortraits";
 import { getPlanetData, getPlanetPositionsBySystemId } from "@/entities/lookup/planets";
 import { getTileById } from "@/entities/lookup/systems";
+import { getLocale, msg, t } from "@/i18n";
 import { getUnitSprite } from "@/shared/ui/Unit/unitSprites";
 import { getUnitZIndex } from "@/utils/zIndexLayers";
 import { COMMAND_SLOT, type CastPlayer, type CastTile, type CastUnit, type MusicVideoCast } from "@/music-video/cast";
@@ -42,15 +44,27 @@ const isSeated = (p: PlayerData) => {
 
 const titleCase = (s: string) => s.replace(/(^|[\s_-])(\w)/g, (_, sep: string, c: string) => sep + c.toUpperCase());
 
+/** The faction's name if the video has room for it; Russian ones run longer. */
+function castFactionName(name: string, faction: string) {
+  const longest = getLocale() === "ru" ? 24 : 14;
+  return name.length <= longest ? name : titleCase(faction);
+}
+
 function toHex(colorName: string) {
   const rgb = resolvePrimaryRgb(colorName);
   if (!rgb) return "#9aa4b8";
   return `#${[rgb.red, rgb.green, rgb.blue].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
+const PHASE_LABELS = {
+  strategy: msg("Strategy phase"),
+  agenda: msg("Agenda phase"),
+  status: msg("Status phase"),
+};
+
 function phaseLabel(phase: GameState["phase"] | undefined) {
   const root = phase?.split(".")[0];
-  return root === "strategy" || root === "agenda" || root === "status" ? `${root.toUpperCase()} PHASE` : "ACTION PHASE";
+  return root === "strategy" || root === "agenda" || root === "status" ? t(PHASE_LABELS[root]).toUpperCase() : t("Action phase").toUpperCase();
 }
 
 /** Whose turn it is: the live game state, then the per-player flag. */
@@ -113,7 +127,7 @@ function readBoard(data: GameData, playerIndex: Map<string, number>, colorOf: (f
       pos: tile.position,
       x: tile.properties.x + CX - ox,
       y: tile.properties.y + CY - oy,
-      image: cdnImage(`/tiles/${info.imagePath}`),
+      image: getTileImage(info.imagePath),
       units,
     });
   }
@@ -203,7 +217,7 @@ export function buildMusicVideoCast(
     return {
       name: p.userName?.trim() || p.flexibleDisplayName?.trim() || titleCase(p.faction),
       faction: p.faction,
-      factionName: displayName.length <= 14 ? displayName : titleCase(p.faction),
+      factionName: castFactionName(displayName, p.faction),
       icon: getFactionImage(p.faction, p.factionImage, p.factionImageType) ?? cdnImage(`/factions/${p.faction}.png`),
       color: getColorAlias(colorName),
       hex: toHex(colorName),
@@ -252,7 +266,7 @@ export function buildMusicVideoCast(
       if (getLeaderById(`${faction}${type}`)) leaders[type] = getLeaderPortraitUrl(`${faction}${type}`);
     }
     players.push({
-      name, faction, factionName: titleCase(faction), icon: cdnImage(`/factions/${faction}.png`), color, hex: toHex(color),
+      name, faction, factionName: castFactionName(getFactionName(faction), faction), icon: cdnImage(`/factions/${faction}.png`), color, hex: toHex(color),
       invented: true, vp: Math.floor(rng() * 4), tg: Math.floor(rng() * 6), comms: 0, commsMax: 3,
       tactical: 2, fleet: 3, strategic: 2, sc, stats: null, home: null, leaders,
     });
@@ -305,6 +319,7 @@ export function buildMusicVideoCast(
   const worldOf = (tile: CastTile) => ({ x: tile.x + tile.units[0].x - CX, y: tile.y + tile.units[0].y - CY });
 
   return {
+    language: getLocale() ?? "en",
     game: data.gameName,
     round: data.gameRound,
     phase: phaseLabel(gameState?.phase),

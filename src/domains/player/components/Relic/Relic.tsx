@@ -1,4 +1,5 @@
 import { getRelicData } from "@/entities/lookup/relics";
+import { t } from "@/i18n";
 import { RelicCard } from "./RelicCard";
 import styles from "./Relic.module.css";
 import { searchKey } from "@/domains/search/searchKeys";
@@ -32,7 +33,7 @@ export function Relic({ relicId, isExhausted = false }: Props) {
         <ObjectShell
           className={styles.relic}
           state={state}
-          label={isExhausted ? `${relicData.name} (exhausted)` : relicData.name}
+          label={isExhausted ? t("{name} (exhausted)", { name: relicData.name }) : relicData.name}
           onClick={toggle}
           searchKey={searchKey("relic", relicId)}
         >

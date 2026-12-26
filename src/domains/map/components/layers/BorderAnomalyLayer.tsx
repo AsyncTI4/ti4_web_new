@@ -1,6 +1,7 @@
 import { cdnImage } from "@/entities/data/cdnImage";
 import type { Tile } from "@/entities/game/types";
 import { HEXAGON_EDGE_MIDPOINTS } from "@/entities/geometry/tilePositioning";
+import { t } from "@/i18n";
 import classes from "./BorderAnomalyLayer.module.css";
 
 type Props = {
@@ -44,7 +45,7 @@ export function BorderAnomalyLayer({ mapTile }: Props) {
           <img
             key={`border-anomaly-${mapTile.position}-${anomaly.direction}-${index}`}
             src={cdnImage(imagePath)}
-            alt={`${anomaly.type} border anomaly`}
+            alt={t("{type} border anomaly", { type: anomaly.type })}
             className={classes.borderAnomaly}
             style={{
               position: "absolute",

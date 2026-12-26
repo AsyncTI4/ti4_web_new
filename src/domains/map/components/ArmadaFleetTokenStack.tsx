@@ -1,4 +1,5 @@
 import { cdnImage } from "@/entities/data/cdnImage";
+import { t } from "@/i18n";
 import { FLEET_TOKEN_STEP, FleetTokenStackBase } from "./FleetTokenStackBase";
 
 const ARMADA_BONUS = 2;
@@ -35,11 +36,11 @@ export function ArmadaFleetTokenStack({
           <div style={{ position: "relative" }}>
             <img
               src={cdnImage(`/command_token/fleet_${colorAlias}.png`)}
-              alt={`${faction} armada fleet token`}
+              alt={t("{faction} armada fleet token", { faction })}
             />
             <img
               src={cdnImage("/command_token/fleet_armada.png")}
-              alt="armada"
+              alt={t("armada")}
               style={{
                 position: "absolute",
                 top: "50%",

@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { TECH_COLOR_IMAGES, UNIT_UPGRADE_IMAGE } from "@/entities/data/uiImages";
+import { t } from "@/i18n";
 import styles from "./Tech.module.css";
 import { searchKey } from "@/domains/search/searchKeys";
 import { getFactionImage } from "@/entities/lookup/factions";
@@ -80,7 +81,7 @@ export function Tech({
   const partner = breakthroughUnlocked
     ? getSynergyPartner(synergy, color)
     : undefined;
-  const techLetter = getTechLetter(techData.name);
+  const techLetter = getTechLetter(techData);
   const iconSrc = getTechIconSrc(techData.faction, techData.types[0], color, techLetter);
   const state = unresearched ? "locked" : isExhausted ? "exhausted" : undefined;
   const style = {
@@ -94,7 +95,7 @@ export function Tech({
         <ObjectShell
           className={styles.tech}
           state={state}
-          label={unresearched ? `${techData.name} (not researched)` : techData.name}
+          label={unresearched ? t("{name} (not researched)", { name: techData.name }) : techData.name}
           onClick={toggle}
           style={style}
           searchKey={searchKey("tech", techId)}

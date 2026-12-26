@@ -3,6 +3,7 @@ import { CheckIcon, Group, Popover, UnstyledButton } from "@/ds";
 import type { EnrichedTab } from "@/domains/tabs/hooks/useTabManagement";
 import type { TabLabelEditingApi } from "@/domains/tabs/hooks/useTabLabelEditing";
 import { EditableTabLabel } from "@/domains/tabs/components/EditableTabLabel";
+import { t } from "@/i18n";
 import { factionTabStyle, TabActions, TabFactionIcon } from "./HeaderTabParts";
 import { OpenGameForm } from "./OpenGameButton";
 import classes from "./HeaderMenu.module.css";
@@ -128,17 +129,17 @@ export function TabDropdownView({
         <div className={classes.dropdownActions}>
           <UnstyledButton
             className={classes.clearButton}
-            aria-label="Clear games you are not actively in"
+            aria-label={t("Clear games you are not actively in")}
             disabled={!canClearInactiveTabs || !hasInactiveTabs}
             onClick={clearInactiveTabs}
           >
-            Clear
+            {t("Clear")}
           </UnstyledButton>
         </div>
-        <div role="listbox" aria-label="Open games" className={classes.dropdownList}>
+        <div role="listbox" aria-label={t("Open games")} className={classes.dropdownList}>
           {activeTabs.length === 0 && (
             <div className={classes.dropdownText} style={{ padding: 8 }}>
-              No games open
+              {t("No games open")}
             </div>
           )}
           {activeTabs.map((tab) => (

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { getTileById } from "@/entities/lookup/systems";
-import { cdnImage } from "@/entities/data/cdnImage";
+import { getTileImage } from "@/entities/lookup/tileImages";
 import type { Planet } from "@/entities/data/types";
 import { getPlanetLocalPosition } from "@/entities/lookup/planets";
 
@@ -26,7 +26,7 @@ export function getPlanetTileBackground(planetData: Planet) {
   const focusOuter = focusRadius + focusFade;
 
   return {
-    src: cdnImage(`/tiles/${tile.imagePath}`),
+    src: getTileImage(tile.imagePath),
     imageStyle: {
       width: TILE_ART_WIDTH,
       height: TILE_ART_HEIGHT,

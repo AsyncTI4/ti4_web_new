@@ -5,6 +5,7 @@ import { NumberField } from "@base-ui/react/number-field";
 import { Field } from "@base-ui/react/field";
 import cx from "clsx";
 import { useId, type CSSProperties, type ReactNode, type Ref } from "react";
+import { t } from "@/i18n";
 import { Box, type BoxProps } from "./Box";
 import { CheckIcon } from "./buttons";
 import { getPortalRoot } from "./overlays";
@@ -236,7 +237,7 @@ export type SelectProps = FieldChrome & {
 };
 
 /** Pick one option from a list. */
-export function Select({ data, value, defaultValue, onChange, placeholder = "Select", disabled, size = "sm", ...chrome }: SelectProps) {
+export function Select({ data, value, defaultValue, onChange, placeholder = t("Select"), disabled, size = "sm", ...chrome }: SelectProps) {
   const items = normalize(data);
   return (
     <FieldFrame {...chrome} size={size}>
@@ -281,7 +282,7 @@ export type MultiSelectProps = Omit<SelectProps, "value" | "defaultValue" | "onC
 };
 
 /** Pick several options; the trigger lists them as compact tags. */
-export function MultiSelect({ data, value, defaultValue, onChange, placeholder = "Select", disabled, size = "sm", ...chrome }: MultiSelectProps) {
+export function MultiSelect({ data, value, defaultValue, onChange, placeholder = t("Select"), disabled, size = "sm", ...chrome }: MultiSelectProps) {
   const items = normalize(data);
   const labelOf = (v: string) => items.find((i) => i.value === v)?.label ?? v;
   return (
@@ -360,9 +361,9 @@ export function NumberInput({ value, defaultValue, onChange, min, max, step = 1,
         disabled={disabled}
       >
         <NumberField.Group className={classes.numberGroup}>
-          <NumberField.Decrement className={classes.numberStep} aria-label="Decrease">−</NumberField.Decrement>
+          <NumberField.Decrement className={classes.numberStep} aria-label={t("Decrease")}>−</NumberField.Decrement>
           <NumberField.Input className={cx(classes.input, classes.numberInput, classes[`control_${size}`])} placeholder={placeholder} />
-          <NumberField.Increment className={classes.numberStep} aria-label="Increase">+</NumberField.Increment>
+          <NumberField.Increment className={classes.numberStep} aria-label={t("Increase")}>+</NumberField.Increment>
         </NumberField.Group>
       </NumberField.Root>
     </FieldFrame>

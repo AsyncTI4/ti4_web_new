@@ -1,4 +1,5 @@
 import type { PlayerData } from "@/entities/data/types";
+import { type Message, msg } from "@/i18n";
 
 export type LaneKey =
   | "seat"
@@ -13,9 +14,9 @@ export type LaneKey =
 export type Lane = {
   key: LaneKey;
   /** Engraved header text. */
-  name?: string;
+  name?: Message;
   /** What "leading" this lane means, for the header's leader readout; omit for no readout. */
-  leadLabel?: string;
+  leadLabel?: Message;
   /** CSS grid-column for the header, so it sits over its lane. */
   column: string;
   metric?: (player: PlayerData) => number;
@@ -38,14 +39,14 @@ export function totalOptimalSpend(player: PlayerData) {
 }
 
 export const LANES: Lane[] = [
-  { key: "seat", name: "VP", leadLabel: "Victory points", column: "1", metric: (p) => p.totalVps ?? 0 },
-  { key: "stores", name: "Money", leadLabel: "Trade goods", column: "2", metric: (p) => p.tg ?? 0 },
-  { key: "leaders", name: "Leaders", column: "3" },
+  { key: "seat", name: msg("VP"), leadLabel: msg("Victory points"), column: "1", metric: (p) => p.totalVps ?? 0 },
+  { key: "stores", name: msg("Money"), leadLabel: msg("Trade goods"), column: "2", metric: (p) => p.tg ?? 0 },
+  { key: "leaders", name: msg("Leaders"), column: "3" },
   { key: "holdings", column: "4" },
-  { key: "tech", name: "Tech", leadLabel: "Technologies", column: "5 / 7", metric: (p) => (p.techs ?? []).length },
-  { key: "units", name: "Units", leadLabel: "Units on the board", column: "7", metric: unitsOnBoard },
-  { key: "economy", name: "Economy", leadLabel: "Total optimal spend", column: "8", metric: totalOptimalSpend },
-  { key: "planets", name: "Planets", leadLabel: "Planets controlled", column: "9", metric: (p) => (p.planets ?? []).length },
+  { key: "tech", name: msg("Tech"), leadLabel: msg("Technologies"), column: "5 / 7", metric: (p) => (p.techs ?? []).length },
+  { key: "units", name: msg("Units"), leadLabel: msg("Units on the board"), column: "7", metric: unitsOnBoard },
+  { key: "economy", name: msg("Economy"), leadLabel: msg("Total optimal spend"), column: "8", metric: totalOptimalSpend },
+  { key: "planets", name: msg("Planets"), leadLabel: msg("Planets controlled"), column: "9", metric: (p) => (p.planets ?? []).length },
 ];
 
 /** Which seat leads a lane, and by how much. Ties go to the earlier seat. */

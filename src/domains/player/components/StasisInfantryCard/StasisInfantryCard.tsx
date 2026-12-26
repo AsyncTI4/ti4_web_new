@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import styles from "./StasisInfantryCard.module.css";
 import { Unit } from "@/shared/ui/Unit";
 import { getColorAlias } from "@/entities/lookup/colors";
@@ -26,13 +27,13 @@ export function StasisInfantryCard({ reviveCount, color, condensed }: Props) {
 
   if (condensed) {
     return (
-      <DenseUnitCell image={image} reinforcements={reviveCount} label="revive" />
+      <DenseUnitCell image={image} reinforcements={reviveCount} label={t("revive")} />
     );
   }
 
   return (
     <div style={{ minWidth: "44px" }}>
-      <BaseCard reinforcements={reviveCount} label="revive" enableAnimations={false}>
+      <BaseCard reinforcements={reviveCount} label={t("revive")} enableAnimations={false}>
         {image}
       </BaseCard>
     </div>

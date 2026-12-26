@@ -3,6 +3,7 @@ import { agendas } from "@/entities/data/agendas";
 import { processCardData, createCardSections } from "@/domains/cards/model/cardDataProcessor";
 import { CardDetailsModal } from "@/domains/cards/components/CardDetailsModal/CardDetailsModal";
 import { CardbackModal } from "@/shared/ui/CardbackModal";
+import { t } from "@/i18n";
 
 const agendasByAlias = new Map(agendas.map((agenda) => [agenda.alias, agenda]));
 
@@ -12,8 +13,8 @@ function toAgendaCard(alias: string) {
   if (!agenda) return { name: alias, text: "", id: alias };
   const text = [
     [agenda.type, agenda.target].filter(Boolean).join(" · "),
-    agenda.text2 ? `For: ${agenda.text1}` : agenda.text1,
-    agenda.text2 ? `Against: ${agenda.text2}` : "",
+    agenda.text2 ? t("For: {text1}", { text1: agenda.text1 }) : agenda.text1,
+    agenda.text2 ? t("Against: {text2}", { text2: agenda.text2 }) : "",
   ]
     .filter(Boolean)
     .join("\n");
@@ -41,14 +42,14 @@ export function AgendaDeckCardBack({ deck, discard, edicts, lawsInPlay = [] }: P
     return (
       <CardbackModal
         imageSrc={cdnImage("/player_area/cardback_edict.jpg")}
-        alt="edicts"
-        title="Edicts"
+        alt={t("edicts")}
+        title={t("Edicts")}
         count={drawable.length}
       >
         <CardDetailsModal
           sections={[
             {
-              title: "Can be drawn",
+              title: t("Can be drawn"),
               count: drawable.length,
               items: processCardData(drawable, toAgendaCard, "alphanumeric"),
             },
@@ -70,8 +71,8 @@ export function AgendaDeckCardBack({ deck, discard, edicts, lawsInPlay = [] }: P
   return (
     <CardbackModal
       imageSrc={cdnImage("/player_area/cardback_agenda.png")}
-      alt="agenda cards"
-      title="Agenda Cards"
+      alt={t("agenda cards")}
+      title={t("Agenda Cards")}
       count={deck.length}
     >
       <CardDetailsModal sections={sections} showCounts={false} tone="var(--ds-sig-law)" />

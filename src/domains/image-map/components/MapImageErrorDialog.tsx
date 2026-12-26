@@ -4,6 +4,7 @@ import { useRefreshMap } from "@/domains/image-map/hooks/useRefreshMap";
 import { DiscordLogin } from "@/domains/auth/DiscordLogin";
 import { MapViewportCenter } from "@/shared/ui/MapViewportCenter";
 import type { MapImageError } from "@/domains/image-map/hooks/useMapImage";
+import { t } from "@/i18n";
 
 type MapImageErrorDialogProps = {
   gameId: string;
@@ -44,12 +45,11 @@ export function MapImageErrorDialog({ gameId, error }: MapImageErrorDialogProps)
             <Group gap="xs" mb="xs">
               <IconLogin size={24} color={"var(--ds-blue-4)"} />
               <Text fw={700} fz="lg" c={"var(--ds-blue-4)"}>
-                Login Required
+                {t("Login Required")}
               </Text>
             </Group>
             <Text mb="md">
-              This is a Fog of War game. Please log in with Discord to view your
-              personalized map.
+              {t("This is a Fog of War game. Please log in with Discord to view your personalized map.")}
             </Text>
             <Group justify="center">
               <DiscordLogin />
@@ -60,27 +60,25 @@ export function MapImageErrorDialog({ gameId, error }: MapImageErrorDialogProps)
             <Group gap="xs" mb="xs">
               <IconLock size={24} color={"var(--ds-orange-4)"} />
               <Text fw={700} fz="lg" c={"var(--ds-orange-4)"}>
-                Access Restricted
+                {t("Access Restricted")}
               </Text>
             </Group>
             <Text mb="md">
-              This is a Fog of War game and you are not a participant. Only
-              players in this game can view the map.
+              {t("This is a Fog of War game and you are not a participant. Only players in this game can view the map.")}
             </Text>
           </>
         ) : (
           <>
             <Text fw={700} fz="lg" mb="xs" c={"var(--ds-red-4)"}>
-              Could not load the map image
+              {t("Could not load the map image")}
             </Text>
             <Text mb="md">
-              The server did not provide a map image for game {gameId}. You can
-              request a refresh to generate a new image.
+              {t("The server did not provide a map image for game {gameId}. You can request a refresh to generate a new image.", { gameId })}
             </Text>
             {refreshMutation.isError && (
               <Text c={"var(--ds-red-5)"} mb="sm">
                 {refreshMutation.error?.message ||
-                  "Failed to request refresh. Please try again."}
+                  t("Failed to request refresh. Please try again.")}
               </Text>
             )}
             {!refreshMutation.isSuccess ? (
@@ -94,13 +92,13 @@ export function MapImageErrorDialog({ gameId, error }: MapImageErrorDialogProps)
                   loading={refreshMutation.isPending}
                   disabled={refreshMutation.isPending}
                 >
-                  Request Refresh
+                  {t("Request Refresh")}
                 </Button>
               </Group>
             ) : (
               <Group justify="center">
                 <Text c={"var(--ds-green-4)"}>
-                  Refresh requested. Waiting for update...
+                  {t("Refresh requested. Waiting for update...")}
                 </Text>
               </Group>
             )}

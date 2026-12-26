@@ -1,6 +1,7 @@
 import { cdnImage } from "@/entities/data/cdnImage";
 import cx from "clsx";
 import type { CSSProperties } from "react";
+import { getLocale, type Message, msg, t } from "@/i18n";
 import classes from "./ArmyStats.module.css";
 
 type ArmyStatsData = {
@@ -20,10 +21,10 @@ type Props = {
 type Metric = "resources" | "health" | "combat";
 
 /** Rows carry only an icon, so the metric's name lives in the tooltip. */
-const METRIC_LABEL: Record<Metric, string> = {
-  resources: "Resource value",
-  health: "Hit points",
-  combat: "Combat strength",
+const METRIC_LABEL: Record<Metric, Message> = {
+  resources: msg("Resource value"),
+  health: msg("Hit points"),
+  combat: msg("Combat strength"),
 };
 
 function toTenths(value: number): { whole: string; fraction: string } {
@@ -57,8 +58,8 @@ function MetricRow({
       <span
         className={cx(classes.gutter, classes.metricIcon, classes[metric])}
         role="img"
-        aria-label={METRIC_LABEL[metric]}
-        title={METRIC_LABEL[metric]}
+        aria-label={t(METRIC_LABEL[metric])}
+        title={t(METRIC_LABEL[metric])}
       />
       <Figure value={ground} />
       <Figure value={space} className={classes.space} />
@@ -73,6 +74,7 @@ const RANK_CLASS: Record<number, string> = {
 };
 
 function ordinal(n: number): string {
+  if (getLocale() === "ru") return `${n}-я`;
   const tens = n % 100;
   if (tens >= 11 && tens <= 13) return `${n}th`;
   return `${n}${({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
@@ -84,7 +86,7 @@ function ordinal(n: number): string {
  */
 function RankBadge({ rank }: { rank: number }) {
   const medal = RANK_CLASS[rank];
-  const fullLabel = rank === 1 ? "Strongest army" : `${ordinal(rank)} strongest army`;
+  const fullLabel = rank === 1 ? t("Strongest army") : t("{rank} strongest army", { rank: ordinal(rank) });
 
   return (
     <div
@@ -119,8 +121,8 @@ export function ArmyStats({ stats, rank }: Props) {
     >
       <div className={classes.ledger}>
         <span className={classes.gutter} />
-        <span className={classes.caption}>Ground</span>
-        <span className={cx(classes.caption, classes.space)}>Space</span>
+        <span className={classes.caption}>{t("Ground")}</span>
+        <span className={cx(classes.caption, classes.space)}>{t("Space")}</span>
         <MetricRow
           metric="resources"
           ground={stats.groundArmyRes}

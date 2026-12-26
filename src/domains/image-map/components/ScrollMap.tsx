@@ -3,6 +3,7 @@ import ZoomControls from "@/shared/ui/map/ZoomControls";
 import { useAppStore, useSettingsStore } from "@/state/appStore";
 import { getCssScaleStyle } from "@/utils/zoom";
 import { isMobileDevice } from "@/utils/isTouchDevice";
+import { t } from "@/i18n";
 import { useOverlayData, type OverlayData } from "../hooks/useOverlayData";
 import { abilities } from "@/entities/data/abilities";
 import { publicObjectives } from "@/entities/data/publicObjectives";
@@ -83,7 +84,7 @@ export function ScrollMap({ gameId, imageUrl }: ScrollMapProps) {
 
       {imageUrl && (
         <img
-          alt="map"
+          alt={t("map")}
           src={imageUrl}
           onLoad={(event) =>
             setImageNaturalWidth(event.currentTarget.naturalWidth)
@@ -231,14 +232,14 @@ function getCardContent(
       const primary = dataModel?.primaryTexts?.join("\n") || "";
       const secondary = dataModel?.secondaryTexts?.join("\n") || "";
       title = dataModel?.name;
-      text = `Primary:\n${primary}${secondary ? `\n\nSecondary:\n${secondary}` : ""}`;
+      text = `${t("Primary")}:\n${primary}${secondary ? `\n\n${t("Secondary")}:\n${secondary}` : ""}`;
       break;
     }
     case "LeaderModel": {
       const abilityWindow = dataModel?.abilityWindow ?? "";
       const abilityText = dataModel?.abilityText ?? "";
       title = dataModel?.name;
-      text = `${abilityWindow}\n${abilityText}\n\nUnlock: ${dataModel?.unlockCondition}`;
+      text = `${abilityWindow}\n${abilityText}\n\n${t("Unlocks")}: ${dataModel?.unlockCondition}`;
       break;
     }
     case "FactionModel": {

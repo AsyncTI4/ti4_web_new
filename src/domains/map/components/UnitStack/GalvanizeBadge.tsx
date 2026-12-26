@@ -1,5 +1,6 @@
 import { Group, Text } from "@/ds";
 import { cdnImage } from "@/entities/data/cdnImage";
+import { t } from "@/i18n";
 import classes from "../UnitStack.module.css";
 
 export function GalvanizeBadge({
@@ -16,7 +17,7 @@ export function GalvanizeBadge({
       <div className={classes.galvanizeBadgeInner}>
         <img
           src={cdnImage("/extra/marker_galvanize.png")}
-          alt="Galvanize"
+          alt={t("Galvanize")}
           className={classes.galvanizeBadgeImage}
         />
         <Text inline pl="22px" fz="18px" fw={600} c="white" ff="'SLIDER'">

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { IconExternalLink } from "@tabler/icons-react";
 import { CircularFactionIcon } from "@/shared/ui/CircularFactionIcon/CircularFactionIcon";
 import { resolvePrimaryRgb } from "@/entities/lookup/colors";
+import { t } from "@/i18n";
 import type { DashboardGame } from "./types";
 import classes from "./DashboardPage.module.css";
 
@@ -31,22 +32,22 @@ export function GameCard({ game }: { game: DashboardGame }) {
       <Link to={`/game/${game.gameId}`} className={classes.gcardHead}>
         {seat.faction && <CircularFactionIcon faction={seat.faction} size={22} />}
         <b>{game.gameId}</b>
-        <small>R{game.round}</small>
+        <small>{t("R{round}", { round: game.round })}</small>
       </Link>
       <span className={classes.ask} title={game.title}>
-        <b>Your turn</b> · {game.title}
+        <b>{t("Your turn")}</b> · {game.title}
       </span>
       <span className={classes.vpRow}>
         <VpBar score={seat.score} target={game.vpTarget} />
         <span className={classes.vpText}>
-          <b>{seat.score}</b>/{game.vpTarget} VP
+          <b>{seat.score}</b>/{t("{count} VP", { count: game.vpTarget })}
         </span>
       </span>
       <span className={classes.gcardLinks}>
-        <Link to={`/game/${game.gameId}`}>Open board</Link>
+        <Link to={`/game/${game.gameId}`}>{t("Open board")}</Link>
         {game.actionsJumpUrl && (
           <a href={game.actionsJumpUrl} target="_blank" rel="noreferrer">
-            Actions channel <IconExternalLink size={11} />
+            {t("Actions channel")} <IconExternalLink size={11} />
           </a>
         )}
       </span>

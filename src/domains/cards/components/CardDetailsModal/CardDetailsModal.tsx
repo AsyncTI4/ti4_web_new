@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { t } from "@/i18n";
 import styles from "./CardDetailsModal.module.css";
 
 const NOTE = /(\[Note:[^\]]*\])/i;
@@ -46,7 +47,7 @@ export function DeckEntry({
           {showCount && count > 1 && <span className={styles.copies}> ×{count}</span>}
         </b>
         {percentage !== undefined && (
-          <span className={styles.percentage} title="Chance to draw next">
+          <span className={styles.percentage} title={t("Chance to draw next")}>
             {percentage.toFixed(1)}%
           </span>
         )}

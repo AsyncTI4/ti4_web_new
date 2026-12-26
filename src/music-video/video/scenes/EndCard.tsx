@@ -1,4 +1,5 @@
 import React from "react";
+import { t as tr } from "@/i18n";
 import { Fill } from "../lib/stage";
 import { SceneProps } from "./types";
 import { Stars } from "../components/Backdrop";
@@ -18,7 +19,7 @@ export const EndCard: React.FC<SceneProps> = ({ t, from }) => {
   const lt = t - from;
   const a = ease.outCubic(clamp(lt / 0.6));
   const typing = t > AUDIO_SECONDS + 0.9 && t < AUDIO_SECONDS + 2.25 && !(t > AUDIO_SECONDS + 1.5 && t < AUDIO_SECONDS + 1.62);
-  const text = "It's still their turn.";
+  const text = tr("It's still their turn.");
   const n = Math.floor(clamp((lt - 0.25) / 0.7) * text.length);
   return (
     <Fill style={{ background: "#020205" }}>
@@ -31,7 +32,7 @@ export const EndCard: React.FC<SceneProps> = ({ t, from }) => {
         <LyingPhone t={t} x={1020} y={940} w={200} pings={[PING_AT]} />
       </div>
       {t > PING_AT && t < PING_AT + 1.2 && (
-        <div style={{ position: "absolute", left: 1080, top: 820, fontFamily: FONT.mono, fontSize: 30, color: "#cfe0ff", letterSpacing: "0.2em", opacity: Math.exp(-(t - PING_AT) * 1.6) }}>(ping)</div>
+        <div style={{ position: "absolute", left: 1080, top: 820, fontFamily: FONT.mono, fontSize: 30, color: "#cfe0ff", letterSpacing: "0.2em", opacity: Math.exp(-(t - PING_AT) * 1.6) }}>{tr("(ping)")}</div>
       )}
       <div style={{ position: "absolute", left: 140, top: 330, opacity: a }}>
         <div style={{ fontFamily: FONT.mono, fontSize: 64, color: "#eef1ff", whiteSpace: "pre" }}>

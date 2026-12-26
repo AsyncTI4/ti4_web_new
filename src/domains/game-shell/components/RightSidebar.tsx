@@ -1,6 +1,7 @@
 import { Box } from "@/ds";
 import cx from "clsx";
 import { FactionTabBar } from "@/domains/game-shell/components/navigation/FactionTabBar";
+import { type Message, msg, t } from "@/i18n";
 import { PlayerCardDisplay } from "./PlayerCardDisplay";
 import { AreaType } from "@/hooks/useTabsAndTooltips";
 import { useGameData, useGameDataState } from "@/state/useGameContext";
@@ -48,12 +49,12 @@ function resolveShownSeat(
   return { faction: seats[0]?.faction ?? null, mode: "first" };
 }
 
-const MODE_LABEL: Record<DossierMode, string> = {
-  pinned: "Pinned",
-  peek: "Peek · click to pin",
-  active: "Active seat",
-  yours: "Your seat",
-  first: "First seat",
+const MODE_LABEL: Record<DossierMode, Message> = {
+  pinned: msg("Pinned"),
+  peek: msg("Peek · click to pin"),
+  active: msg("Active seat"),
+  yours: msg("Your seat"),
+  first: msg("First seat"),
 };
 
 export function RightSidebar({
@@ -88,7 +89,7 @@ export function RightSidebar({
   return (
     <Box
       component="aside"
-      aria-label="Seat dossier"
+      aria-label={t("Seat dossier")}
       className={cx(styles.rail, isRightPanelCollapsed && styles.collapsed)}
       style={{
         width: isRightPanelCollapsed ? "0%" : embeddedWidth || `${sidebarWidth}%`,
@@ -108,8 +109,8 @@ export function RightSidebar({
 
       {shown.faction && (
         <Box className={styles.mode} data-mode={shown.mode}>
-          <span>Seat dossier</span>
-          <b>{MODE_LABEL[shown.mode]}</b>
+          <span>{t("Seat dossier")}</span>
+          <b>{t(MODE_LABEL[shown.mode])}</b>
         </Box>
       )}
 

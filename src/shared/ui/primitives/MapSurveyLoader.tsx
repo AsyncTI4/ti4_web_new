@@ -4,6 +4,7 @@ import { IconRefresh } from "@tabler/icons-react";
 import cx from "clsx";
 
 import { generateHexagonPoints } from "@/entities/geometry/hexagonUtils";
+import { t } from "@/i18n";
 import Caption from "../Caption/Caption";
 import { MapViewportCenter } from "../MapViewportCenter";
 import hud from "../hudChrome.module.css";
@@ -112,7 +113,7 @@ function SurveyProgress({ gameId }: { gameId: string }) {
       </div>
       {elapsedMs >= STALLED_AFTER_MS && (
         <p className={classes.note}>
-          Slower than usual. The bot may be rebuilding this game&rsquo;s data.
+          {t("Slower than usual. The bot may be rebuilding this game’s data.")}
         </p>
       )}
     </>
@@ -193,7 +194,7 @@ export function MapSurveyLoader({
           {/* Same construction as the deck's round line and its section
               captions, because this readout is what those replace. */}
           <Caption size="sm" rule c={failed ? "rgb(var(--gd-red))" : undefined}>
-            {failed ? "Link failed" : "Acquiring game state"}
+            {failed ? t("Link failed") : t("Acquiring game state")}
           </Caption>
 
           {failed ? (
@@ -203,7 +204,7 @@ export function MapSurveyLoader({
               </div>
               <p className={classes.note}>
                 {errorMessage ??
-                  "The game data service did not respond. Nothing has changed on the board."}
+                  t("The game data service did not respond. Nothing has changed on the board.")}
               </p>
               {onRetry && (
                 <Button
@@ -213,7 +214,7 @@ export function MapSurveyLoader({
                   leftSection={<IconRefresh size={13} />}
                   onClick={onRetry}
                 >
-                  Retry
+                  {t("Retry")}
                 </Button>
               )}
             </>

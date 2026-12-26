@@ -1,4 +1,5 @@
 import React from "react";
+import { t as tr, tx } from "@/i18n";
 import { Fill, useBleed } from "../lib/stage";
 import { Img } from "../lib/Img";
 import { SceneProps } from "./types";
@@ -75,7 +76,7 @@ const ChorusBoard: React.FC<SceneProps & { v: V }> = ({ t, v }) => {
       <Stars t={t} drift={30} warp={Math.max(0, 0.6 - dropP)} />
       <World cam={cam} perspective={1600}>
         <Board dance={t > drop ? partyDance(t, v === 2 ? 1.25 : 1) : undefined} rim={rim}
-          statusText={{ [G.afkIndex]: findP > 0.95 ? { text: "AFK?", color: "#ff6b6b" } : { text: "ACTIVE", color: "#51cf66" } }} />
+          statusText={{ [G.afkIndex]: findP > 0.95 ? { text: tr("AFK?"), color: "#ff6b6b" } : { text: tr("ACTIVE"), color: "#51cf66" } }} />
         <Shockwave t={t} at={drop} x={0} y={0} color={NEON.magenta} size={9} dur={0.9} width={30} />
         <Shockwave t={t} at={drop + 0.08} x={0} y={0} color={NEON.cyan} size={12} dur={1.1} width={20} />
       </World>
@@ -98,7 +99,7 @@ const MissingPoster: React.FC<{ t: number; at: number }> = ({ t, at }) => {
   if (t < at) return null;
   return (
     <div style={{ position: "absolute", right: 120, top: 120, width: 420, transform: `translateY(${(1 - p) * -700}px) rotate(${6 + Math.sin(t * 4) * 2}deg)`, background: "linear-gradient(180deg,#f3e6c4,#dccb9e)", padding: "22px 26px 26px", boxShadow: "0 30px 80px rgba(0,0,0,.6)", fontFamily: FONT.display, color: "#2a1a08", textAlign: "center" }}>
-      <div style={{ fontSize: 76, letterSpacing: "0.08em", lineHeight: 1 }}>MISSING</div>
+      <div style={{ fontSize: 76, letterSpacing: "0.08em", lineHeight: 1 }}>{tr("MISSING")}</div>
       <div style={{ margin: "14px auto", width: 300, height: 320, background: "#1b1208", overflow: "hidden", border: "6px solid #2a1a08" }}>
         {usable(G.afk.leaders.agent) ? (
           <Img src={G.afk.leaders.agent} style={{ width: "100%", height: "100%", objectFit: "cover", imageRendering: "pixelated", filter: "sepia(.5) contrast(1.1)" }} />
@@ -107,7 +108,7 @@ const MissingPoster: React.FC<{ t: number; at: number }> = ({ t, at }) => {
         )}
       </div>
       <div style={{ fontSize: G.afk.name.length > 14 ? 24 : 30, overflowWrap: "anywhere" }}>{G.afk.name.toUpperCase()}</div>
-      <div style={{ fontFamily: FONT.mono, fontSize: 18, marginTop: 6 }}>LAST SEEN: ROUND 1<br />REWARD: 3 TRADE GOODS</div>
+      <div style={{ fontFamily: FONT.mono, fontSize: 18, marginTop: 6 }}>{tr("LAST SEEN: ROUND 1")}<br />{tr("REWARD: 3 TRADE GOODS")}</div>
     </div>
   );
 };
@@ -126,24 +127,24 @@ const botMsgs = (v: V): Msg[] => {
   const [first, second] = bystanders();
   const bot = { author: "AsyncTI4", avatar: BOT_AVATAR, bot: true, color: "#ffffff" };
   return [
-    { at: old, ...bot, time: "Monday at 8:30 PM", text: <BannerEmbed art="extra_actionbanner.jpg" title={G.cast.phase} sub={`ROUND ${roundWord(G.round)}`} scale={1.22} />, h: 400 },
-    { at: old, ...author(first), time: "Monday at 8:51 PM", text: "no sabo", h: 70 },
-    { at: old, ...author(second), time: "Monday at 8:52 PM", text: "no sabo. who's up?", h: 70 },
-    { at: old, ...bot, time: "Monday at 9:02 PM", text: <><b>{G.hero.name}</b> ended their turn. Next up: {ping}</>, h: 70 },
-    { at: old, ...author(G.hero), time: "Monday at 9:03 PM", text: "gl hf :)", h: 70 },
-    { at: at(0) - 0.05, ...bot, time: "Monday at 9:14 PM", text: <>{ping} it is your turn! Use the buttons below to take your turn.</>, buttons: [{ label: "Tactical Action", style: "green" }, { label: "Component Action", style: "grey" }, { label: "Play Strategy Card", style: "blurple" }, { label: "Pass", style: "red" }], h: 142, highlight: true },
-    { at: at(1), ...bot, time: "Tuesday at 12:00 AM", text: <>{ping} reminder: it is still your turn. <span style={{ color: DISCORD.muted }}>(turn timer 1d 2h)</span></>, h: 82, highlight: true },
-    { at: at(2), ...bot, time: "Wednesday at 4:00 AM", text: <>{ping} <span style={{ fontFamily: "Noto Emoji" }}>🔔</span> your fleet has been waiting for 2 days</>, h: 82, highlight: true },
-    { at: at(3), ...bot, time: "Thursday at 4:00 AM", text: <>{ping} <span style={{ fontFamily: "Noto Emoji" }}>🔔</span> the dreadnought is getting dusty</>, h: 82, highlight: true },
-    { at: at(4), ...bot, time: "Friday at 4:00 AM", text: <>{ping} hello?</>, h: 82, highlight: true },
-    { at: at(5), ...bot, time: "Saturday at 4:00 AM", text: <>{ping} {ping} {ping}</>, h: 82, highlight: true },
-    { at: at(6), ...bot, time: "Today at 4:00 AM", text: <><b>Ping #47.</b> {ping} has not been seen since Round 1.</>, h: 82, highlight: true },
+    { at: old, ...bot, time: tr("Monday at 8:30 PM"), text: <BannerEmbed art="extra_actionbanner.jpg" title={G.cast.phase} sub={tr("ROUND {roundWord}", { roundWord: roundWord(G.round) })} scale={1.22} />, h: 400 },
+    { at: old, ...author(first), time: tr("Monday at 8:51 PM"), text: tr("no sabo"), h: 70 },
+    { at: old, ...author(second), time: tr("Monday at 8:52 PM"), text: tr("no sabo. who's up?"), h: 70 },
+    { at: old, ...bot, time: tr("Monday at 9:02 PM"), text: <><b>{G.hero.name}</b>{" "}{tx("ended their turn. Next up: {ping}", { ping })}</>, h: 70 },
+    { at: old, ...author(G.hero), time: tr("Monday at 9:03 PM"), text: tr("gl hf :)"), h: 70 },
+    { at: at(0) - 0.05, ...bot, time: tr("Monday at 9:14 PM"), text: <>{tx("{ping} it is your turn! Use the buttons below to take your turn.", { ping })}</>, buttons: [{ label: tr("Tactical Action"), style: "green" }, { label: tr("Component Action"), style: "grey" }, { label: tr("Play Strategy Card"), style: "blurple" }, { label: tr("Pass"), style: "red" }], h: 142, highlight: true },
+    { at: at(1), ...bot, time: tr("Tuesday at 12:00 AM"), text: <>{tx("{ping} reminder: it is still your turn.", { ping })}{" "}<span style={{ color: DISCORD.muted }}>{tr("(turn timer 1d 2h)")}</span></>, h: 82, highlight: true },
+    { at: at(2), ...bot, time: tr("Wednesday at 4:00 AM"), text: <>{ping} <span style={{ fontFamily: "Noto Emoji" }}>🔔</span>{" "}{tr("your fleet has been waiting for 2 days")}</>, h: 82, highlight: true },
+    { at: at(3), ...bot, time: tr("Thursday at 4:00 AM"), text: <>{ping} <span style={{ fontFamily: "Noto Emoji" }}>🔔</span>{" "}{tr("the dreadnought is getting dusty")}</>, h: 82, highlight: true },
+    { at: at(4), ...bot, time: tr("Friday at 4:00 AM"), text: <>{tx("{ping} hello?", { ping })}</>, h: 82, highlight: true },
+    { at: at(5), ...bot, time: tr("Saturday at 4:00 AM"), text: <>{ping} {ping} {ping}</>, h: 82, highlight: true },
+    { at: at(6), ...bot, time: tr("Today at 4:00 AM"), text: <><b>{tr("Ping #47.")}</b>{" "}{tx("{ping} has not been seen since Round 1.", { ping })}</>, h: 82, highlight: true },
   ];
 };
 type Member = { name: string; avatar: string; status: "online" | "idle" | "offline" | "dnd"; color?: string; sub?: string };
 const MEMBERS = (t: number, offlineAt: number): Member[] => [
-  { ...memberOf(G.afk), status: t >= offlineAt ? "offline" : "idle", sub: t >= offlineAt ? "" : "Idle · 4d" },
-  { ...memberOf(G.hero), status: "online", sub: "waiting…" },
+  { ...memberOf(G.afk), status: t >= offlineAt ? "offline" : "idle", sub: t >= offlineAt ? "" : tr("Idle · 4d") },
+  { ...memberOf(G.hero), status: "online", sub: tr("waiting…") },
   ...bystanders().map((p, i): Member => ({ ...memberOf(p), status: i === 2 ? "dnd" : "online" })),
 ];
 const memberOf = (p: CastPlayer) => ({ name: p.name, avatar: p === G.hero ? unitSrc(p.color, "dd_eyes") : p.icon, color: nameColorOf(p.hex) });
@@ -158,7 +159,7 @@ const ChorusBot: React.FC<SceneProps & { v: V }> = ({ t, from, v }) => {
   if (v === 1) {
     return (
       <Fill style={{ background: "radial-gradient(100% 100% at 50% 0%, #1b1f4a, #07081a 70%)" }}>
-        <Marquee t={t} text="IT'S YOUR TURN" color="rgba(88,101,242,.12)" size={110} />
+        <Marquee t={t} text={tr("IT'S YOUR TURN")} color="rgba(88,101,242,.12)" size={110} />
         <Fill style={{ perspective: 1800 }}>
           <div style={{ position: "absolute", left: 100, top: 120, transformOrigin: "35% 85%", transform: `rotateY(${lerp(-25, -6, enter)}deg) rotateX(4deg) translateZ(${(1 - enter) * -400}px) scale(${(1 + k * 0.01) * lerp(1, 1.32, ease.inOutCubic(clamp((t - from - 0.4) / 3.2)))})`, transformStyle: "preserve-3d" }}>
             <DiscordWindow t={t} scale={1.22} width={1720} height={880} variant="channel" title={G.channel} messages={msgs} members={MEMBERS(t, offlineAt)} />
@@ -224,7 +225,7 @@ const NotifStorm: React.FC<{ t: number; times: number[] }> = ({ t, times }) => (
           <Img src={botSrc("emojis_other_AsyncTI4Logo.png")} style={{ width: 46, height: 46, borderRadius: 10 }} />
           <div style={{ minWidth: 0 }}>
             <div style={{ color: "white", fontWeight: 700, fontSize: 19 }}>AsyncTI4 <span style={{ color: DISCORD.muted, fontWeight: 400, fontSize: 15 }}>#{G.channel}</span></div>
-            <div style={{ color: DISCORD.text, fontSize: 17, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{G.mention} it is your turn{"!".repeat(i + 1)}</div>
+            <div style={{ color: DISCORD.text, fontSize: 17, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{tr("{mention} it is your turn{repeat}", { mention: G.mention, repeat: "!".repeat(i + 1) })}</div>
           </div>
         </div>
       );
@@ -265,7 +266,7 @@ const ChorusWait: React.FC<SceneProps & { v: V }> = ({ t, from, v }) => {
           <HeartBurst t={t} emits={[0, 1, 2, 3, 4, 5, 6, 7].map((i) => from + 0.3 + i * 0.5)} x={HEX.x - 55} y={HEX.y - 20} spread={50} size={28} rise={170} seed={21} />
           {sign > 0 && (
             <div style={{ position: "absolute", left: ghost.x - 120, top: ghost.y - 150, width: 240, transform: `scale(${sign}) rotate(${-4 + Math.sin(t * 5) * 2}deg)`, transformOrigin: "50% 100%", textAlign: "center", fontFamily: FONT.display, fontSize: 24, color: "#1a0f00", background: "linear-gradient(180deg,#ffe58a,#f0b232)", borderRadius: 8, padding: "8px 10px", boxShadow: "0 0 24px rgba(255,200,60,.8)", letterSpacing: "0.06em" }}>
-              RESERVED<div style={{ fontSize: 15, fontFamily: FONT.mono }}>for: cruiser ♥</div>
+              {tr("RESERVED")}<div style={{ fontSize: 15, fontFamily: FONT.mono }}>{tr("for: cruiser ♥")}</div>
             </div>
           )}
           <SparkleField t={t} seed={5} count={14} w={420} h={300} x={HEX.x + 20} y={HEX.y} color="#ffc8f0" size={12} intensity={0.8} />
@@ -340,15 +341,15 @@ const ChorusTurn: React.FC<SceneProps & { v: V }> = ({ t, to, v }) => {
       )}
       {!showBoard && (
         <Fill style={{ background: fieldColor }}>
-          <Marquee t={t} text="YOUR TURN" color="rgba(255,255,255,.12)" size={130} speed={420} />
+          <Marquee t={t} text={tr("YOUR TURN")} color="rgba(255,255,255,.12)" size={130} speed={420} />
           <Fill style={{ background: `radial-gradient(circle, transparent 30%, rgba(0,0,0,.55))` }} />
         </Fill>
       )}
-      {!showBoard && <BigType t={t} at={t1} text="IT'S YOUR TURN" color="#ffffff" rot={-5} size={180} out={t2 - 0.02} />}
-      {!showBoard && <BigType t={t} at={t2} text="IT'S YOUR TURN" color={NEON.yellow} echo={["#22e6ff", "#ffffff", "#ff2bd6"]} rot={4} size={185} out={typeOut} />}
+      {!showBoard && <BigType t={t} at={t1} text={tr("IT'S YOUR TURN")} color="#ffffff" rot={-5} size={180} out={t2 - 0.02} />}
+      {!showBoard && <BigType t={t} at={t2} text={tr("IT'S YOUR TURN")} color={NEON.yellow} echo={["#22e6ff", "#ffffff", "#ff2bd6"]} rot={4} size={185} out={typeOut} />}
       {v === 1 && snapP > 0 && (
         <div style={{ position: "absolute", left: "50%", top: 150, transform: `translateX(-50%) scale(${ease.outBack(clamp((t - snapAt) / 0.2))})`, fontFamily: FONT.display, fontSize: 40, color: "#ff6b6b", letterSpacing: "0.12em", background: "rgba(20,4,8,.8)", border: "2px solid #ff6b6b", padding: "10px 26px", borderRadius: 6, boxShadow: "0 0 30px rgba(255,80,100,.6)" }}>
-          MOVE REJECTED · STILL THEIR TURN
+          {tr("MOVE REJECTED · STILL THEIR TURN")}
         </div>
       )}
       {frozen && <WaitingSpinner t={t} a={freezeA} />}
@@ -363,8 +364,8 @@ const WaitingSpinner: React.FC<{ t: number; a: number }> = ({ t, a }) => (
         <circle cx={60} cy={60} r={48} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth={10} />
         <circle cx={60} cy={60} r={48} fill="none" stroke={NEON.cyan} strokeWidth={10} strokeDasharray="80 222" strokeLinecap="round" />
       </svg>
-      <div style={{ fontFamily: FONT.display, fontSize: 34, letterSpacing: "0.14em", color: "#e6f7ff", maxWidth: 1100, textAlign: "center" }}>WAITING FOR {G.afk.name.toUpperCase()}</div>
-      <div style={{ fontFamily: FONT.mono, fontSize: 22, color: "#93c5fd" }}>turn timer · 6d 23h 59m {String(59 - (Math.floor(t * 7) % 60)).padStart(2, "0")}s</div>
+      <div style={{ fontFamily: FONT.display, fontSize: 34, letterSpacing: "0.14em", color: "#e6f7ff", maxWidth: 1100, textAlign: "center" }}>{tr("WAITING FOR {name}", { name: G.afk.name.toUpperCase() })}</div>
+      <div style={{ fontFamily: FONT.mono, fontSize: 22, color: "#93c5fd" }}>{tr("turn timer · 6d 23h 59m {padStart}s", { padStart: String(59 - (Math.floor(t * 7) % 60)).padStart(2, "0") })}</div>
     </div>
   </Fill>
 );

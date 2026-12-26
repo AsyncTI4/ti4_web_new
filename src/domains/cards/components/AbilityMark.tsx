@@ -1,4 +1,5 @@
 import type { AbilityKind } from "@/entities/lookup/abilities";
+import { type Message, msg } from "@/i18n";
 
 const HEX = "M8 1.6 13.6 4.8v6.4L8 14.4 2.4 11.2V4.8z";
 
@@ -34,8 +35,8 @@ export function AbilityMark({
   );
 }
 
-export const ABILITY_KIND_LABEL: Record<AbilityKind, string> = {
-  action: "Action",
-  triggered: "Triggered",
-  passive: "Passive",
+export const ABILITY_KIND_LABEL: Record<AbilityKind, Message> = {
+  action: msg("Action ability"),
+  triggered: msg("Triggered ability"),
+  passive: msg("Passive ability"),
 };

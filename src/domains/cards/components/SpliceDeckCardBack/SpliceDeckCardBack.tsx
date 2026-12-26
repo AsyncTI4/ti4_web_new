@@ -6,6 +6,7 @@ import { getLeaderById } from "@/entities/lookup/leaders";
 import { processCardData, createCardSections } from "@/domains/cards/model/cardDataProcessor";
 import { CardDetailsModal } from "@/domains/cards/components/CardDetailsModal/CardDetailsModal";
 import { CardbackModal } from "@/shared/ui/CardbackModal";
+import { type Message, msg, t } from "@/i18n";
 
 export type SpliceDeckKind = "ability" | "unit" | "genome" | "paradigm";
 
@@ -14,18 +15,18 @@ type DeckCard = { name: string; text: string; id: string };
 function unitText(unit: Unit): string {
   const dice = (count?: number) => ((count ?? 1) > 1 ? ` ×${count}` : "");
   const stats = [
-    unit.cost != null ? `Cost ${unit.cost}` : null,
-    unit.combatHitsOn ? `Combat ${unit.combatHitsOn}${dice(unit.combatDieCount)}` : null,
-    unit.moveValue ? `Move ${unit.moveValue}` : null,
-    unit.capacityValue ? `Capacity ${unit.capacityValue}` : null,
-    unit.productionValue ? `Production ${unit.productionValue}` : null,
-    unit.afbHitsOn ? `Anti-fighter barrage ${unit.afbHitsOn}${dice(unit.afbDieCount)}` : null,
-    unit.bombardHitsOn ? `Bombardment ${unit.bombardHitsOn}${dice(unit.bombardDieCount)}` : null,
+    unit.cost != null ? t("Cost {cost}", { cost: unit.cost }) : null,
+    unit.combatHitsOn ? t("Combat {combatHitsOn}{dice}", { combatHitsOn: unit.combatHitsOn, dice: dice(unit.combatDieCount) }) : null,
+    unit.moveValue ? t("Move {moveValue}", { moveValue: unit.moveValue }) : null,
+    unit.capacityValue ? t("Capacity {capacityValue}", { capacityValue: unit.capacityValue }) : null,
+    unit.productionValue ? t("Production {productionValue}", { productionValue: unit.productionValue }) : null,
+    unit.afbHitsOn ? t("Anti-fighter barrage {afbHitsOn}{dice}", { afbHitsOn: unit.afbHitsOn, dice: dice(unit.afbDieCount) }) : null,
+    unit.bombardHitsOn ? t("Bombardment {bombardHitsOn}{dice}", { bombardHitsOn: unit.bombardHitsOn, dice: dice(unit.bombardDieCount) }) : null,
     unit.spaceCannonHitsOn
-      ? `Space cannon ${unit.spaceCannonHitsOn}${dice(unit.spaceCannonDieCount)}`
+      ? t("Space cannon {spaceCannonHitsOn}{dice}", { spaceCannonHitsOn: unit.spaceCannonHitsOn, dice: dice(unit.spaceCannonDieCount) })
       : null,
-    unit.sustainDamage ? "Sustain Damage" : null,
-    unit.planetaryShield ? "Planetary Shield" : null,
+    unit.sustainDamage ? t("Sustain Damage") : null,
+    unit.planetaryShield ? t("Planetary Shield") : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -46,11 +47,11 @@ function leaderCard(leader: LeaderData | undefined): DeckCard | undefined {
 
 const DECKS: Record<
   SpliceDeckKind,
-  { image: string; title: string; lookup: (id: string) => DeckCard | undefined }
+  { image: string; title: Message; lookup: (id: string) => DeckCard | undefined }
 > = {
   ability: {
     image: "/player_area/cardback_tf_ability.jpg",
-    title: "Ability Splice Deck",
+    title: msg("Ability Splice Deck"),
     lookup: (id) => {
       const tech = getTechData(id);
       return tech && { name: tech.name, text: tech.text, id: tech.alias };
@@ -58,7 +59,7 @@ const DECKS: Record<
   },
   unit: {
     image: "/player_area/cardback_unit_upgrade.jpg",
-    title: "Unit Upgrade Splice Deck",
+    title: msg("Unit Upgrade Splice Deck"),
     lookup: (id) => {
       const unit = getUnitData(id);
       return unit && { name: unit.name, text: unitText(unit), id: unit.id };
@@ -66,12 +67,12 @@ const DECKS: Record<
   },
   genome: {
     image: "/player_area/cardback_genome.jpg",
-    title: "Genome Splice Deck",
+    title: msg("Genome Splice Deck"),
     lookup: (id) => leaderCard(getLeaderById(id)),
   },
   paradigm: {
     image: "/player_area/cardback_paradigm.jpg",
-    title: "Paradigm Deck",
+    title: msg("Paradigm Deck"),
     lookup: (id) => leaderCard(getLeaderById(id)),
   },
 };
@@ -96,14 +97,14 @@ const UNIT_TYPE_ORDER = [
   "warsun",
 ];
 
-const UNIT_TYPE_LABEL: Record<string, string> = {
-  pds: "PDS",
-  spacedock: "Space Dock",
-  warsun: "War Sun",
+const UNIT_TYPE_LABEL: Partial<Record<string, Message>> = {
+  pds: msg("PDS"),
+  spacedock: msg("Space Dock"),
+  warsun: msg("War Sun"),
 };
 
 function unitTypeLabel(baseType: string): string {
-  return UNIT_TYPE_LABEL[baseType] ?? baseType.charAt(0).toUpperCase() + baseType.slice(1);
+  return t(UNIT_TYPE_LABEL[baseType] ?? baseType.charAt(0).toUpperCase() + baseType.slice(1));
 }
 
 /** The unit upgrade deck split by the unit each card upgrades; unknown ids go last. */
@@ -121,7 +122,7 @@ function unitSections(deck: string[], lookup: (id: string) => DeckCard | undefin
   return [...byType.entries()]
     .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
     .map(([type, ids]) => ({
-      title: type === "other" ? "Other" : unitTypeLabel(type),
+      title: type === "other" ? t("Other") : unitTypeLabel(type),
       count: ids.length,
       items: processCardData(ids, lookup, "alphanumeric"),
     }));
@@ -136,7 +137,7 @@ export function SpliceDeckCardBack({ kind, deck }: Props) {
       : createCardSections(processCardData(deck, lookup, "alphanumeric"), [], deck, []);
 
   return (
-    <CardbackModal imageSrc={cdnImage(image)} alt={title} title={title} count={deck.length}>
+    <CardbackModal imageSrc={cdnImage(image)} alt={t(title)} title={t(title)} count={deck.length}>
       <CardDetailsModal sections={sections} showCounts={false} tone="var(--ds-sig-ability)" />
     </CardbackModal>
   );

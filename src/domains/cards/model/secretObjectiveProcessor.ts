@@ -1,4 +1,5 @@
 import { getSecretObjectiveData } from "@/entities/lookup/secretObjectives";
+import { type Message, msg, t } from "@/i18n";
 import { processCardData, type ProcessedCardData } from "./cardDataProcessor";
 
 type PhaseColor = "red" | "blue" | "orange";
@@ -13,6 +14,18 @@ export type SecretSection = {
   count: number;
   items: Array<ProcessedSecretData & { percentage?: number }>;
   phaseColor: PhaseColor;
+};
+
+const DECK_TITLES: Partial<Record<string, Message>> = {
+  ACTION: msg("ACTION Phase Deck"),
+  AGENDA: msg("AGENDA Phase Deck"),
+  STATUS: msg("STATUS Phase Deck"),
+};
+
+const DISCARD_TITLES: Partial<Record<string, Message>> = {
+  ACTION: msg("ACTION Phase Discard"),
+  AGENDA: msg("AGENDA Phase Discard"),
+  STATUS: msg("STATUS Phase Discard"),
 };
 
 const PHASE_ORDER = ["ACTION", "AGENDA", "STATUS"];
@@ -70,7 +83,7 @@ export function createSecretSections(
 ): SecretSection[] {
   const deckSections = groupByPhase(deckData).map(
     ({ phase, items, count, phaseColor }) => ({
-      title: `${phase} Phase Deck`,
+      title: t(DECK_TITLES[phase] ?? phase),
       count,
       phaseColor,
       items: items.map((item) => ({
@@ -82,7 +95,7 @@ export function createSecretSections(
 
   const discardSections = groupByPhase(discardData).map(
     ({ phase, items, count, phaseColor }) => ({
-      title: `${phase} Phase Discard`,
+      title: t(DISCARD_TITLES[phase] ?? phase),
       count,
       phaseColor,
       items,
