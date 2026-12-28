@@ -97,6 +97,13 @@
   z-index: var(--z-ring-position);
 }
 
+/* Too long to start where the numbers do: grows leftwards instead */
+.fracturePosition {
+  left: auto;
+  right: 73px;
+  white-space: nowrap;
+}
+
 .controlBorderOverlay {
   z-index: var(--z-control-border);
 }

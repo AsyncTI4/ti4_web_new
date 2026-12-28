@@ -21,6 +21,7 @@ import { isMobileDevice } from "@/utils/isTouchDevice";
 import { SC_NAMES } from "@/entities/data/strategyCardColors";
 import { getStrategyCardByInitiative } from "@/entities/lookup/strategyCards";
 import { type Message, msg, t } from "@/i18n";
+import { getPositionLabel } from "@/i18n/positionLabel";
 import { isTranslated } from "@/i18n/englishGameData";
 import {
   prettifyId,
@@ -181,7 +182,8 @@ function systemLabel(
   const name = systemId
     ? resolveSystemName(position, { [position]: systemId })
     : position;
-  return name === position ? position : `${position} ${name}`;
+  const label = getPositionLabel(position);
+  return name === position ? label : `${label} ${name}`;
 }
 
 function nowPhrase(phase: GamePhase, system: string | null): string {

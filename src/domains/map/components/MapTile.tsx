@@ -1,3 +1,4 @@
+import cx from "clsx";
 import React from "react";
 import { Tile } from "./Tile";
 import classes from "./MapTile.module.css";
@@ -28,6 +29,7 @@ import { WormholeBlockedLayer } from "./layers/WormholeBlockedLayer";
 import { FactionColorOverlay } from "./FactionColorOverlay";
 import { FactionControlBorderOverlay } from "./FactionControlBorderOverlay";
 import { SystemHexTarget } from "./SystemHexTarget";
+import { getPositionLabel, isFracturePosition } from "@/i18n/positionLabel";
 import { getTileById } from "@/entities/lookup/systems";
 import { isMobileDevice } from "@/utils/isTouchDevice";
 import { searchKey, searchTarget } from "@/domains/search/searchKeys";
@@ -221,7 +223,14 @@ export const MapTile = React.memo<Props>(
             position={mapTile.position}
             factions={mapTile.commandCounters}
           />
-          <div className={classes.ringPosition}>{ringPosition}</div>
+          <div
+            className={cx(
+              classes.ringPosition,
+              isFracturePosition(ringPosition) && classes.fracturePosition,
+            )}
+          >
+            {getPositionLabel(ringPosition)}
+          </div>
 
           {controllingFaction && overlaysEnabled && (
             <>

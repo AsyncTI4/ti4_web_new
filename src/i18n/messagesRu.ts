@@ -669,6 +669,7 @@ export const messagesRu: Messages = {
   "vs": "против",
   " vs ": " против ",
   "position {position}": "позиция {position}",
+  "frac{number}": "разлом{number}",
   "{count} PDS in range": "ПСО в радиусе действия: {count}",
   "attacking": "атакует",
   "defending": "защищается",

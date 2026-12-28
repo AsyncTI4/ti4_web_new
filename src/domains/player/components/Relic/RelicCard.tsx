@@ -33,7 +33,9 @@ export function RelicCard({ relicId }: Props) {
         content={relicData.text?.replace(/\n/g, "\n\n") || t("No description available.")}
       />
       {relicData.flavourText && (
-        <DetailsCard.Flavor quiet={isFake}>{relicData.flavourText}</DetailsCard.Flavor>
+        <DetailsCard.Flavor quiet={isFake}>
+          {relicData.flavourText.replace(/^\*+|\*+$/g, "").trim()}
+        </DetailsCard.Flavor>
       )}
     </DetailsCard>
   );

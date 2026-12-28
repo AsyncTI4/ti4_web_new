@@ -124,6 +124,29 @@ test("Russian copies match their original and English round trips exactly", asyn
   assert.deepEqual({ actionCards, abilities }, original);
 });
 
+test("flavor text is Russian or hidden on translated cards and restored in English", async (t) => {
+  const { load, language } = await setup(t);
+  const { actionCards } = await load("entities/data/actionCards");
+  const { relics } = await load("entities/data/relics");
+  const { explorations } = await load("entities/data/explorations");
+  const { leaders } = await load("entities/data/leaders");
+  const { planets } = await load("entities/data/planets");
+  const original = structuredClone({ actionCards, relics, leaders, planets });
+  const ocean = () => planets.find(({ id }) => id === "ocean4");
+  const relic = (alias) => relics.find((item) => item.alias === alias);
+  await language.settleLanguage("ru");
+  assert.match(relic("shard").flavourText, /[а-я]{3}/);
+  assert.equal(ocean().name, "Минерализованная вода");
+  assert.match(ocean().flavourText, /[а-я]{3}/);
+  for (const card of [...actionCards, ...relics, ...explorations, ...leaders]) {
+    const flavor = card.flavorText ?? card.flavourText;
+    if (!flavor || !/[а-я]{3}/.test(card.text ?? card.abilityText)) continue;
+    assert.match(flavor, /[А-Яа-я]{3}/, card.alias ?? card.id);
+  }
+  await language.settleLanguage("en");
+  assert.deepEqual({ actionCards, relics, leaders, planets }, original);
+});
+
 test("failed Russian download leaves a usable English board", async (t) => {
   const { language } = await setup(t, true);
   t.mock.method(console, "error", () => {});
@@ -148,4 +171,13 @@ test("dashboard drafts survive language switches only for the editing user", asy
   assert.deepEqual(changesForUser(draft.getState(), "one"), changes);
   assert.deepEqual(changesForUser(draft.getState(), "two"), {});
   assert.deepEqual(changesForUser(createSettingsDraft().getState(), "one"), {});
+});
+
+test("Fracture positions follow the language and other positions stay", async (t) => {
+  const { load, language } = await setup(t);
+  const { getPositionLabel } = await load("i18n/positionLabel");
+  assert.equal(getPositionLabel("frac4"), "frac4");
+  await language.settleLanguage("ru");
+  assert.equal(getPositionLabel("frac12"), "разлом12");
+  assert.equal(getPositionLabel("305"), "305");
 });
