@@ -1,7 +1,7 @@
 import { cdnImage } from "@/entities/data/cdnImage";
 import { getTranslatedImagePath } from "@/entities/lookup/translatedImages";
 import { t } from "@/i18n";
-import { ExpeditionTokens, PlanetExpeditionTokens } from "./ExpeditionTokens";
+import { PlanetExpeditionTokens } from "./PlanetExpeditionTokens";
 import { useGameData } from "@/state/useGameContext";
 
 const PLANET_EXPEDITION_LAYOUT: Record<
@@ -73,19 +73,12 @@ export function ExpeditionLayer({ contentSize }: Props) {
                 zIndex: 50,
               }}
             />
-            {isThunderEdge ? (
-              <ExpeditionTokens
-                expeditionsImageLeft={imageLeft}
-                expeditionsImageTop={imageTop}
-                expeditions={expeditions}
-              />
-            ) : (
-              <PlanetExpeditionTokens
-                expeditions={expeditions}
-                imageLeft={imageLeft}
-                imageTop={imageTop}
-              />
-            )}
+            <PlanetExpeditionTokens
+              planetId={planetId}
+              expeditions={expeditions}
+              imageLeft={imageLeft}
+              imageTop={imageTop}
+            />
           </div>
         );
       })}
