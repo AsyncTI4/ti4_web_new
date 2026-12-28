@@ -1,11 +1,18 @@
-import { useGameData } from "@/state/useGameContext";
 import { useFactionColors } from "@/hooks/useFactionColors";
 import { getColorAlias } from "@/entities/lookup/colors";
-import type { Expeditions } from "@/entities/data/types";
+import type { Expedition } from "@/entities/data/types";
 import { ControlToken } from "@/shared/ui/ControlToken";
 
+type ThunderEdgeExpeditionKey =
+  | "techSkip"
+  | "tradeGoods"
+  | "fiveRes"
+  | "fiveInf"
+  | "secret"
+  | "actionCards";
+
 type ExpeditionPosition = {
-  key: keyof Expeditions;
+  key: ThunderEdgeExpeditionKey;
   offsetX: number;
   offsetY: number;
 };
@@ -31,23 +38,32 @@ const EXPEDITION_POSITIONS: ExpeditionPosition[] = [
   { key: "fiveRes", ...calculatePosition(90) }, // 12 o'clock
 ];
 
+const THUNDER_EDGE_EXPEDITION_INDEX: Record<ThunderEdgeExpeditionKey, number> = {
+  techSkip: 0,
+  tradeGoods: 1,
+  fiveRes: 2,
+  fiveInf: 3,
+  secret: 4,
+  actionCards: 5,
+};
+
 type Props = {
   expeditionsImageLeft: number;
   expeditionsImageTop: number;
+  expeditions: Expedition[];
 };
 
 export function ExpeditionTokens({
   expeditionsImageLeft,
   expeditionsImageTop,
+  expeditions,
 }: Props) {
-  const gameData = useGameData();
   const factionColorMap = useFactionColors();
-  if (!gameData?.expeditions) return null;
 
   return (
     <>
       {EXPEDITION_POSITIONS.map(({ key, offsetX, offsetY }) => {
-        const expedition = gameData.expeditions[key];
+        const expedition = expeditions[THUNDER_EDGE_EXPEDITION_INDEX[key]];
         if (!expedition?.completedBy) return null;
 
         const faction = factionColorMap[expedition.completedBy];
@@ -64,6 +80,54 @@ export function ExpeditionTokens({
               left: `${expeditionsImageLeft + offsetX}px`,
               top: `${expeditionsImageTop + offsetY}px`,
               transform: "translate(25%, 50%) rotate(90deg)",
+              zIndex: 100,
+            }}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+type PlanetExpeditionTokensProps = {
+  expeditions: Expedition[];
+  imageLeft: number;
+  imageTop: number;
+};
+
+const PLANET_EXPEDITION_TOKEN_OFFSETS = [
+  { x: 90, y: 18.75 },
+  { x: 26.25, y: 131.25 },
+  { x: 153.75, y: 131.25 },
+];
+
+export function PlanetExpeditionTokens({
+  expeditions,
+  imageLeft,
+  imageTop,
+}: PlanetExpeditionTokensProps) {
+  const factionColorMap = useFactionColors();
+
+  return (
+    <>
+      {PLANET_EXPEDITION_TOKEN_OFFSETS.map(({ x, y }, index) => {
+        const expedition = expeditions[index];
+        if (!expedition?.completedBy) return null;
+
+        const faction = factionColorMap[expedition.completedBy];
+        if (!faction) return null;
+
+        return (
+          <ControlToken
+            key={`${index}-${expedition.completedBy}`}
+            colorAlias={getColorAlias(faction.color)}
+            faction={faction.faction}
+            style={{
+              position: "absolute",
+              left: `${imageLeft + x}px`,
+              top: `${imageTop + y}px`,
+              transform: "scale(0.75)",
+              transformOrigin: "top left",
               zIndex: 100,
             }}
           />

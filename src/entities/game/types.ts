@@ -76,7 +76,7 @@ export type GameData = {
   tableTalkJumpLink?: PlayerDataResponse["tableTalkJumpLink"];
   actionsJumpLink?: PlayerDataResponse["actionsJumpLink"];
   playerScoreBreakdowns?: Record<string, WebScoreBreakdown>;
-  expeditions: PlayerDataResponse["expeditions"];
+  planetExpeditions: PlayerDataResponse["planetExpeditions"];
   planetIdToPlanetTile: Record<string, TilePlanet>;
   isTwilightsFallMode?: boolean;
   customHyperlaneStyle: HyperlaneStyle;
