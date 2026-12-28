@@ -1,11 +1,7 @@
 import { cdnImage } from "@/entities/data/cdnImage";
-<<<<<<< Updated upstream
 import { getTranslatedImagePath } from "@/entities/lookup/translatedImages";
 import { t } from "@/i18n";
-import { ExpeditionTokens } from "./ExpeditionTokens";
-=======
 import { ExpeditionTokens, PlanetExpeditionTokens } from "./ExpeditionTokens";
->>>>>>> Stashed changes
 import { useGameData } from "@/state/useGameContext";
 
 const PLANET_EXPEDITION_LAYOUT: Record<
@@ -33,7 +29,7 @@ export function ExpeditionLayer({ contentSize }: Props) {
   if (!planetExpeditions?.length) return null;
 
   const expeditionsToShow = planetExpeditions.filter(({ planetId, expeditions }) => {
-    if (gameData.planetIdToPlanetTile[planetId]) return false;
+    if (gameData?.planetIdToPlanetTile[planetId]) return false;
     return (
       planetId !== "thundersedge" ||
       expeditions.some((expedition) => expedition.completedBy == null)
@@ -48,14 +44,6 @@ export function ExpeditionLayer({ contentSize }: Props) {
 
   return (
     <>
-<<<<<<< Updated upstream
-      <img
-        src={cdnImage(getTranslatedImagePath("/general/Expeditions.png"))}
-        alt={t("Expeditions")}
-        style={{ position: "absolute", left, top, zIndex: 50 }}
-      />
-      <ExpeditionTokens expeditionsImageLeft={left} expeditionsImageTop={top} />
-=======
       {expeditionsToShow.map(({ planetId, expeditions }) => {
         const layout = PLANET_EXPEDITION_LAYOUT[planetId];
         if (planetId !== "thundersedge" && !layout) return null;
@@ -70,11 +58,15 @@ export function ExpeditionLayer({ contentSize }: Props) {
           <div key={planetId}>
             <img
               src={cdnImage(
-                isThunderEdge
-                  ? "/general/Expeditions.png"
-                  : `/general/theodisi_${planetId}_expeditions.png`,
+                getTranslatedImagePath(
+                  isThunderEdge
+                    ? "/general/Expeditions.png"
+                    : `/general/theodisi_${planetId}_expeditions.png`,
+                ),
               )}
-              alt={`${planetId} expeditions`}
+              alt={
+                isThunderEdge ? t("Expeditions") : `${planetId} expeditions`
+              }
               style={{
                 position: "absolute",
                 left: `${imageLeft}px`,
@@ -99,7 +91,6 @@ export function ExpeditionLayer({ contentSize }: Props) {
           </div>
         );
       })}
->>>>>>> Stashed changes
     </>
   );
 }
