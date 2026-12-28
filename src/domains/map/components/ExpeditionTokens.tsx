@@ -95,10 +95,12 @@ type PlanetExpeditionTokensProps = {
   imageTop: number;
 };
 
-const PLANET_EXPEDITION_TOKEN_OFFSETS = [
-  { x: 90, y: 18.75 },
-  { x: 26.25, y: 131.25 },
-  { x: 153.75, y: 131.25 },
+const PLANET_EXPEDITION_IMAGE_SCALE = 0.75;
+
+const PLANET_EXPEDITION_TOKEN_SLOTS = [
+  { x: 150, y: 40, rotation: 0 },
+  { x: 85, y: 205, rotation: 130 },
+  { x: 215, y: 205, rotation: -130 },
 ];
 
 export function PlanetExpeditionTokens({
@@ -110,7 +112,7 @@ export function PlanetExpeditionTokens({
 
   return (
     <>
-      {PLANET_EXPEDITION_TOKEN_OFFSETS.map(({ x, y }, index) => {
+      {PLANET_EXPEDITION_TOKEN_SLOTS.map(({ x, y, rotation }, index) => {
         const expedition = expeditions[index];
         if (!expedition?.completedBy) return null;
 
@@ -124,10 +126,10 @@ export function PlanetExpeditionTokens({
             faction={faction.faction}
             style={{
               position: "absolute",
-              left: `${imageLeft + x}px`,
-              top: `${imageTop + y}px`,
-              transform: "scale(0.75)",
-              transformOrigin: "top left",
+              left: `${imageLeft + x * PLANET_EXPEDITION_IMAGE_SCALE}px`,
+              top: `${imageTop + y * PLANET_EXPEDITION_IMAGE_SCALE}px`,
+              transform: `translate(-50%, -50%) rotate(${rotation}deg) scale(${PLANET_EXPEDITION_IMAGE_SCALE})`,
+              transformOrigin: "center",
               zIndex: 100,
             }}
           />

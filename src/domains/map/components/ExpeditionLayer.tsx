@@ -28,13 +28,11 @@ export function ExpeditionLayer({ contentSize }: Props) {
 
   if (!planetExpeditions?.length) return null;
 
-  const expeditionsToShow = planetExpeditions.filter(({ planetId, expeditions }) => {
-    if (gameData?.planetIdToPlanetTile[planetId]) return false;
-    return (
-      planetId !== "thundersedge" ||
-      expeditions.some((expedition) => expedition.completedBy == null)
-    );
-  });
+  const expeditionsToShow = planetExpeditions.filter(
+    ({ planetId, expeditions }) =>
+      !gameData?.planetIdToPlanetTile[planetId] &&
+      expeditions.some((expedition) => expedition.completedBy == null),
+  );
 
   if (expeditionsToShow.length === 0) return null;
 
