@@ -214,8 +214,8 @@ function LensToolbar({
 function DiscordLinks() {
   const game = useGameData();
   const links = [
-    { href: game?.actionsJumpLink, label: "actions" },
-    { href: game?.tableTalkJumpLink, label: "table-talk" },
+    { href: game?.actionsJumpLink, label: t("actions") },
+    { href: game?.tableTalkJumpLink, label: t("table-talk") },
   ];
 
   return links.map(({ href, label }) =>

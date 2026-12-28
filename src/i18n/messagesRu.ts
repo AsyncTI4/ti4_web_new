@@ -754,6 +754,8 @@ export const messagesRu: Messages = {
   "Your seat": "Ваше место",
   "First seat": "Первый игрок",
   "Actions": "Действия",
+  "actions": "действия",
+  "table-talk": "обсуждение",
   "Secrets": "Секретные цели",
   "Notes": "Обещания",
   "{phase} · {points} VP": "{phase} · {points} ПО",
