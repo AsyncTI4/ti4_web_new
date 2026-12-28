@@ -1,5 +1,5 @@
 import { LawInPlay } from "@/entities/data/types";
-import { t } from "@/i18n";
+import { t, type Message } from "@/i18n";
 import {
   isFighterOrInfantry,
   computeDefaultAlt,
@@ -25,7 +25,7 @@ type UnitProps = {
   sustained?: boolean;
   bgDecalPath?: string;
   decalPath?: string;
-  overlayLabel?: string;
+  overlayLabel?: Message;
   lawsInPlay?: LawInPlay[];
   galvanized?: boolean;
   x?: number;

@@ -891,6 +891,10 @@ export type GameTranslations = {
   components: Record<string, ComponentTranslations>;
   /** File names, without extension, of tiles drawn with translated names. */
   tileImages: string[];
+  /** File names in the CDN's "tokens" folder redrawn with translated words. */
+  tokenImages?: string[];
+  /** File names in the CDN's "general" folder redrawn with translated words. */
+  generalImages?: string[];
 };
 
 export type Ability = {

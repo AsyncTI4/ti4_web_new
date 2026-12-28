@@ -7,6 +7,7 @@ import { useAppStore, type BattleAttackerPick } from "@/state/appStore";
 import { useGameData } from "@/state/useGameContext";
 import type { Tile } from "@/entities/game/types";
 import { t } from "@/i18n";
+import { getPositionLabel } from "@/i18n/positionLabel";
 import { buildPickedBattleUrl } from "./battleCalcLink";
 import type { FactionHelpers } from "./useFactionHelpers";
 import styles from "./SystemDossier.module.css";
@@ -14,8 +15,10 @@ import styles from "./SystemDossier.module.css";
 function zoneName(pick: BattleAttackerPick): string {
   const planet = pick.planetId ? getPlanetData(pick.planetId)?.name : null;
   return planet
-    ? `${planet} (${pick.position})`
-    : t("space area of {position}", { position: pick.position });
+    ? `${planet} (${getPositionLabel(pick.position)})`
+    : t("space area of {position}", {
+        position: getPositionLabel(pick.position),
+      });
 }
 
 function samePick(a: BattleAttackerPick, b: BattleAttackerPick) {

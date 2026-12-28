@@ -100,6 +100,11 @@ function translatePlotted(name: string) {
 function translatePointSource(name: string) {
   const plotted = translatePlotted(name);
   if (plotted) return plotted;
+  /* The point for holding Styx is named after the planet's legendary ability. */
+  const styx = getPlanetData("styx");
+  if (styx && inEnglish(styx).legendaryAbilityName === name) {
+    return styx.legendaryAbilityName ?? name;
+  }
   const number = / \(\d+\)$/.exec(name)?.[0] ?? "";
   const base = name.slice(0, name.length - number.length);
   const agenda = agendas.find(

@@ -3,6 +3,7 @@ import cx from "clsx";
 import type { PlayerData } from "@/entities/data/types";
 import { resolvePrimaryRgb } from "@/entities/lookup/colors";
 import { cdnImage } from "@/entities/data/cdnImage";
+import { getTranslatedImagePath } from "@/entities/lookup/translatedImages";
 import { useGameData } from "@/state/useGameContext";
 import { useSettingsStore } from "@/state/appStore";
 import { PlayerColorSwatch } from "@/shared/ui/PlayerColor/PlayerColor";
@@ -132,7 +133,7 @@ function Seat({
         {player.isSpeaker && (
           <img
             className={styles.speaker}
-            src={cdnImage("/tokens/token_speaker.png")}
+            src={cdnImage(getTranslatedImagePath("/tokens/token_speaker.png"))}
             alt={t("Speaker")}
             title={t("Speaker")}
           />

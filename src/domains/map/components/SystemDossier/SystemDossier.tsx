@@ -9,9 +9,11 @@ import { SmoothPopover } from "@/shared/ui/SmoothPopover";
 import InfluenceIcon from "@/shared/ui/InfluenceIcon";
 import { lookupUnit } from "@/entities/lookup/units";
 import { t, tn } from "@/i18n";
+import { getPositionLabel } from "@/i18n/positionLabel";
 import { MapTile } from "../MapTile";
 import { FactionIcon } from "@/shared/ui/FactionIcon";
 import { cdnImage } from "@/entities/data/cdnImage";
+import { getTranslatedImagePath } from "@/entities/lookup/translatedImages";
 import { RESOURCE_IMAGE } from "@/entities/data/uiImages";
 import { getTileById } from "@/entities/lookup/systems";
 import { TILE_HEIGHT, TILE_WIDTH } from "@/entities/geometry/tilePositioning";
@@ -105,7 +107,7 @@ function FeatureIcon({ feature }: { feature: SystemFeature }) {
   if (!feature.imagePath) return null;
   return (
     <img
-      src={cdnImage(`/tokens/${feature.imagePath}`)}
+      src={cdnImage(getTranslatedImagePath(`/tokens/${feature.imagePath}`))}
       alt=""
       className={styles.featureIcon}
     />
@@ -545,7 +547,7 @@ export function SystemDossier({
   const contested = contestedZones(tile, helpers);
   const subline = [
     t("System {id}", { id: tile.systemId }),
-    t("position {position}", { position: tile.position }),
+    t("position {position}", { position: getPositionLabel(tile.position) }),
     planetIds.length > 0
       ? tn(planetIds.length, "{count} planet", "{count} planets")
       : null,
@@ -568,7 +570,9 @@ export function SystemDossier({
       )}
       <div className={styles.dossier}>
         <header className={styles.head}>
-          <span className={styles.hexno}>{tile.position}</span>
+          <span className={styles.hexno}>
+            {getPositionLabel(tile.position)}
+          </span>
           <span className={styles.titleBlock}>
             <h2 className={styles.title}>{systemName}</h2>
             <small className={styles.subtitle}>{subline}</small>

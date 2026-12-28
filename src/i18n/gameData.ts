@@ -19,6 +19,7 @@ import type {
 import { units } from "@/entities/data/units";
 import { setFactionNames } from "@/entities/lookup/factions";
 import { setTranslatedTiles } from "@/entities/lookup/tileImages";
+import { setTranslatedImages } from "@/entities/lookup/translatedImages";
 import { forgetEnglish, inEnglish, rememberEnglish } from "./englishGameData";
 
 type Fields = Record<string, string>;
@@ -75,12 +76,25 @@ function translateAll<T extends object>(
 
 const asIs = (fields: Fields) => ({ ...fields });
 
+/** A translated card without translated flavor text shows none, as in Discord. */
+const withFlavorAs =
+  (key: "flavorText" | "flavourText") =>
+  ({ flavorText, ...fields }: Fields) => ({
+    ...fields,
+    ...(flavorText || fields.text ? { [key]: flavorText } : undefined),
+  });
+
 /**
  * Writes the translated names and rules texts over the bundled English data.
  * Every lookup and list shares these objects, so all of them follow at once;
  * code that has to read the English keeps doing so through `inEnglish`.
  */
-export function translateGameData({ components, tileImages }: GameTranslations) {
+export function translateGameData({
+  components,
+  tileImages,
+  tokenImages = [],
+  generalImages = [],
+}: GameTranslations) {
   restoreEnglishGameData();
   const from = (folder: string) => components[folder] ?? {};
 
@@ -100,7 +114,7 @@ export function translateGameData({ components, tileImages }: GameTranslations) 
   translateAll(
     actionCards,
     (card) => findActionCard(from("action_cards"), card),
-    asIs,
+    withFlavorAs("flavorText"),
   );
   translateAll(agendas, (agenda) => from("agendas")[agenda.alias], asIs);
   translateAll(attachments, (item) => from("attachments")[item.id], asIs);
@@ -109,14 +123,19 @@ export function translateGameData({ components, tileImages }: GameTranslations) 
     (item) => from("breakthroughs")[item.alias],
     asIs,
   );
-  translateAll(explorations, (card) => from("explores")[card.id], asIs);
+  translateAll(
+    explorations,
+    (card) => from("explores")[card.id],
+    withFlavorAs("flavorText"),
+  );
   translateAll(
     leaders,
     (leader) =>
       from("leaders")[leader.id] ??
       (leader.unlockCondition in COMMON_UNLOCKS ? {} : undefined),
-    ({ text, unlock, ...names }, leader) => ({
+    ({ text, unlock, flavorText, ...names }, leader) => ({
       ...names,
+      ...(flavorText || text ? { flavourText: flavorText } : undefined),
       ...(text ? splitLeaderText(text) : undefined),
       unlockCondition:
         unlock ??
@@ -127,7 +146,16 @@ export function translateGameData({ components, tileImages }: GameTranslations) 
   translateAll(
     planets,
     (planet) => from("planets")[planet.id],
-    ({ artworkName: _artworkName, ...names }) => names,
+    ({
+      artworkName: _artworkName,
+      flavorText,
+      legendaryAbilityFlavorText,
+      ...fields
+    }) => ({
+      ...fields,
+      flavourText: flavorText,
+      legendaryAbilityFlavourText: legendaryAbilityFlavorText,
+    }),
   );
   translateAll(
     promissoryNotes,
@@ -139,7 +167,11 @@ export function translateGameData({ components, tileImages }: GameTranslations) 
     (objective) => from("public_objectives")[objective.alias],
     asIs,
   );
-  translateAll(relics, (relic) => from("relics")[relic.alias], asIs);
+  translateAll(
+    relics,
+    (relic) => from("relics")[relic.alias],
+    withFlavorAs("flavourText"),
+  );
   translateAll(
     secretObjectives,
     (objective) => from("secret_objectives")[objective.alias],
@@ -160,10 +192,15 @@ export function translateGameData({ components, tileImages }: GameTranslations) 
 
   setFactionNames(from("factions"));
   setTranslatedTiles("ru", tileImages);
+  setTranslatedImages("ru", [
+    ...tokenImages.map((name) => `/tokens/${name}`),
+    ...generalImages.map((name) => `/general/${name}`),
+  ]);
 }
 
 export function restoreEnglishGameData() {
   forgetEnglish();
   setFactionNames({});
   setTranslatedTiles("en", []);
+  setTranslatedImages("en", []);
 }
