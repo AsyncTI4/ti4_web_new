@@ -62,6 +62,44 @@ test("a superseded download cannot change English messages, cards or tile art", 
   assert.doesNotMatch(getTileImage("112_Mecatol.png"), /tiles\/ru/);
 });
 
+test("worded token pictures follow the language and others keep their path", async (t) => {
+  const { load, language } = await setup(t);
+  const { getTranslatedImagePath } = await load(
+    "entities/lookup/translatedImages",
+  );
+  const speaker = "/tokens/token_speaker.png";
+  await language.settleLanguage("ru");
+  assert.equal(getTranslatedImagePath(speaker), "/tokens/ru/token_speaker.png");
+  assert.equal(
+    getTranslatedImagePath("/general/Expeditions.png"),
+    "/general/ru/Expeditions.png",
+  );
+  assert.equal(
+    getTranslatedImagePath("/tokens/token_frontier.png"),
+    "/tokens/token_frontier.png",
+  );
+  await language.settleLanguage("en");
+  assert.equal(getTranslatedImagePath(speaker), speaker);
+});
+
+test("the Styx point is named after the planet's legendary ability", async (t) => {
+  const { load, language } = await setup(t);
+  const { translateServerTexts } = await load("i18n/serverTexts");
+  const styx = { key: "A Song Like Marrow", name: "A Song Like Marrow", revealed: true };
+  const objectives = {
+    stage1Objectives: [],
+    stage2Objectives: [],
+    customObjectives: [styx],
+    allObjectives: [styx],
+  };
+  const shown = () =>
+    translateServerTexts({ objectives }).objectives.customObjectives[0].name;
+  await language.settleLanguage("ru");
+  assert.equal(shown(), "Песнь О Сути Всего");
+  await language.settleLanguage("en");
+  assert.equal(shown(), "A Song Like Marrow");
+});
+
 test("Russian copies match their original and English round trips exactly", async (t) => {
   const { load, language } = await setup(t);
   const { actionCards } = await load("entities/data/actionCards");

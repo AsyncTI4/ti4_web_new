@@ -19,6 +19,7 @@ import type {
 import { units } from "@/entities/data/units";
 import { setFactionNames } from "@/entities/lookup/factions";
 import { setTranslatedTiles } from "@/entities/lookup/tileImages";
+import { setTranslatedImages } from "@/entities/lookup/translatedImages";
 import { forgetEnglish, inEnglish, rememberEnglish } from "./englishGameData";
 
 type Fields = Record<string, string>;
@@ -80,7 +81,12 @@ const asIs = (fields: Fields) => ({ ...fields });
  * Every lookup and list shares these objects, so all of them follow at once;
  * code that has to read the English keeps doing so through `inEnglish`.
  */
-export function translateGameData({ components, tileImages }: GameTranslations) {
+export function translateGameData({
+  components,
+  tileImages,
+  tokenImages = [],
+  generalImages = [],
+}: GameTranslations) {
   restoreEnglishGameData();
   const from = (folder: string) => components[folder] ?? {};
 
@@ -160,10 +166,15 @@ export function translateGameData({ components, tileImages }: GameTranslations) 
 
   setFactionNames(from("factions"));
   setTranslatedTiles("ru", tileImages);
+  setTranslatedImages("ru", [
+    ...tokenImages.map((name) => `/tokens/${name}`),
+    ...generalImages.map((name) => `/general/${name}`),
+  ]);
 }
 
 export function restoreEnglishGameData() {
   forgetEnglish();
   setFactionNames({});
   setTranslatedTiles("en", []);
+  setTranslatedImages("en", []);
 }

@@ -1,4 +1,5 @@
 import { cdnImage } from "@/entities/data/cdnImage";
+import { getTranslatedImagePath } from "@/entities/lookup/translatedImages";
 import { t } from "@/i18n";
 import { ExpeditionTokens } from "./ExpeditionTokens";
 import { useGameData } from "@/state/useGameContext";
@@ -24,7 +25,7 @@ export function ExpeditionLayer({ contentSize }: Props) {
   return (
     <>
       <img
-        src={cdnImage(`/general/Expeditions.png`)}
+        src={cdnImage(getTranslatedImagePath("/general/Expeditions.png"))}
         alt={t("Expeditions")}
         style={{ position: "absolute", left, top, zIndex: 50 }}
       />

@@ -1,7 +1,8 @@
+import { englishText, t, type Message } from "@/i18n";
 import "./SpecialUnitsOverlay.css";
 
 type SpecialUnitsOverlayProps = {
-  overlayLabel: string;
+  overlayLabel: Message;
 };
 
 export function SpecialUnitsOverlay({
@@ -11,9 +12,9 @@ export function SpecialUnitsOverlay({
     <div className="special-unit-overlay" aria-hidden="true">
       <span
         className="special-unit-badge"
-        data-overlay-label={overlayLabel}
+        data-overlay-label={englishText(overlayLabel)}
       >
-        {overlayLabel}
+        {t(overlayLabel)}
       </span>
     </div>
   );

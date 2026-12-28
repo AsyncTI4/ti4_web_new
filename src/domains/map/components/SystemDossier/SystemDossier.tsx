@@ -12,6 +12,7 @@ import { t, tn } from "@/i18n";
 import { MapTile } from "../MapTile";
 import { FactionIcon } from "@/shared/ui/FactionIcon";
 import { cdnImage } from "@/entities/data/cdnImage";
+import { getTranslatedImagePath } from "@/entities/lookup/translatedImages";
 import { RESOURCE_IMAGE } from "@/entities/data/uiImages";
 import { getTileById } from "@/entities/lookup/systems";
 import { TILE_HEIGHT, TILE_WIDTH } from "@/entities/geometry/tilePositioning";
@@ -105,7 +106,7 @@ function FeatureIcon({ feature }: { feature: SystemFeature }) {
   if (!feature.imagePath) return null;
   return (
     <img
-      src={cdnImage(`/tokens/${feature.imagePath}`)}
+      src={cdnImage(getTranslatedImagePath(`/tokens/${feature.imagePath}`))}
       alt=""
       className={styles.featureIcon}
     />

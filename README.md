@@ -101,7 +101,7 @@ settings or the footer.
 - Add the Russian to `src/i18n/messagesRu.ts`. A text without one shows in English.
 - `yarn check:i18n` lists texts without a translation and fails on mistakes such as a
   lost placeholder or an unused entry.
-- Card texts and the list of tiles with Russian art come from the bot's generated
+- Card texts and the lists of tiles, tokens and other images with Russian art come from the bot's generated
   `src/entities/data/translationsRu.ts`. Don't edit it; change the bot's resources.
 - The music video calls the function `tr`, because `t` is the song's time there.
 

@@ -12,6 +12,7 @@ import {
   getPrimaryColorWithOpacity,
 } from "@/entities/lookup/colors";
 import { cdnImage } from "@/entities/data/cdnImage";
+import { getTranslatedImagePath } from "@/entities/lookup/translatedImages";
 import {
   SC_COLORS,
   SC_NUMBER_COLORS,
@@ -351,7 +352,7 @@ export const PlayerStatsArea = memo(function PlayerStatsArea({
           </Group>
           {playerData.isSpeaker && (
             <img
-              src={cdnImage("/tokens/token_speaker.png")}
+              src={cdnImage(getTranslatedImagePath("/tokens/token_speaker.png"))}
               alt={t("Speaker Token")}
             />
           )}

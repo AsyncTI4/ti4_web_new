@@ -1,20 +1,22 @@
-const SPECIAL_UNIT_OVERLAY_LABELS: Record<string, string> = {
-  lady: "LADY",
-  lord: "LORD",
-  celagrom: "CELAGROM",
-  thedeep: "The Deep",
-  thedeepascended: "The Deep, Ascended",
+import { msg, type Message } from "@/i18n";
+
+const SPECIAL_UNIT_OVERLAY_LABELS: Record<string, Message> = {
+  lady: msg("LADY"),
+  lord: msg("LORD"),
+  celagrom: msg("CELAGROM"),
+  thedeep: msg("The Deep"),
+  thedeepascended: msg("The Deep, Ascended"),
 };
 
 const SPECIAL_FACTION_OVERLAY_LABELS: Record<
   string,
-  Record<string, string>
+  Record<string, Message>
 > = {
   ghemina: {
-    fs: "LORD",
+    fs: msg("LORD"),
   },
   dark: {
-    fs: "The Deep",
+    fs: msg("The Deep"),
   },
 };
 
@@ -24,7 +26,7 @@ export function getUnitOverlayLabel(
   unitType: string,
   faction?: string,
   ownedUnitIds?: readonly string[],
-): string | undefined {
+): Message | undefined {
   const factionLabel =
     SPECIAL_FACTION_OVERLAY_LABELS[faction ?? ""]?.[unitType];
   if (factionLabel) return factionLabel;
