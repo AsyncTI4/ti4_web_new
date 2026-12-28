@@ -450,7 +450,7 @@ export function buildGameContext(
     tableTalkJumpLink: data.tableTalkJumpLink,
     actionsJumpLink: data.actionsJumpLink,
     playerScoreBreakdowns: data.scoreBreakdowns,
-    expeditions: data.expeditions,
+    planetExpeditions: data.planetExpeditions,
     planetIdToPlanetTile,
     isTwilightsFallMode: data.isTwilightsFallMode,
     customHyperlaneStyle: toHyperlaneStyle(data.customHyperlaneStyle),
