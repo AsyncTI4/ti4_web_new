@@ -1,5 +1,7 @@
 .tileContainer {
   position: relative;
+  width: 345px;
+  height: 299px;
 }
 
 /*
